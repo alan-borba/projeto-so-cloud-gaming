@@ -19,6 +19,11 @@ from analise import estilo
 MS = 1000.0
 
 
+def _numero(valor: float, casas: int = 2) -> str:
+    """Formata número para texto científico em português."""
+    return f"{valor:.{casas}f}".replace(".", ",")
+
+
 def _escapar(texto: str) -> str:
     """Neutraliza os caracteres que o LaTeX interpretaria como comando."""
     substituicoes = {
@@ -56,7 +61,8 @@ def escrever_tabela(df: pd.DataFrame, destino: Path, legenda: str, rotulo_ref: s
         linhas.append(rf"\\[2pt]\footnotesize {_escapar(nota)}")
     linhas.append(r"\end{table}")
 
-    destino.write_text("\n".join(linhas) + "\n", encoding="utf-8")
+    with destino.open("w", encoding="utf-8", newline="\n") as arquivo:
+        arquivo.write("\n".join(linhas) + "\n")
     return destino
 
 
@@ -73,13 +79,13 @@ def tabela_desempenho(agregado: pd.DataFrame, destino: Path) -> Path:
         linhas.append({
             "Configuração": _nome_config(r["contencao"], r["mitigacao"]),
             "n": int(r.get("repeticoes", 0)),
-            "Média (ms)": f"{r.get('media', float('nan')) / MS:.2f}",
-            "p50 (ms)": f"{r.get('p50', float('nan')) / MS:.2f}",
-            "p95 (ms)": f"{r.get('p95', float('nan')) / MS:.2f}",
-            "p99 (ms)": f"{r.get('p99', float('nan')) / MS:.2f}",
-            "IC 95\\% do p99 (ms)": (
-                f"[{r.get('p99_ic_inf', float('nan')) / MS:.2f};"
-                f" {r.get('p99_ic_sup', float('nan')) / MS:.2f}]"
+            "Média (ms)": _numero(r.get("media", float("nan")) / MS),
+            "p50 (ms)": _numero(r.get("p50", float("nan")) / MS),
+            "p95 (ms)": _numero(r.get("p95", float("nan")) / MS),
+            "p99 (ms)": _numero(r.get("p99", float("nan")) / MS),
+            "IC 95% do p99 (ms)": (
+                f"[{_numero(r.get('p99_ic_inf', float('nan')) / MS)}; "
+                f"{_numero(r.get('p99_ic_sup', float('nan')) / MS)}]"
             ),
         })
     return escrever_tabela(
@@ -104,8 +110,12 @@ def tabela_mecanismo(espera: pd.DataFrame, contexto: pd.DataFrame, destino: Path
     for _, r in juntos.sort_values(["contencao", "mitigacao"]).iterrows():
         linhas.append({
             "Configuração": _nome_config(r["contencao"], r["mitigacao"]),
-            "Espera na runqueue (ms/quadro)": f"{r.get('media_espera', float('nan')) / MS:.3f}",
-            "Preempções involuntárias (por quadro)": f"{r.get('media_ctx', float('nan')):.2f}",
+            "Espera na runqueue (ms/quadro)": _numero(
+                r.get("media_espera", float("nan")) / MS, 3
+            ),
+            "Preempções involuntárias (por quadro)": _numero(
+                r.get("media_ctx", float("nan")), 2
+            ),
         })
     return escrever_tabela(
         pd.DataFrame(linhas), destino,
@@ -131,11 +141,12 @@ def tabela_ambiente(manifesto: dict, destino: Path) -> Path:
     itens = [
         ("Processador", cpu.get("modelo", "?")),
         ("CPUs lógicas", str(cpu.get("logicos", "?"))),
-        ("CPUs do experimento", cpu.get("cpus_desempenho_sem_smt", "?")),
+        ("CPUs do experimento", manifesto.get("experimento", {}).get(
+            "particao_cpus", cpu.get("cpus_desempenho_sem_smt", "?"))),
         ("Governor de frequência", cpu.get("governor", "?")),
         ("Turbo", "desligado" if str(cpu.get("intel_pstate_no_turbo")) == "1" else "ligado"),
-        ("Memória", f"{int(mem.get('total_kb', 0)) / 1048576:.1f} GiB"),
-        ("Swap", f"{int(mem.get('swap_total_kb', 0)) / 1048576:.1f} GiB"
+        ("Memória", f"{_numero(int(mem.get('total_kb', 0)) / 1048576, 1)} GiB"),
+        ("Swap", f"{_numero(int(mem.get('swap_total_kb', 0)) / 1048576, 1)} GiB"
                  + (" (zram)" if mem.get("zram") else "")),
         ("Transparent Huge Pages", str(mem.get("transparent_hugepage", "?"))),
         ("Sistema de arquivos", str(arm.get("raiz_fs", "?"))),
@@ -159,7 +170,13 @@ def tabela_ambiente(manifesto: dict, destino: Path) -> Path:
 def tabela_desenho(desenho: dict, destino: Path) -> Path:
     """Resumo do desenho experimental: fatores, níveis e repetições."""
     fatores = desenho.get("fatores", {})
-    itens = [("Fator: " + k, ", ".join(str(v) for v in vs)) for k, vs in fatores.items()]
+    rotulos_fatores = {"contencao": "Contenção", "mitigacao": "Mitigação"}
+    itens = [
+        ("Fator: " + rotulos_fatores.get(k, k), ", ".join(
+            estilo.rotulo(str(v)) if k == "mitigacao" else str(v) for v in vs
+        ))
+        for k, vs in fatores.items()
+    ]
     itens += [
         ("Configurações", str(desenho.get("configuracoes", "?"))),
         ("Repetições por configuração", str(desenho.get("repeticoes", "?"))),
@@ -167,11 +184,86 @@ def tabela_desenho(desenho: dict, destino: Path) -> Path:
         ("Ordem de execução", "aleatorizada" if desenho.get("aleatorizado") else "sequencial"),
         ("Semente da aleatorização", str(desenho.get("semente", "?"))),
     ]
+    extras = desenho.get("planejamento", {})
+    itens += [
+        ("Janela medida", f"{extras.get('duracao_s', '?')} s"),
+        ("Aquecimento descartado", f"{extras.get('aquecimento_s', '?')} s"),
+        ("Resfriamento entre execuções", f"{extras.get('resfriamento_s', '?')} s"),
+        ("Taxa de quadros", f"{extras.get('fps', '?')} fps"),
+        ("Custo de CPU por quadro", f"{str(extras.get('trabalho_ms', '?')).replace('.', ',')} ms"),
+        ("Partição experimental", str(extras.get("particao_cpus", "?"))),
+        (
+            "Duração estimada",
+            f"{str(desenho.get('duracao_estimada_min', '?')).replace('.', ',')} min",
+        ),
+    ]
     df = pd.DataFrame(itens, columns=["Item", "Valor"])
     return escrever_tabela(
         df, destino,
         legenda="Desenho experimental. A ordem de execução é sorteada com semente fixa "
                 "para que a deriva térmica do hospedeiro não se confunda com o efeito "
                 "do tratamento.",
-        rotulo_ref="tab:desenho", alinhamento="ll",
+        rotulo_ref="tab:desenho", alinhamento="lp{9.4cm}",
+    )
+
+
+def tabela_ambiente_planejado(vm: dict, destino: Path) -> Path:
+    """Ambiente confirmado e VM planejada antes da coleta."""
+    host = vm["hospedeiro"]
+    convidado = vm["vm"]
+    experimento = vm["experimento"]
+    itens = [
+        ("Hospedeiro", host["processador"]),
+        ("Memória do hospedeiro", f"{host['memoria_gib']} GiB"),
+        ("Sistema do hospedeiro", f"{host['sistema']}, kernel {host['kernel_referencia']}"),
+        ("Hipervisor", host["hipervisor"]),
+        ("Sistema convidado", convidado["sistema_convidado"]),
+        ("Recursos da VM", f"{convidado['cpus_virtuais']} vCPUs, "
+         f"{convidado['memoria_gib']} GiB de memória, {convidado['disco_gib']} GiB de disco"),
+        ("Partição experimental", experimento["particao_cpus"]),
+        ("Instrumentação", f"vCPUs {experimento['cpus_instrumentacao']}, fora da partição"),
+    ]
+    return escrever_tabela(
+        pd.DataFrame(itens, columns=["Item", "Valor"]),
+        destino,
+        legenda=("Ambiente planejado para a coleta definitiva. As versões observadas "
+                 "serão registradas automaticamente nos manifestos da rodada."),
+        rotulo_ref="tab:ambiente",
+        alinhamento="lp{9.4cm}",
+    )
+
+
+def tabela_metricas(destino: Path) -> Path:
+    """Métricas pré-definidas para o projeto experimental."""
+    itens = [
+        (
+            "Latência de quadro",
+            "liberação até fim da codificação e envio",
+            "cgserver",
+            "microssegundos",
+        ),
+        (
+            "Tempo de quadro",
+            "intervalo entre entregas consecutivas",
+            "cgserver",
+            "microssegundos",
+        ),
+        ("Prazos perdidos", "fração com latência maior que o período", "cgserver", "%"),
+        ("FPS efetivo", "quadros entregues por segundo", "cgserver", "fps"),
+        (
+            "Espera na fila",
+            "tempo pronto aguardando CPU por quadro",
+            "schedstat",
+            "microssegundos/quadro",
+        ),
+        ("Preempções", "trocas involuntárias por quadro", "getrusage", "por quadro"),
+        ("Pressão de CPU", "tempo de espera por CPU no sistema", "PSI", "%"),
+        ("Estrangulamento", "períodos e tempo sob cota", "cpu.stat", "contagem e microssegundos"),
+    ]
+    return escrever_tabela(
+        pd.DataFrame(itens, columns=["Métrica", "Definição", "Origem", "Unidade"]),
+        destino,
+        legenda="Métricas planejadas, origem e unidade de coleta.",
+        rotulo_ref="tab:metricas",
+        alinhamento="p{2.6cm}p{5.3cm}p{2.0cm}l",
     )

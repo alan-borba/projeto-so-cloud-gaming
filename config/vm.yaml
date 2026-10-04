@@ -1,0 +1,32 @@
+# Ambiente planejado para a coleta definitiva. Esta é a fonte das tabelas do
+# 2º Entregável; os valores observados serão substituídos pelos manifestos da
+# rodada definitiva.
+hospedeiro:
+  responsavel: "Alan Borba"
+  processador: "Intel Core i5-13450HX, 10 núcleos e 16 threads"
+  memoria_gib: 16
+  sistema: "Fedora 43 Workstation"
+  kernel_referencia: "7.2.7-100.fc43"
+  hipervisor: "VirtualBox 7.2.14"
+  armazenamento: "NVMe de 512 GB, btrfs"
+  restricao_cpu: "processo da VM restrito a núcleos de desempenho distintos"
+
+vm:
+  sistema_convidado: "Fedora Server 43, sem interface gráfica"
+  cpus_virtuais: 6
+  memoria_gib: 4
+  disco_gib: 20
+  disco_alocacao: "dinâmica"
+  paravirtualizacao: "KVM"
+  rede: "NAT com redirecionamento para SSH"
+
+experimento:
+  particao_cpus: "0,1,2,3"
+  cpus_servidor: "0,1"
+  cpus_carga_isolada: "2,3"
+  cpus_instrumentacao: "4,5"
+
+observacoes:
+  - "frequência, turbo e temperatura são controlados ou medidos no hospedeiro"
+  - "o VirtualBox não fixa cada vCPU individualmente em um núcleo físico"
+  - "tempo roubado será validado no piloto dentro da VM"

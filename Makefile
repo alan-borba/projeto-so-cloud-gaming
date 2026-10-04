@@ -19,12 +19,13 @@ SHELL      := /bin/bash
 # Caminhos relativos de proposito: o diretorio do workspace contem espacos, e
 # make trataria um alvo com espaco como varios alvos.
 VENV       := .venv
-PY         := $(VENV)/bin/python
+PY         := uv run python
 CONFIG     ?= config/experimento.yaml
 RUN        ?=
 
 .PHONY: ajuda setup deps verificar verificar-estrito piloto experimento simular plano \
-        analisar fixar-host restaurar-host capacidades limpar limpar-dados lint tudo
+        planejamento analisar overleaf fixar-host restaurar-host capacidades limpar \
+        limpar-dados lint tudo
 
 ajuda:
 	@echo "Projeto Final de Sistemas Operacionais - contencao em Cloud Gaming"
@@ -35,6 +36,8 @@ ajuda:
 	@echo "  make piloto          rodada curta de validacao (config/piloto.yaml)"
 	@echo "  make experimento     rodada definitiva (CONFIG=$(CONFIG))"
 	@echo "  make analisar        figuras, tabelas e relatorio (RUN=<run_id> opcional)"
+	@echo "  make planejamento    tabelas e figura do desenho, sem executar coleta"
+	@echo "  make overleaf        gera article-overleaf.zip para envio"
 	@echo
 	@echo "  make fixar-host      governor, turbo e schedstats para medicao (sudo)"
 	@echo "  make restaurar-host  devolve a maquina ao estado original (sudo)"
@@ -67,8 +70,11 @@ capacidades:
 	@bash -c 'source scripts/lib/isolamento.sh && relatar_capacidades'
 
 # ---------------------------------------------------------------------------
-plano: setup
+plano: $(VENV)/.sincronizado
 	@$(PY) scripts/lib/expandir_plano.py $(CONFIG) --resumo
+
+planejamento: $(VENV)/.sincronizado
+	@$(PY) analysis/gerar_planejamento.py
 
 simular:
 	@scripts/executar_experimento.sh --config $(CONFIG) --simular
@@ -82,6 +88,9 @@ experimento:
 # ---------------------------------------------------------------------------
 analisar:
 	@$(PY) analysis/gerar_relatorio.py $(RUN)
+
+overleaf:
+	@$(PY) scripts/empacotar_overleaf.py
 
 fixar-host:
 	@sudo -E scripts/env/fixar_host.sh
