@@ -1,0 +1,9 @@
+# Prioridade de processo. Sem privilégios só é possível rebaixar a carga com
+# nice positivo. Com RLIMIT_RTPRIO liberado por
+# scripts/setup/habilitar_recursos_privilegiados.sh, o servidor sobe para
+# SCHED_FIFO, que é o caso realmente interessante para latência de quadro.
+descricao: "Carga rebaixada por nice; servidor em tempo real quando permitido"
+mecanismo: "nice / SCHED_FIFO (chrt)"
+NICE_CARGA: 19
+NICE_SERVIDOR: -5
+PRIO_RT_SERVIDOR: 20

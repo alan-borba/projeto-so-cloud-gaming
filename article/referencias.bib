@@ -1,0 +1,153 @@
+% ============================================================================
+% referencias.bib - bibliografia do artigo.
+%
+% Semeado com as referencias canonicas de Sistemas Operacionais e de avaliacao
+% de desempenho, mais as fontes primarias dos mecanismos usados no experimento.
+%
+% TODO(grupo): acrescentar de 6 a 10 referencias especificas de Cloud Gaming e
+% de interferencia de desempenho, para a Secao de Trabalhos Relacionados.
+% Marcadas abaixo com o comentario PENDENTE.
+%
+% Convencao de chave: primeiroautor + ano + palavra do titulo.
+% ============================================================================
+
+% --- Livros-texto de Sistemas Operacionais ---------------------------------
+
+@book{silberschatz2018operating,
+  author    = {Silberschatz, Abraham and Galvin, Peter B. and Gagne, Greg},
+  title     = {Operating System Concepts},
+  edition   = {10},
+  publisher = {Wiley},
+  year      = {2018}
+}
+
+@book{tanenbaum2015modern,
+  author    = {Tanenbaum, Andrew S. and Bos, Herbert},
+  title     = {Modern Operating Systems},
+  edition   = {4},
+  publisher = {Pearson},
+  year      = {2015}
+}
+
+@book{love2010linux,
+  author    = {Love, Robert},
+  title     = {Linux Kernel Development},
+  edition   = {3},
+  publisher = {Addison-Wesley},
+  year      = {2010}
+}
+
+% --- Metodologia de avaliacao de desempenho --------------------------------
+
+@book{jain1991art,
+  author    = {Jain, Raj},
+  title     = {The Art of Computer Systems Performance Analysis: Techniques for
+               Experimental Design, Measurement, Simulation, and Modeling},
+  publisher = {Wiley},
+  year      = {1991}
+}
+
+@book{gregg2020systems,
+  author    = {Gregg, Brendan},
+  title     = {Systems Performance: Enterprise and the Cloud},
+  edition   = {2},
+  publisher = {Addison-Wesley},
+  year      = {2020}
+}
+
+@article{dean2013tail,
+  author  = {Dean, Jeffrey and Barroso, Luiz Andr{\'e}},
+  title   = {The Tail at Scale},
+  journal = {Communications of the ACM},
+  volume  = {56},
+  number  = {2},
+  pages   = {74--80},
+  year    = {2013}
+}
+
+@article{mytkowicz2009producing,
+  author  = {Mytkowicz, Todd and Diwan, Amer and Hauswirth, Matthias and
+             Sweeney, Peter F.},
+  title   = {Producing Wrong Data Without Doing Anything Obviously Wrong!},
+  journal = {ACM SIGPLAN Notices},
+  volume  = {44},
+  number  = {3},
+  pages   = {265--276},
+  year    = {2009}
+}
+
+% --- Documentacao primaria dos mecanismos usados ---------------------------
+
+@misc{kernel-cgroupv2,
+  author       = {{Linux Kernel Documentation}},
+  title        = {Control Group v2},
+  howpublished = {\url{https://docs.kernel.org/admin-guide/cgroup-v2.html}},
+  note         = {Acesso em: 2026},
+  year         = {2026}
+}
+
+@misc{kernel-psi,
+  author       = {{Linux Kernel Documentation}},
+  title        = {PSI -- Pressure Stall Information},
+  howpublished = {\url{https://docs.kernel.org/accounting/psi.html}},
+  note         = {Acesso em: 2026},
+  year         = {2026}
+}
+
+@misc{kernel-scheduler,
+  author       = {{Linux Kernel Documentation}},
+  title        = {CFS Scheduler and Scheduler Statistics},
+  howpublished = {\url{https://docs.kernel.org/scheduler/index.html}},
+  note         = {Acesso em: 2026},
+  year         = {2026}
+}
+
+@misc{systemd-resource-control,
+  author       = {{freedesktop.org}},
+  title        = {systemd.resource-control -- Resource Control Unit Settings},
+  howpublished = {\url{https://www.freedesktop.org/software/systemd/man/systemd.resource-control.html}},
+  note         = {Acesso em: 2026},
+  year         = {2026}
+}
+
+@misc{stressng,
+  author       = {King, Colin Ian},
+  title        = {stress-ng: a tool to load and stress a computer system},
+  howpublished = {\url{https://github.com/ColinIanKing/stress-ng}},
+  year         = {2026}
+}
+
+% --- Estatistica -----------------------------------------------------------
+
+@book{efron1994introduction,
+  author    = {Efron, Bradley and Tibshirani, Robert J.},
+  title     = {An Introduction to the Bootstrap},
+  publisher = {Chapman and Hall/CRC},
+  year      = {1994}
+}
+
+@article{romano2006appropriate,
+  author  = {Romano, Jeanine and Kromrey, Jeffrey D. and Coraggio, Jesse and
+             Skowronek, Jeff},
+  title   = {Appropriate Statistics for Ordinal Level Data: Should We Really Be
+             Using t-test and Cohen's d for Evaluating Group Differences on the
+             NSSE and Other Surveys?},
+  journal = {Annual Meeting of the Florida Association of Institutional Research},
+  year    = {2006}
+}
+
+% ===========================================================================
+% PENDENTE - Cloud Gaming e qualidade de experiencia
+% TODO(grupo): buscar e completar. Sugestoes de ponto de partida:
+%   - "Cloud gaming: architecture and performance" (IEEE Network)
+%   - Estudos de QoE sensivel a latencia em jogos interativos
+%   - Medidas de sistemas comerciais de Cloud Gaming
+% ===========================================================================
+
+% ===========================================================================
+% PENDENTE - Interferencia de desempenho e vizinho barulhento
+% TODO(grupo): buscar e completar. Sugestoes:
+%   - Estudos de interferencia entre containers em hospedeiro compartilhado
+%   - Trabalhos sobre isolamento de recursos e latencia de cauda em datacenter
+%   - Publicacoes do SBRC e do WPerformance sobre consolidacao
+% ===========================================================================

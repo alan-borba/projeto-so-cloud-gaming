@@ -1,0 +1,73 @@
+% ============================================================================
+% Artigo do Projeto Final de Sistemas Operacionais - formato SBC.
+%
+% ATENCAO: este arquivo pressupoe que sbc-template.sty e sbc.bst estao no
+% mesmo projeto. Eles NAO estao versionados aqui porque nao ha copia publica
+% estavel. Veja article/README.md: crie o projeto no Overleaf a partir do
+% template oficial da SBC e substitua o conteudo por estes arquivos.
+%
+% As figuras em figuras/ e as tabelas em tabelas/ sao GERADAS pela analise.
+% Nao edite nenhuma delas a mao: rode `make analisar` e elas se atualizam.
+% ============================================================================
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage{graphicx,url}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{booktabs}   % tabelas geradas por analysis/src/analise/tabelas.py
+\usepackage{amsmath}
+\usepackage{listings}
+
+\graphicspath{{figuras/}}
+
+\sloppy
+
+% ---------------------------------------------------------------------------
+% TODO(grupo): titulo definitivo. O provisorio esta em
+% entregaveis/01-definicao/entregavel1.md
+% ---------------------------------------------------------------------------
+\title{Contenção de recursos em servidores de Cloud Gaming:\\
+       medindo o efeito do escalonador de CPU sobre a\\
+       latência de quadro e avaliando mecanismos de isolamento}
+
+% ---------------------------------------------------------------------------
+% TODO(grupo): nomes e e-mails dos integrantes.
+% ---------------------------------------------------------------------------
+\author{Nome Sobrenome\inst{1}, Nome Sobrenome\inst{1}, Nome Sobrenome\inst{1}}
+
+\address{Unidade Acadêmica de Informação e Comunicação\\
+  Curso de Bacharelado em Engenharia de Software\\
+  Instituto Federal da Paraíba (IFPB) -- João Pessoa, PB -- Brasil
+  \email{\{integrante1,integrante2,integrante3\}@academico.ifpb.edu.br}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+  % TODO(grupo): escrever ao final, quando os numeros estiverem fechados.
+  % Estrutura: contexto, lacuna, o que foi feito, resultado principal com
+  % numero, e a explicacao do mecanismo. Cerca de 10 linhas.
+  \input{secoes/00-abstract}
+\end{abstract}
+
+\begin{resumo}
+  \input{secoes/00-resumo}
+\end{resumo}
+
+\input{secoes/01-introducao}
+\input{secoes/02-fundamentacao}
+\input{secoes/03-trabalhos-relacionados}
+\input{secoes/04-metodologia}
+\input{secoes/05-resultados}
+\input{secoes/06-discussao}
+\input{secoes/07-ameacas}
+\input{secoes/08-conclusoes}
+
+\bibliographystyle{sbc}
+\bibliography{referencias}
+
+\end{document}

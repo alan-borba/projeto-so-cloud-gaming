@@ -1,0 +1,45 @@
+\section{Discussão}
+\label{sec:discussao}
+
+% Esta secao responde as RQ, uma subsecao por questao, e explica o MECANISMO.
+% O criterio central de avaliacao da disciplina esta aqui: nao basta dizer qual
+% configuracao foi mais rapida.
+
+\subsection{RQ1: efeito da contenção sobre a latência de quadro}
+
+% TODO(grupo): preencher com os numeros da coleta definitiva.
+% O achado esperado, ja observado no piloto: a media praticamente nao se move
+% enquanto o p99 e a taxa de prazos perdidos disparam.
+
+\subsection{RQ2: eficácia dos mecanismos de mitigação}
+
+% TODO(grupo): comparar particionamento, cota, peso, afinidade e prioridade.
+% Discutir o custo de cada um: o particionamento reserva capacidade que fica
+% ociosa quando nao ha jogo em execucao; a cota exige calibrar um valor; o peso
+% nao reserva nada mas nao impede preempcao.
+
+\subsection{RQ3: o mecanismo que explica o resultado}
+
+A cadeia causal que os dados sustentam é a seguinte:
+
+\begin{center}
+\begin{tabular}{c}
+  aplicações concorrentes ocupam as CPUs da partição \\
+  $\downarrow$ \\
+  o servidor passa a esperar na fila de execução para receber CPU \\
+  $\downarrow$ \\
+  o trabalho de um quadro estoura o orçamento de tempo do período \\
+  $\downarrow$ \\
+  o tempo de quadro cresce na cauda e o prazo é perdido \\
+  $\downarrow$ \\
+  o p99 se degrada muito mais do que a média
+\end{tabular}
+\end{center}
+
+% TODO(grupo): sustentar cada elo com o numero correspondente da Secao 5.
+
+\subsection{Quando cada solução é vantajosa}
+
+% TODO(grupo): esta subsecao responde diretamente a pergunta do roteiro sobre em
+% quais condicoes cada solucao e realmente vantajosa. Considerar: densidade de
+% consolidacao desejada, previsibilidade exigida, e custo de capacidade ociosa.

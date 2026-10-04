@@ -1,0 +1,75 @@
+\section{Resultados}
+\label{sec:resultados}
+
+% Regra para esta secao: apresentar, nao interpretar. A interpretacao vai para a
+% Discussao. Cada figura precisa de um paragrafo que diz o que ela mostra, com
+% numeros, antes de qualquer conclusao.
+%
+% As figuras e tabelas abaixo sao geradas por `make analisar` e sobrescritas a
+% cada execucao. Nao editar os arquivos em figuras/ e tabelas/.
+
+\subsection{Efeito da contenção sobre a distribuição do tempo de quadro}
+
+% TODO(grupo): substituir pelos numeros da coleta definitiva.
+A Figura~\ref{fig:ecdf} apresenta a distribuição acumulada do tempo de quadro.
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=\textwidth]{ecdf-frame-time-contencao-4}
+  \caption{Distribuição acumulada do tempo de quadro sob contenção. A linha
+    tracejada vertical marca o prazo de 16{,}7~ms correspondente a 60 quadros por
+    segundo. Cada curva agrega todas as repetições da configuração.}
+  \label{fig:ecdf}
+\end{figure}
+
+\input{tabelas/desempenho}
+
+\subsection{Prazos perdidos}
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=\textwidth]{prazos-perdidos}
+  \caption{Percentual de quadros que estouraram o prazo de renderização, por
+    configuração. Barras de erro: desvio padrão entre repetições.}
+  \label{fig:prazos}
+\end{figure}
+
+\subsection{Comportamento ao longo da execução}
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=\textwidth]{serie-temporal-frame-time}
+  \caption{Tempo de quadro ao longo de uma execução. A degradação é sustentada
+    durante toda a janela de medição, e não um transiente inicial.}
+  \label{fig:serie}
+\end{figure}
+
+\subsection{Métricas de mecanismo}
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=\textwidth]{espera-runqueue}
+  \caption{Tempo médio de espera na fila de execução do escalonador, por quadro,
+    obtido de \texttt{/proc/<pid>/schedstat}.}
+  \label{fig:espera}
+\end{figure}
+
+\input{tabelas/mecanismo}
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=0.9\textwidth]{mecanismo-versus-latencia}
+  \caption{Relação entre a espera na fila de execução e o p99 do tempo de quadro.
+    Cada ponto é uma repetição.}
+  \label{fig:mecanismo}
+\end{figure}
+
+\subsection{Pressão de CPU no hospedeiro}
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=\textwidth]{pressao-cpu-psi}
+  \caption{Pressão de CPU medida por PSI, do lado do hospedeiro, confirmando a
+    contenção observada do lado da aplicação.}
+  \label{fig:psi}
+\end{figure}

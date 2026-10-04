@@ -1,0 +1,4 @@
+# Sem mitigação. Usado tanto no baseline (contenção 0) quanto na perturbação
+# pura (contenção > 0), que é o ponto de comparação de todas as demais.
+descricao: "Sem mecanismo de isolamento; servidor e carga competem livremente"
+mecanismo: "nenhum"

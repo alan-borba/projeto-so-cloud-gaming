@@ -1,0 +1,66 @@
+\section{Fundamentação Teórica}
+\label{sec:fundamentacao}
+
+% Cobrir apenas o que o leitor precisa para entender os resultados. Cada
+% subsecao deve terminar amarrando o conceito a uma metrica coletada.
+
+\subsection{Escalonamento de CPU no Linux}
+
+% TODO(grupo): citar Silberschatz e a documentacao do kernel.
+O escalonador de tarefas do Linux mantém, para cada CPU, uma fila de execução com
+as tarefas prontas para rodar. Quando há mais tarefas prontas do que CPUs, uma
+tarefa pronta permanece na fila até receber uma fatia de tempo. O intervalo entre
+ficar pronta e efetivamente executar é o \textit{tempo de espera na fila de
+execução}, e é por esse caminho que a contenção por CPU se converte em latência
+observável na aplicação.
+
+Duas grandezas distinguem os regimes de operação. A \textit{preempção
+involuntária} ocorre quando o escalonador retira da CPU uma tarefa que ainda
+tinha trabalho a fazer, para dar lugar a outra. A \textit{preempção voluntária}
+ocorre quando a própria tarefa cede a CPU, tipicamente ao dormir. Um servidor
+que respeita uma taxa de quadros fixa cede a CPU voluntariamente uma vez por
+quadro; preempções involuntárias, em contraste, são sinal de disputa.
+
+\subsection{Controle de recursos com cgroup v2}
+
+O \textit{control group} versão 2 organiza processos em uma hierarquia única e
+aplica controladores a cada nó. Para CPU, dois deles interessam a este trabalho.
+
+O \texttt{cpu.max} impõe uma cota absoluta: define quanto tempo de CPU o grupo
+pode consumir em cada período. Esgotada a cota, as tarefas do grupo são
+suspensas até o próximo período, o que o arquivo \texttt{cpu.stat} contabiliza em
+\texttt{nr\_throttled} e \texttt{throttled\_usec}.
+
+O \texttt{cpu.weight} não impõe teto: define um peso relativo usado quando há
+disputa. Um grupo com peso alto recebe proporcionalmente mais tempo de CPU, mas
+continua sujeito a preempção. A distinção entre limitar e reponderar é central
+para a hipótese H2.
+
+\subsection{Afinidade e particionamento de CPU}
+
+A chamada \texttt{sched\_setaffinity} restringe o conjunto de CPUs em que uma
+tarefa pode executar. Fixar uma tarefa reduz migrações e preserva o conteúdo dos
+caches, mas por si só não impede que outras tarefas disputem as mesmas CPUs.
+Quando dois conjuntos disjuntos são atribuídos a dois grupos de tarefas, a
+disputa deixa de existir: é o particionamento, o mecanismo mais forte
+considerado neste trabalho.
+
+\subsection{Pressure Stall Information}
+
+% TODO(grupo): citar a documentacao de PSI do kernel.
+O PSI expõe, em \texttt{/proc/pressure/}, quanto tempo tarefas ficaram
+bloqueadas por indisponibilidade de CPU, de E/S ou de memória. A linha
+\texttt{some} indica que ao menos uma tarefa esteve bloqueada, e a linha
+\texttt{full} que todas estiveram. É uma medida de saturação do sistema, e serve
+neste trabalho para confirmar, do lado do hospedeiro, a contenção que as
+métricas por processo revelam do lado da aplicação.
+
+\subsection{Latência de quadro em Cloud Gaming}
+
+% TODO(grupo): citar trabalhos de QoE em cloud gaming.
+O tempo de quadro é o intervalo entre inícios de quadros consecutivos. Um
+servidor saudável a 60~fps apresenta tempo de quadro concentrado em torno de
+16{,}7~ms com dispersão pequena. Sob contenção, a distribuição desenvolve cauda:
+a maioria dos quadros continua no prazo enquanto uma fração atrasa. Por isso a
+avaliação usa a distribuição completa e os percentis p95 e p99, e não apenas a
+média.

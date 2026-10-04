@@ -1,0 +1,17 @@
+% Gerado por analysis/src/analise/tabelas.py. Nao editar a mao.
+\begin{table}[htb]
+\centering
+\caption{Tempo de quadro por configuração. A unidade de análise é a repetição: cada execução é resumida antes da agregação, e o intervalo de confiança vem de bootstrap de percentis sobre as repetições.}
+\label{tab:desempenho}
+\begin{tabular}{lrrrrrr}
+\toprule
+Configuração & n & Média (ms) & p50 (ms) & p95 (ms) & p99 (ms) & IC 95\textbackslash{}\% do p99 (ms) \\
+\midrule
+Baseline (sem carga) & 3 & 16.67 & 16.67 & 16.76 & 16.78 & [16.78; 16.79] \\
+peso (cpu.weight) (4 conc.) & 3 & 16.67 & 16.67 & 16.68 & 16.76 & [16.76; 16.77] \\
+isolamento de CPU (4 conc.) & 3 & 16.67 & 16.67 & 16.76 & 16.78 & [16.76; 16.80] \\
+sem mitigação (4 conc.) & 3 & 16.68 & 16.93 & 19.46 & 20.58 & [17.57; 25.21] \\
+\bottomrule
+\end{tabular}
+\\[2pt]\footnotesize n é o número de repetições. Prazo de quadro a 60 fps: 16,67 ms.
+\end{table}

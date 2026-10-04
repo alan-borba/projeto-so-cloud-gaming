@@ -1,0 +1,5 @@
+# Fixa o servidor em um conjunto de CPUs homogêneo, via sched_setaffinity.
+# A carga continua livre e ainda pode cair sobre as mesmas CPUs, então este
+# perfil isola o efeito de "parar de migrar" do efeito de "parar de competir".
+descricao: "Servidor fixado em CPUs de alto desempenho; carga livre"
+mecanismo: "sched_setaffinity (taskset)"

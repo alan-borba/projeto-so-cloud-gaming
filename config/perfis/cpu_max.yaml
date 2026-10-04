@@ -1,0 +1,7 @@
+# Cota absoluta de banda de CPU para a carga concorrente, via cgroup v2
+# cpu.max. O escalonador estrangula a carga ao fim de cada período de 100 ms,
+# o que aparece em cpu.stat como nr_throttled e throttled_usec.
+descricao: "Carga concorrente limitada por cota de CPU"
+mecanismo: "cgroup v2 cpu.max"
+# Percentual de uma CPU. 100 = uma CPU inteira; 400 = quatro CPUs.
+COTA_CARGA_PCT: 100

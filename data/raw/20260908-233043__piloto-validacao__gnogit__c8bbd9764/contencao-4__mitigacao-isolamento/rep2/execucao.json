@@ -1,0 +1,29 @@
+{
+  "ordem": 12,
+  "config_id": "contencao-4__mitigacao-isolamento",
+  "repeticao": 2,
+  "fatores": {
+    "contencao": 4,
+    "mitigacao": "isolamento"
+  },
+  "cpus": {
+    "particao": "0,2,4,6",
+    "servidor": "0,2",
+    "carga": "4,6"
+  },
+  "lancador": "taskset -c 0,2",
+  "perfil": {
+    "cota_carga_pct": "",
+    "peso_servidor": "",
+    "peso_carga": ""
+  },
+  "resultado": {
+    "estado": "ok",
+    "duracao": "19.2s",
+    "quadros": 1080,
+    "prazos_perdidos_pct": "0.00",
+    "temperatura_inicial_c": 88,
+    "temperatura_final_c": 92,
+    "observacao": ""
+  }
+}

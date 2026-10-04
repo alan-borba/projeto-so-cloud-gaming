@@ -1,0 +1,8 @@
+# Reponderação relativa entre servidor e carga, via cgroup v2 cpu.weight.
+# Sob disputa o escalonador divide a CPU na proporção dos pesos, mas não
+# impede a preempção: a expectativa é que a média melhore mais do que a cauda.
+descricao: "Servidor com peso alto e carga com peso baixo no escalonador"
+mecanismo: "cgroup v2 cpu.weight"
+# Faixa válida: 1 a 10000; o padrão do systemd é 100.
+PESO_SERVIDOR: 10000
+PESO_CARGA: 1

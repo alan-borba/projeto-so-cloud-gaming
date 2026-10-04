@@ -1,0 +1,13 @@
+ordem,config_id,repeticao,contencao,mitigacao,estado,duracao_s,quadros,prazos_perdidos_pct,temp_inicial_c,temp_final_c,observacao
+1,contencao-4__mitigacao-cpu_weight,3,4,cpu_weight,ok,19,1080,0.00,96,83,
+2,contencao-0__mitigacao-nenhuma,3,0,nenhuma,ok,18,1080,0.00,88,89,
+3,contencao-0__mitigacao-nenhuma,2,0,nenhuma,ok,18,1080,0.00,89,90,
+4,contencao-4__mitigacao-nenhuma,2,4,nenhuma,ok,19,1078,90.53,88,94,
+5,contencao-4__mitigacao-isolamento,1,4,isolamento,ok,19,1080,1.00,90,94,
+6,contencao-4__mitigacao-isolamento,3,4,isolamento,ok,19,1080,0.00,93,89,
+7,contencao-4__mitigacao-nenhuma,3,4,nenhuma,ok,19,1080,5.89,86,90,
+8,contencao-4__mitigacao-cpu_weight,1,4,cpu_weight,ok,19,1080,0.00,83,88,
+9,contencao-0__mitigacao-nenhuma,1,0,nenhuma,ok,18,1080,0.00,83,82,
+10,contencao-4__mitigacao-nenhuma,1,4,nenhuma,ok,19,1080,0.00,87,94,
+11,contencao-4__mitigacao-cpu_weight,2,4,cpu_weight,ok,19,1080,0.00,91,88,
+12,contencao-4__mitigacao-isolamento,2,4,isolamento,ok,19,1080,0.00,88,92,

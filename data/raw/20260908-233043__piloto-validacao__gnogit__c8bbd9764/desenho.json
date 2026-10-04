@@ -1,0 +1,21 @@
+{
+  "projeto": "Contencao de recursos em servidor de Cloud Gaming (piloto)",
+  "versao_desenho": 1,
+  "fatores": {
+    "contencao": [
+      0,
+      4
+    ],
+    "mitigacao": [
+      "nenhuma",
+      "isolamento",
+      "cpu_weight"
+    ]
+  },
+  "configuracoes": 4,
+  "repeticoes": 3,
+  "execucoes": 12,
+  "aleatorizado": true,
+  "semente": 20262,
+  "duracao_estimada_min": 5.2
+}

@@ -1,0 +1,16 @@
+% Gerado por analysis/src/analise/tabelas.py. Nao editar a mao.
+\begin{table}[htb]
+\centering
+\caption{Métricas de mecanismo do escalonador. A espera na fila de execução vem de \texttt{/proc/<pid>/schedstat} e as preempções involuntárias de \texttt{getrusage}, ambas medidas dentro do próprio laço de quadro.}
+\label{tab:mecanismo}
+\begin{tabular}{lrr}
+\toprule
+Configuração & Espera na runqueue (ms/quadro) & Preempções involuntárias (por quadro) \\
+\midrule
+Baseline (sem carga) & 0.012 & 0.13 \\
+peso (cpu.weight) (4 conc.) & 0.102 & 0.28 \\
+isolamento de CPU (4 conc.) & 0.052 & 0.26 \\
+sem mitigação (4 conc.) & 5.069 & 2.27 \\
+\bottomrule
+\end{tabular}
+\end{table}

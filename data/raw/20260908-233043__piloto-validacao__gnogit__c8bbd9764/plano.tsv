@@ -1,0 +1,13 @@
+ordem	config_id	repeticao	contencao	mitigacao
+1	contencao-4__mitigacao-cpu_weight	3	4	cpu_weight
+2	contencao-0__mitigacao-nenhuma	3	0	nenhuma
+3	contencao-0__mitigacao-nenhuma	2	0	nenhuma
+4	contencao-4__mitigacao-nenhuma	2	4	nenhuma
+5	contencao-4__mitigacao-isolamento	1	4	isolamento
+6	contencao-4__mitigacao-isolamento	3	4	isolamento
+7	contencao-4__mitigacao-nenhuma	3	4	nenhuma
+8	contencao-4__mitigacao-cpu_weight	1	4	cpu_weight
+9	contencao-0__mitigacao-nenhuma	1	0	nenhuma
+10	contencao-4__mitigacao-nenhuma	1	4	nenhuma
+11	contencao-4__mitigacao-cpu_weight	2	4	cpu_weight
+12	contencao-4__mitigacao-isolamento	2	4	isolamento

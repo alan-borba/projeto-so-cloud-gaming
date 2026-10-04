@@ -1,0 +1,58 @@
+\section{Ameaças à Validação}
+\label{sec:ameacas}
+
+\subsection{Validade interna}
+
+\textbf{Deriva térmica e de frequência.} A máquina de medição é um computador
+portátil, sujeito a limitação térmica. A mitigação adotada foi fixar o governador
+de frequência, desligar o \textit{turbo}, inserir resfriamento entre repetições e
+aleatorizar a ordem de execução. O manifesto do ambiente, gravado no início e no
+fim de cada rodada, registra a temperatura e a frequência observadas, e a análise
+reporta a amplitude de ambas.
+
+\textbf{Heterogeneidade de núcleos.} O processador combina núcleos de desempenho
+e de eficiência, com frequências máximas distintas. Todos os experimentos foram
+confinados a núcleos de desempenho, com um irmão lógico por núcleo físico, o que
+elimina tanto a variação de capacidade quanto a contenção entre irmãos SMT.
+
+\textbf{Ruído de fundo.} Outros processos do sistema competem por CPU. A
+verificação executada antes de cada rodada rejeita a coleta quando há consumo de
+CPU alheio acima de um limiar.
+
+\subsection{Validade de construção}
+
+\textbf{O servidor é um modelo.} O custo de CPU por quadro é sintético e
+calibrado, não resultado de renderização real em GPU. A escolha compra controle
+experimental ao preço de realismo. A variante com codificação H.264 real serve
+para verificar se a direção do efeito se mantém.
+
+\textbf{Ausência de GPU.} O ambiente não realiza codificação por hardware, comum
+em servidores de \textit{Cloud Gaming} reais. Os resultados descrevem, portanto,
+um servidor com codificação por software, situação que ocorre em implantações de
+baixo custo mas não em todas.
+
+% TODO(grupo): remover se a coleta definitiva nao rodar em maquina virtual.
+\textbf{Camada de virtualização.} Se a coleta ocorrer em máquina virtual, o
+escalonador do hipervisor acrescenta uma camada de multiplexação que o
+experimento não observa diretamente. O manifesto registra a presença de
+virtualização e a coluna de tempo roubado é coletada.
+
+\subsection{Validade externa}
+
+Os resultados foram obtidos em uma única máquina, com um único processador e uma
+única versão de kernel. O comportamento qualitativo, decorrente do funcionamento
+do escalonador e dos \textit{cgroups}, deve se manter em outros hospedeiros
+Linux, mas as magnitudes não são transferíveis.
+
+A carga concorrente é intensiva em CPU. Aplicações concorrentes intensivas em
+memória ou em entrada e saída disputariam recursos diferentes e poderiam produzir
+outro padrão de degradação.
+
+\subsection{Validade de conclusão}
+
+% TODO(grupo): ajustar ao numero final de repeticoes.
+O número de repetições por configuração limita a precisão das estimativas. A
+unidade de análise adotada é a repetição, e não o quadro, o que evita
+pseudo-replicamento e mantém os intervalos de confiança honestos. As comparações
+usam teste não paramétrico e reportam tamanho de efeito, para que significância
+estatística não seja confundida com relevância prática.

@@ -1,0 +1,122 @@
+\section{Metodologia Experimental}
+\label{sec:metodologia}
+
+\subsection{Visão geral}
+
+O experimento segue o encadeamento \textit{baseline}, perturbação e mitigação. O
+servidor de \textit{Cloud Gaming} é medido primeiro sozinho, depois disputando
+CPU com aplicações concorrentes, e por fim sob cada um dos mecanismos de
+isolamento avaliados. A comparação relevante não é entre configurações
+arbitrárias, e sim entre cada mitigação e a mesma carga sem mitigação alguma.
+
+\subsection{Variáveis}
+
+\begin{description}
+  \item[Independentes] o nível de contenção, dado pelo número de processos
+    concorrentes intensivos em CPU; e a estratégia de mitigação aplicada.
+  \item[Dependentes] o tempo de quadro e seus percentis, a taxa de prazos
+    perdidos, o tempo de espera na fila de execução por quadro, o número de
+    preempções involuntárias por quadro e a latência de entrega ao cliente.
+  \item[De controle] a partição de CPU dedicada ao experimento, o custo de CPU
+    por quadro, a taxa de quadros alvo, a resolução do trabalho de renderização,
+    o governador de frequência, o estado do \textit{turbo}, a duração da medição
+    e o período de aquecimento descartado.
+\end{description}
+
+\subsection{Aplicação avaliada}
+
+O servidor é um programa em C que reproduz a estrutura temporal de um laço de
+jogo: a cada período executa uma etapa de renderização e uma de codificação, com
+custo de CPU calibrado em tempo de execução, envia o quadro por UDP e dorme até o
+próximo prazo absoluto. Modelar o custo, em vez de renderizar de fato, dá
+controle sobre a variável mais importante do desenho, que é quanto de CPU cada
+quadro consome.
+
+O programa registra, para cada quadro: o tempo de quadro, a duração de cada
+etapa, a folga em relação ao prazo, o tempo de espera na fila de execução lido de
+\texttt{/proc/<pid>/schedstat}, as preempções voluntárias e involuntárias obtidas
+de \texttt{getrusage} e a CPU em que o quadro terminou. São essas três últimas
+colunas que permitem explicar o resultado, e não apenas constatá-lo.
+
+% TODO(grupo): manter apenas se a variante com ffmpeg entrar no artigo.
+Para reduzir o risco de que os resultados sejam artefato do modelo, o mesmo
+desenho é aplicado a uma variante com codificação H.264 real, em baixa latência,
+sobre uma fonte de vídeo sintética.
+
+\subsection{Carga concorrente}
+
+A perturbação é gerada por processos intensivos em CPU, em número controlado,
+confinados à mesma partição de CPU do servidor. O gerador preferencial é o
+\texttt{stress-ng}; na sua ausência, um laço aritmético equivalente é usado, e a
+escolha fica registrada nos metadados da execução.
+
+\subsection{Mecanismos de mitigação avaliados}
+
+\begin{description}
+  \item[Afinidade] o servidor é fixado em um subconjunto de núcleos; a carga
+    permanece livre na partição.
+  \item[Particionamento] servidor e carga recebem conjuntos de CPU disjuntos.
+  \item[Cota] a carga é limitada por \texttt{cpu.max}.
+  \item[Peso] servidor e carga recebem pesos distintos em \texttt{cpu.weight}.
+  \item[Prioridade] a carga é rebaixada por \texttt{nice} e, quando o ambiente
+    permite, o servidor é promovido a \texttt{SCHED\_FIFO}.
+\end{description}
+
+\subsection{Partição de CPU como variável de controle}
+
+Todas as configurações, inclusive a sem mitigação, executam confinadas a um
+conjunto fixo de núcleos físicos de alto desempenho, com um irmão lógico por
+núcleo. Essa decisão resolve três problemas de uma vez. Primeiro, torna o nível
+de contenção um fator controlado: sem a partição, alguns processos concorrentes
+em uma máquina com muitas CPUs seriam distribuídos pelo escalonador e o servidor
+poderia não sofrer disputa alguma. Segundo, exclui os núcleos de eficiência, cuja
+frequência máxima menor introduziria variação de capacidade entre execuções.
+Terceiro, evita medir contenção entre irmãos SMT quando a intenção é medir
+disputa de escalonador.
+
+\subsection{Procedimento de coleta}
+
+% Os numeros abaixo saem de config/experimento.yaml. Conferir antes de submeter.
+Cada execução compreende um período de aquecimento, descartado da análise, e uma
+janela de medição. Antes de cada rodada o estado do hospedeiro é fixado:
+governador de frequência em \texttt{performance}, \textit{turbo} desligado,
+contabilização de estatísticas do escalonador habilitada e \textit{page cache}
+esvaziado. Um manifesto do ambiente é gravado no início e no fim da rodada, e a
+diferença entre os dois é inspecionada para detectar deriva.
+
+A ordem das execuções é sorteada com semente fixa. Sem essa aleatorização, todas
+as repetições de uma configuração ocorreriam em sequência e o efeito do
+tratamento se confundiria com a deriva térmica da máquina, que aquece ao longo da
+rodada. Entre repetições há um intervalo de resfriamento, e uma repetição só
+começa quando a temperatura do pacote está abaixo de um limite configurado.
+
+\input{tabelas/desenho}
+
+\subsection{Ambiente de execução}
+
+\input{tabelas/ambiente}
+
+\subsection{Tratamento estatístico}
+
+A unidade de análise é a repetição, não o quadro. Os milhares de quadros de uma
+mesma execução não são observações independentes, pois compartilham processo,
+temperatura e sorteio de CPUs; tratá-los como independentes produziria intervalos
+de confiança artificialmente estreitos. Cada execução é portanto resumida
+primeiro, e a agregação entre repetições vem depois.
+
+Os intervalos de confiança de 95\% são obtidos por \textit{bootstrap} de
+percentis, com reamostragem sobre as repetições. A escolha se justifica porque a
+distribuição do tempo de quadro é assimétrica sob contenção, e porque o p99 não
+possui fórmula fechada simples para o intervalo. As comparações entre
+configurações usam o teste de Mann-Whitney, acompanhado do delta de Cliff como
+medida de tamanho de efeito, já que com milhares de quadros diferenças
+irrelevantes tornam-se estatisticamente significativas.
+
+\subsection{Reprodutibilidade}
+
+% TODO(grupo): trocar pelo endereco do repositorio publico antes da entrega final.
+Todo o ambiente é automatizado. O desenho experimental é um arquivo de
+configuração cujo \textit{hash} entra no identificador de cada rodada, de modo
+que nenhum conjunto de dados fica separado da versão do desenho que o produziu.
+Os \textit{scripts} de geração de carga, coleta e análise, bem como os dados
+brutos e o código das figuras, estão disponíveis no repositório do projeto.

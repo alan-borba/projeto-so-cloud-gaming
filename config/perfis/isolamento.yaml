@@ -1,0 +1,5 @@
+# Particionamento de CPU: servidor e carga em conjuntos disjuntos. Elimina a
+# disputa na runqueue em vez de apenas reponderá-la, e é a mitigação que a
+# hipótese principal espera ser a mais eficaz sobre o p99.
+descricao: "Conjuntos de CPU disjuntos para servidor e carga"
+mecanismo: "sched_setaffinity com partições disjuntas"

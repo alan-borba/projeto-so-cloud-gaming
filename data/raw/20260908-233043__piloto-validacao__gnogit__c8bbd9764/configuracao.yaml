@@ -1,0 +1,53 @@
+# ============================================================================
+# piloto.yaml - versao curta do desenho, para o 3o Entregavel e para conferir
+# a cadeia inteira depois de qualquer mudanca nos scripts.
+#
+# Mesmos mecanismos do experimento definitivo, com menos niveis, menos
+# repeticoes e janelas curtas. Roda em poucos minutos.
+# ============================================================================
+
+projeto: "Contencao de recursos em servidor de Cloud Gaming (piloto)"
+versao_desenho: 1
+
+fatores:
+  contencao: [0, 4]
+  mitigacao: [nenhuma, isolamento, cpu_weight]
+
+excluir:
+  - contencao: 0
+    mitigacao: [isolamento, cpu_weight]
+
+repeticoes: 3
+aleatorizar: true
+semente: 20262
+
+# Mesma particao do experimento definitivo: a fatia de maquina sob estudo nao
+# muda entre o piloto e a coleta final, so a duracao e o numero de niveis.
+recursos:
+  particao_cpus: "auto:4"
+  cpus_servidor: "auto:metade-inicial"
+  cpus_carga_isolada: "auto:metade-final"
+
+workload:
+  fps: 60
+  trabalho_ms: 10.0
+  fracao_render: 0.6
+  buffer_kib: 4096
+  duracao_s: 15
+  aquecimento_s: 3
+  udp: true
+  porta: 9000
+
+carga:
+  tipo: cpu
+  motor: auto
+
+coleta:
+  intervalo_s: 0.2
+  perf: false
+
+execucao:
+  resfriamento_s: 5
+  temperatura_maxima_c: 98
+  espera_maxima_s: 60
+  tentativas: 1

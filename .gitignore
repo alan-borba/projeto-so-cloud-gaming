@@ -1,0 +1,49 @@
+# ---- Dados brutos -------------------------------------------------------
+# Os CSV por quadro e por amostra sao grandes e nao vao para o git. Os
+# METADADOS de cada rodada vao: sem eles um resultado nao seria rastreavel ate
+# o ambiente e o desenho que o produziram, e a reprodutibilidade se perderia.
+data/raw/**/quadros.csv
+data/raw/**/sistema.csv
+data/raw/**/processo.csv
+data/raw/**/cgroup.csv
+data/raw/**/entrega.csv
+data/raw/**/ffmpeg-*
+data/raw/**/carga.pid
+
+# ---- Figuras de trabalho ------------------------------------------------
+# analysis/figuras/ e area de trabalho e se regenera com `make analisar`.
+# article/figuras/ e versionado: o 5o Entregavel pede os graficos utilizados.
+analysis/figuras/*.pdf
+analysis/figuras/*.png
+analysis/tabelas/*.tex
+
+# ---- Ambiente Python ----------------------------------------------------
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+
+# ---- Binarios compilados do workload ------------------------------------
+scripts/workload/bin/
+*.o
+
+# ---- LaTeX (compilacao acontece no Overleaf) ----------------------------
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+article/main.pdf
+
+# ---- Sistema operacional / editores -------------------------------------
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

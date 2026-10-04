@@ -1,0 +1,67 @@
+\section{Introdução}
+\label{sec:introducao}
+
+% Estrutura sugerida, em cinco paragrafos:
+%   1. Contexto: o que e Cloud Gaming e por que a latencia importa.
+%   2. Problema: consolidacao e vizinhos barulhentos no mesmo hospedeiro.
+%   3. Lacuna: comparar configuracoes nao explica o mecanismo.
+%   4. O que este trabalho faz: RQ, hipotese, e o que foi medido.
+%   5. Contribuicoes e organizacao do texto.
+
+Em uma sessão de \textit{Cloud Gaming} o jogo executa em um servidor remoto, que
+renderiza, codifica e transmite cada quadro ao jogador. Diferente de uma
+aplicação de vazão, o valor entregue não depende de quantos quadros o servidor
+produz em média, e sim de o quadro chegar dentro do prazo. A uma taxa de 60
+quadros por segundo, o orçamento é de aproximadamente 16{,}7~ms por quadro, e um
+único quadro atrasado aparece como um engasgo perceptível.
+
+% TODO(grupo): fechar com uma citacao de percepcao de latencia em jogos.
+Provedores desse tipo de serviço consolidam várias sessões e outras cargas em um
+mesmo hospedeiro, por razões de custo. Isso põe o servidor de jogo em disputa
+por CPU com processos que não têm requisito temporal algum, situação conhecida
+como vizinho barulhento.
+
+O problema que este trabalho investiga é o efeito dessa disputa sobre a
+distribuição do tempo de quadro, e não apenas sobre a sua média. A distinção
+importa: uma média preservada pode conviver com uma cauda degradada, e é a cauda
+que o jogador percebe.
+
+% TODO(grupo): ajustar a redacao da RQ e da hipotese ao que ficou decidido.
+Formulam-se as seguintes questões de pesquisa:
+
+\begin{description}
+  \item[RQ1] Qual é o impacto da contenção de CPU gerada por aplicações
+    concorrentes sobre a latência de quadro de um servidor de \textit{Cloud
+    Gaming}, em particular sobre os percentis p95 e p99?
+  \item[RQ2] Em que medida os mecanismos de isolamento de CPU do Linux
+    (afinidade, particionamento, \texttt{cpu.max}, \texttt{cpu.weight} e
+    prioridade de escalonamento) recuperam o desempenho perdido?
+  \item[RQ3] Qual mecanismo do Sistema Operacional explica quantitativamente a
+    degradação observada?
+\end{description}
+
+E as hipóteses correspondentes:
+
+\begin{description}
+  \item[H1] A contenção de CPU degrada os percentis altos do tempo de quadro de
+    forma desproporcional em relação à média.
+  \item[H2] O particionamento de CPU reduz o p99 mais do que a reponderação por
+    \texttt{cpu.weight}, porque elimina a disputa na fila de execução em vez de
+    apenas alterar a proporção de tempo concedida a cada processo.
+  \item[H3] O tempo de espera na fila de execução do escalonador, medido por
+    processo, explica a variação observada nos percentis altos do tempo de
+    quadro.
+\end{description}
+
+As contribuições são: um ambiente experimental reproduzível, que instrumenta o
+laço de quadro com métricas do escalonador; a quantificação do efeito da
+contenção sobre a cauda da latência; e a comparação entre cinco mecanismos de
+isolamento sob o mesmo desenho experimental.
+
+O restante do texto está organizado como segue. A Seção~\ref{sec:fundamentacao}
+apresenta os conceitos de escalonamento e de \textit{cgroups} usados no trabalho.
+A Seção~\ref{sec:relacionados} discute trabalhos relacionados. A
+Seção~\ref{sec:metodologia} descreve o desenho experimental. As
+Seções~\ref{sec:resultados} e~\ref{sec:discussao} apresentam e discutem os
+resultados. A Seção~\ref{sec:ameacas} trata das ameaças à validação e a
+Seção~\ref{sec:conclusoes} conclui.

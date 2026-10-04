@@ -1,0 +1,107 @@
+# ============================================================================
+# experimento.yaml - desenho experimental do projeto.
+#
+# Este arquivo E o desenho experimental. Tudo que o artigo chama de fator,
+# nivel, repeticao, workload e procedimento de coleta esta aqui, em um so
+# lugar, e o hash deste arquivo entra no identificador de cada execucao. Se o
+# desenho mudar, os dados antigos continuam rastreaveis ate a versao que os
+# produziu.
+#
+# Mapeamento para a terminologia do roteiro:
+#   variavel independente : fatores.contencao e fatores.mitigacao
+#   variavel dependente   : metricas por quadro produzidas pelo cgserver
+#   variaveis de controle : workload.*, execucao.*, e o estado do host fixado
+#                           por scripts/env/fixar_host.sh
+# ============================================================================
+
+projeto: "Contencao de recursos em servidor de Cloud Gaming"
+versao_desenho: 1
+
+# ---------------------------------------------------------------------------
+# Fatores. O produto cartesiano dos niveis, menos as combinacoes excluidas,
+# define as configuracoes comparadas.
+# ---------------------------------------------------------------------------
+fatores:
+
+  # Numero de processos CPU-bound concorrentes disputando o hospedeiro.
+  # O nivel 0 e o baseline sem perturbacao.
+  contencao: [0, 2, 4, 8]
+
+  # Estrategia de mitigacao aplicada. Cada nome corresponde a um mecanismo
+  # implementado em scripts/lib/isolamento.sh e a um perfil em config/perfis/.
+  mitigacao: [nenhuma, afinidade, isolamento, cpu_max, cpu_weight, prioridade]
+
+# Combinacoes sem sentido experimental. Sem carga concorrente nao ha o que
+# mitigar, entao contencao=0 so aparece com mitigacao=nenhuma, que e o
+# baseline do encadeamento baseline -> perturbacao -> mitigacao.
+excluir:
+  - contencao: 0
+    mitigacao: [afinidade, isolamento, cpu_max, cpu_weight, prioridade]
+
+# ---------------------------------------------------------------------------
+# Repeticoes e aleatorizacao
+#
+# A ordem de execucao e sorteada com semente fixa. Sem isso, executar todas as
+# repeticoes de uma configuracao em sequencia confundiria o efeito do
+# tratamento com a deriva termica da maquina, que aquece ao longo da rodada.
+# A semente fixa mantem a ordem reproduzivel.
+# ---------------------------------------------------------------------------
+repeticoes: 10
+aleatorizar: true
+semente: 20262
+
+# ---------------------------------------------------------------------------
+# Recursos: a fatia de maquina sob estudo
+#
+# A particao e uma variavel de CONTROLE, nao uma mitigacao. Todas as
+# configuracoes, inclusive a sem mitigacao, ficam confinadas a ela. Sem isso,
+# "8 processos concorrentes" em uma maquina de 16 CPUs seria uma loteria: o
+# escalonador espalharia a carga e o servidor poderia nem sentir a disputa.
+# Com a particao fixa, o nivel de contencao vira um fator controlado.
+#
+# "auto:N" escolhe N nucleos FISICOS de alto desempenho, um irmao logico por
+# nucleo. Isso remove dois confundidores desta maquina de uma vez: a mistura
+# de P-cores e E-cores, cujas capacidades diferem, e a contencao entre irmaos
+# SMT, que mediria compartilhamento de unidades de execucao em vez de disputa
+# de escalonador.
+# ---------------------------------------------------------------------------
+recursos:
+  particao_cpus: "auto:4"              # ex.: 0,2,4,6 nesta maquina
+  cpus_servidor: "auto:metade-inicial" # ex.: 0,2
+  cpus_carga_isolada: "auto:metade-final"  # ex.: 4,6
+
+# ---------------------------------------------------------------------------
+# Workload: o servidor de Cloud Gaming
+# ---------------------------------------------------------------------------
+workload:
+  fps: 60                 # taxa de quadros alvo
+  trabalho_ms: 10.0       # custo de CPU por quadro, 60% do periodo de 16,7 ms
+  fracao_render: 0.6      # divisao entre renderizacao e codificacao
+  buffer_kib: 4096        # conjunto de trabalho da renderizacao
+  duracao_s: 60           # janela de medicao por repeticao
+  aquecimento_s: 10       # descartado na analise
+  udp: true               # envia um pacote por quadro para o cgclient
+  porta: 9000
+
+# ---------------------------------------------------------------------------
+# Carga concorrente: o vizinho barulhento
+# ---------------------------------------------------------------------------
+carga:
+  tipo: cpu               # cpu | memoria | io | mista
+  motor: auto             # auto | stress-ng | laco
+
+# ---------------------------------------------------------------------------
+# Coleta
+# ---------------------------------------------------------------------------
+coleta:
+  intervalo_s: 0.2        # periodo de amostragem do sistema e do processo
+  perf: false             # contadores de hardware; exige perf_event_paranoid < 2
+
+# ---------------------------------------------------------------------------
+# Procedimento de execucao
+# ---------------------------------------------------------------------------
+execucao:
+  resfriamento_s: 20      # pausa entre repeticoes, para a temperatura cair
+  temperatura_maxima_c: 96  # acima disso a repeticao espera antes de comecar
+  espera_maxima_s: 180    # limite da espera por resfriamento
+  tentativas: 2           # repeticoes de uma execucao que falhou
