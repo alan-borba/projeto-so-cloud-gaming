@@ -1,40 +1,37 @@
 # 2º Entregável — Projeto Experimental
 
-## O que o enunciado pede
+## Checklist do enunciado
 
-- [ ] arquitetura do ambiente experimental
-- [ ] hardware e software
-- [ ] fatores e configurações que serão comparados
-- [ ] workloads (cargas de trabalho)
-- [ ] métricas
-- [ ] ferramentas de medição
-- [ ] quantidade de repetições
-- [ ] procedimento experimental
-- [ ] primeira versão no Overleaf com Introdução, Fundamentação Teórica e
-      Metodologia Experimental
+- [x] arquitetura do ambiente experimental
+- [x] hardware e software
+- [x] fatores e configurações comparados
+- [x] workloads
+- [x] métricas
+- [x] ferramentas de medição
+- [x] quantidade de repetições
+- [x] procedimento experimental
+- [x] Introdução, Fundamentação Teórica e Metodologia prontas localmente
+- [ ] publicar e conferir a versão no projeto do professor no Overleaf
 
-## De onde tirar cada item, sem escrever do zero
+## Arquivos
 
-| Item pedido | Já existe em |
+| Arquivo | Uso |
 |---|---|
-| Arquitetura do ambiente | `docs/tema-2.1-cloud-gaming.md` |
-| Hardware e software | `make analisar` gera `article/tabelas/ambiente.tex` |
-| Fatores e configurações | `config/experimento.yaml`, seção `fatores` |
-| Workloads | `scripts/workload/cgserver.c` e `carga_concorrente.sh` |
-| Métricas | `docs/metodologia.md`, seção de métricas |
-| Ferramentas de medição | `scripts/collect/amostrador.sh` |
-| Repetições | `config/experimento.yaml`, chave `repeticoes` |
-| Procedimento | `scripts/executar_experimento.sh` e `docs/metodologia.md` |
-| Introdução, Fundamentação, Metodologia | `article/secoes/01`, `02` e `04` |
+| `entregavel2.md` | fonte legível, gerada do desenho |
+| `entregavel2.html` | fonte A4 usada para impressão |
+| `entregavel2.pdf` | documento de duas páginas para submissão |
+| `GUIA-DO-GRUPO.md` | guia de revisão e apresentação |
+| `../../article-overleaf.zip` | pacote gerado por `make overleaf` |
 
-Para gerar a tabela de desenho e a de ambiente com os valores correntes:
+Os oito itens aparecem na ordem do enunciado. O PDF não contém cabeçalho nem
+rodapé de navegador e seus valores vêm de `config/experimento.yaml` e
+`config/vm.yaml`.
+
+## Regeneração
 
 ```bash
-make piloto && make analisar
+make entregavel2
 ```
 
-## Antes de entregar
-
-1. Resolver todos os `TODO(grupo)` das seções 1, 2 e 4 do artigo.
-2. Conferir que `config/experimento.yaml` reflete o desenho acordado.
-3. Rodar `make plano` e colar o resumo do desenho no texto.
+Depois, imprima `entregavel2.html` em PDF sem cabeçalhos e rodapés. No Windows,
+o Chrome ou Edge em modo headless pode ser usado com `--no-pdf-header-footer`.

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>2º Entregável</title>
+<style>
+@page { size: A4; margin: 14mm 17mm; }
+* { box-sizing: border-box; }
+body { font-family: "Times New Roman", serif; font-size: 10.5pt;
+  line-height: 1.16; color: #111; margin: 0; text-align: justify; }
+h1 { font-size: 16pt; text-align: center; margin: 0 0 2mm; }
+.subtitulo { font-size: 13pt; font-weight: bold; text-align: center; margin: 0 0 2mm; }
+.integrantes { font-size: 9pt; text-align: center; margin: 0 0 4mm; }
+h2 { font-size: 11.5pt; margin: 3mm 0 1mm; page-break-after: avoid; }
+p { margin: 0 0 1.5mm; }
+table { border-collapse: collapse; width: 100%; margin: 1.5mm 0 2mm;
+  font-size: 9pt; page-break-inside: avoid; }
+th, td { border-bottom: 0.3pt solid #777; padding: 1mm 1.3mm; vertical-align: top; }
+th { text-align: left; border-top: 0.7pt solid #222; font-weight: bold; }
+figure { margin: 1mm auto 2mm; text-align: center; page-break-inside: avoid; }
+figure img { width: 82%; max-height: 67mm; object-fit: contain; }
+figcaption { font-size: 8.5pt; font-weight: bold; margin-top: 1mm; }
+ol { margin: 1mm 0 2mm 5mm; padding-left: 4mm; } li { margin-bottom: .7mm; }
+code { font-family: "Courier New", monospace; font-size: 8.5pt; }
+.fecho { margin-top: 2mm; font-style: italic; }
+</style></head><body>
+<h1>2º Entregável — Projeto Experimental</h1>
+<div class="subtitulo">Contenção de CPU em servidores de Cloud Gaming:<br>
+impacto na latência de quadro e mitigação por isolamento no Linux</div>
+<div class="integrantes"><b>Integrantes:</b> Alan Clemente Vieira Borba de Paiva
+Figueiredo Santos (202514320027); Thalyson Felicio (202514320009); Carlos Gabriel
+(202514320024).</div>
+
+<h2>1. Arquitetura do ambiente experimental</h2>
+<figure><img src="../../article/figuras/arquitetura.png"
+alt="Arquitetura planejada"><figcaption>Figura 1 — Arquitetura planejada.</figcaption></figure>
+<p>O experimento será executado em uma VM VirtualBox. Servidor e carga disputam
+a partição de CPUs virtuais; cliente, driver e coletores ficam fora dela. No
+isolamento, servidor e carga recebem subconjuntos disjuntos. Frequência, turbo,
+temperatura e afinidade da VM são controlados ou registrados no hospedeiro.</p>
+
+<h2>2. Hardware e software</h2>
+<table><tr><th>Item</th><th>Planejamento</th></tr>
+<tr><td>Hospedeiro</td><td>Intel Core i5-13450HX, 10 núcleos e 16 threads;
+16 GiB; Fedora 43 Workstation</td></tr>
+<tr><td>Hipervisor</td><td>VirtualBox 7.2.14</td></tr>
+<tr><td>VM</td><td>6 vCPUs,
+4 GiB, 20 GiB;
+Fedora Server 43, sem interface gráfica</td></tr>
+<tr><td>Partição</td><td>vCPUs 0,1,2,3;
+instrumentação nas vCPUs 4,5</td></tr>
+<tr><td>Software</td><td>Linux, cgroup v2, gcc, Python, stress-ng e scripts;
+versões registradas em manifesto.</td></tr></table>
+
+<h2>3. Fatores e configurações que serão comparados</h2>
+<table><tr><th>Fator</th><th>Níveis</th></tr>
+<tr><td>Contenção</td><td>0, 2, 4, 8 processos concorrentes</td></tr>
+<tr><td>Mitigação</td><td>sem mitigação, afinidade de CPU, particionamento, cota (cpu.max), peso (cpu.weight), prioridade (nice/SCHED_FIFO)</td></tr></table>
+<p>Contenção zero ocorre somente sem mitigação. São <b>19
+configurações</b> no encadeamento <i>baseline → perturbação → mitigação</i>.</p>
+
+<h2>4. Workloads (cargas de trabalho)</h2>
+<p>O servidor sintético em C executa renderização e codificação determinísticas,
+envia UDP e segue prazos absolutos a 60 fps (16,7 ms). O
+custo é calibrado uma vez sem concorrência e as mesmas iterações são usadas na
+rodada. Quadros atrasados avançam ao próximo período futuro e geram descartes.</p>
+<p>A perturbação usa um processo <code>stress-ng --matrixprod</code> por unidade
+de contenção, confinado à partição. O modelo controla o custo e dispensa GPU.</p>
+
+<h2>5. Métricas</h2>
+<table><tr><th>Métrica</th><th>Papel e origem</th></tr>
+<tr><td>Latência de quadro</td><td>Principal: liberação até fim da codificação/envio</td></tr>
+<tr><td>Tempo de quadro, FPS e prazos</td><td>Ritmo, descartes e fração acima do período</td></tr>
+<tr><td>Espera e preempções</td><td><code>schedstat</code> e <code>getrusage</code></td></tr>
+<tr><td>Pressão e estrangulamento</td><td>PSI e <code>cpu.stat</code></td></tr></table>
+<p>Serão analisados média, mediana, p95 e p99 da latência por repetição.</p>
+
+<h2>6. Ferramentas de medição</h2>
+<p>O servidor usa <code>clock_gettime</code>, <code>schedstat</code>,
+<code>getrusage</code> e <code>sched_getcpu</code>. O cliente UDP registra
+entregas e perdas. A cada 0.2 s, o amostrador lê
+<code>/proc/stat</code>, <code>/proc/pressure/*</code>, processo e cgroup.
+Manifestos registram hardware, kernel, virtualização e versões.</p>
+
+<h2>7. Quantidade de repetições</h2>
+<p>Serão feitas <b>10 repetições por configuração</b>, totalizando
+<b>190 execuções</b>. Isso permite estimar a variabilidade e fazer
+comparações não paramétricas, mantendo a rodada executável em uma noite. A
+ordem é sorteada com semente 20262; 10 s de
+aquecimento são descartados.</p>
+
+<h2>8. Procedimento experimental</h2>
+<ol><li>Preparar o hospedeiro, restringir a VM e verificar o convidado.</li>
+<li>Gravar manifesto inicial e calibrar o servidor sem carga.</li>
+<li>Expandir e sortear o plano.</li>
+<li>Para cada execução: resfriar por 20 s; iniciar carga,
+cliente, servidor e coletores; conferir a mitigação; descartar o aquecimento;
+medir por 60 s; encerrar e gravar metadados.</li>
+<li>Repetir execuções inválidas, gravar o manifesto final, analisar os dados e
+restaurar o hospedeiro.</li></ol>
+<p>A duração estimada é <b>294,5 minutos</b>.</p>
+<p class="fecho">A versão introdutória do artigo, com Introdução, Fundamentação
+Teórica e Metodologia Experimental, está no projeto Overleaf
+<code>20262_cbes_so_grupo9_tema_2_1_Carlos_Alan_Thalyson</code>.</p>
+</body></html>

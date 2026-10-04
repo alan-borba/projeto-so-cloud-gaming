@@ -24,7 +24,7 @@ CONFIG     ?= config/experimento.yaml
 RUN        ?=
 
 .PHONY: ajuda setup deps verificar verificar-estrito piloto experimento simular plano \
-        planejamento analisar overleaf fixar-host restaurar-host capacidades limpar \
+        planejamento analisar overleaf entregavel2 fixar-host restaurar-host capacidades limpar \
         limpar-dados lint tudo
 
 ajuda:
@@ -38,6 +38,7 @@ ajuda:
 	@echo "  make analisar        figuras, tabelas e relatorio (RUN=<run_id> opcional)"
 	@echo "  make planejamento    tabelas e figura do desenho, sem executar coleta"
 	@echo "  make overleaf        gera article-overleaf.zip para envio"
+	@echo "  make entregavel2     gera as fontes do documento separado"
 	@echo
 	@echo "  make fixar-host      governor, turbo e schedstats para medicao (sudo)"
 	@echo "  make restaurar-host  devolve a maquina ao estado original (sudo)"
@@ -91,6 +92,9 @@ analisar:
 
 overleaf:
 	@$(PY) scripts/empacotar_overleaf.py
+
+entregavel2: planejamento
+	@$(PY) analysis/gerar_entregavel2.py
 
 fixar-host:
 	@sudo -E scripts/env/fixar_host.sh

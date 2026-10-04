@@ -144,6 +144,7 @@ def gerar_arquitetura(vm: dict[str, Any], destino: Path) -> Path:
     )
     destino.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(destino, format="pdf", bbox_inches="tight")
+    fig.savefig(destino.with_suffix(".png"), format="png", dpi=180, bbox_inches="tight")
     plt.close(fig)
     return destino
 
