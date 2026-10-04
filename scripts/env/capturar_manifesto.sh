@@ -74,7 +74,9 @@ proj_uso_pct="$(df --output=pcent "$RAIZ_PROJETO" | tail -1 | tr -dc '0-9')"
 perf_paranoid="$(_ler /proc/sys/kernel/perf_event_paranoid)"
 sched_rt_runtime="$(_ler /proc/sys/kernel/sched_rt_runtime_us)"
 nmi_watchdog="$(_ler /proc/sys/kernel/nmi_watchdog)"
-virt="$(systemd-detect-virt 2>/dev/null || echo desconhecido)"
+sched_schedstats="$(_ler /proc/sys/kernel/sched_schedstats)"
+virt="$(systemd-detect-virt 2>/dev/null || true)"
+[[ -n "$virt" ]] || virt="desconhecido"
 cgroup_tipo="$(stat -fc %T /sys/fs/cgroup 2>/dev/null)"
 cgroup_delegados="$(_ler "/sys/fs/cgroup/user.slice/user-$(id -u).slice/user@$(id -u).service/cgroup.controllers")"
 isolcpus="$(sed -nE 's/.*(isolcpus=[^ ]*).*/\1/p' /proc/cmdline)"
@@ -137,8 +139,13 @@ jq -n \
   --arg perf_paranoid  "$perf_paranoid" \
   --arg sched_rt_runtime_us "$sched_rt_runtime" \
   --arg nmi_watchdog   "$nmi_watchdog" \
+  --arg sched_schedstats "${sched_schedstats:-na}" \
   --arg cgroup_tipo    "$cgroup_tipo" \
   --arg cgroup_delegados "$cgroup_delegados" \
+  --arg particao_cpus "${CPUS_PARTICAO:-na}" \
+  --arg servidor_cpus "${CPUS_SERVIDOR:-na}" \
+  --arg carga_isolada_cpus "${CPUS_CARGA_ISOLADA:-na}" \
+  --arg instrumentacao_cpus "${CPUS_INSTRUMENTACAO:-na}" \
   --arg carga          "$carga" \
   --arg psi_cpu        "$psi_cpu" \
   --arg psi_io         "$psi_io" \
@@ -163,6 +170,7 @@ jq -n \
              cgroup: { tipo: $cgroup_tipo, controladores_delegados: $cgroup_delegados },
              perf_event_paranoid: $perf_paranoid,
              sched_rt_runtime_us: $sched_rt_runtime_us,
+             sched_schedstats: $sched_schedstats,
              nmi_watchdog: $nmi_watchdog },
   cpu: { modelo: $cpu_modelo, logicos: $cpu_logicos, online: $cpu_online,
          governor: $governor, driver_frequencia: $driver_freq,
@@ -176,6 +184,10 @@ jq -n \
              transparent_hugepage: $thp, thp_defrag: $thp_defrag, zram: $zram },
   armazenamento: { raiz_fs: $raiz_fs, raiz_opcoes: $raiz_opts,
                    projeto_livre_mib: $livre_mib, projeto_uso_pct: $uso_pct },
+  experimento: { particao_cpus: $particao_cpus,
+                 servidor_cpus: $servidor_cpus,
+                 carga_isolada_cpus: $carga_isolada_cpus,
+                 instrumentacao_cpus: $instrumentacao_cpus },
   estado: { load_average: $carga, psi_cpu_some: $psi_cpu, psi_io_some: $psi_io,
             psi_memoria_some: $psi_mem, temperatura_max_c: $temp_c,
             uptime_s: $uptime_s, processos: $processos },

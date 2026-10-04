@@ -6,8 +6,8 @@
 # repeticoes e janelas curtas. Roda em poucos minutos.
 # ============================================================================
 
-projeto: "Contencao de recursos em servidor de Cloud Gaming (piloto)"
-versao_desenho: 1
+projeto: "Contencao de CPU em servidor de Cloud Gaming (piloto)"
+versao_desenho: 2
 
 fatores:
   contencao: [0, 4]
@@ -24,15 +24,18 @@ semente: 20262
 # Mesma particao do experimento definitivo: a fatia de maquina sob estudo nao
 # muda entre o piloto e a coleta final, so a duracao e o numero de niveis.
 recursos:
-  particao_cpus: "auto:4"
-  cpus_servidor: "auto:metade-inicial"
-  cpus_carga_isolada: "auto:metade-final"
+  particao_cpus: "0,1,2,3"
+  cpus_servidor: "0,1"
+  cpus_carga_isolada: "2,3"
+  cpus_instrumentacao: "4,5"
 
 workload:
   fps: 60
   trabalho_ms: 10.0
   fracao_render: 0.6
   buffer_kib: 4096
+  iteracoes_render: auto
+  iteracoes_encode: auto
   duracao_s: 15
   aquecimento_s: 3
   udp: true

@@ -58,8 +58,8 @@ def gerar(rodada, dir_figuras: Path, dir_tabelas: Path) -> dict:
     gerados: dict[str, list] = {"figuras": [], "tabelas": []}
 
     # --- estatística ---------------------------------------------------------
-    frame_por_rep = est.por_repeticao(q, "frame_time_us")
-    frame_agregado = est.entre_repeticoes(frame_por_rep)
+    latencia_por_rep = est.por_repeticao(q, "latencia_us")
+    latencia_agregada = est.entre_repeticoes(latencia_por_rep)
     espera_por_rep = est.por_repeticao(q, "espera_runqueue_us")
     ctx_por_rep = est.por_repeticao(q, "ctx_involuntario")
     taxas = est.taxa_prazos_perdidos(q)
@@ -72,26 +72,26 @@ def gerar(rodada, dir_figuras: Path, dir_tabelas: Path) -> dict:
     # --- figuras -------------------------------------------------------------
     niveis = [c for c in rodada.niveis_contencao if int(c) > 0]
     for nivel in niveis:
-        gerados["figuras"] += graficos.ecdf_frame_time(
-            q, dir_figuras / f"ecdf-frame-time-contencao-{int(nivel)}", contencao=nivel, nota=nota)
+        gerados["figuras"] += graficos.ecdf_latencia(
+            q, dir_figuras / f"ecdf-latencia-contencao-{int(nivel)}", contencao=nivel, nota=nota)
 
     gerados["figuras"] += graficos.percentis_com_ic(
-        frame_agregado, dir_figuras / "percentis-frame-time", nota=nota)
+        latencia_agregada, dir_figuras / "percentis-latencia", nota=nota)
     gerados["figuras"] += graficos.serie_temporal(
-        q, dir_figuras / "serie-temporal-frame-time", repeticao=1, nota=nota)
+        q, dir_figuras / "serie-temporal-latencia", repeticao=1, nota=nota)
     gerados["figuras"] += graficos.espera_runqueue(
         espera_por_rep, dir_figuras / "espera-runqueue", nota=nota)
     gerados["figuras"] += graficos.prazos_perdidos(
         taxas, dir_figuras / "prazos-perdidos", nota=nota)
     gerados["figuras"] += graficos.mecanismo_versus_latencia(
-        espera_por_rep, frame_por_rep, dir_figuras / "mecanismo-versus-latencia", nota=nota)
+        espera_por_rep, latencia_por_rep, dir_figuras / "mecanismo-versus-latencia", nota=nota)
     if not rodada.sistema.empty:
         gerados["figuras"] += graficos.pressao_cpu(
             rodada.sistema, dir_figuras / "pressao-cpu-psi", nota=nota)
 
     # --- tabelas -------------------------------------------------------------
     tabs = gerados["tabelas"]
-    tabs.append(tabelas.tabela_desempenho(frame_agregado, dir_tabelas / "desempenho.tex"))
+    tabs.append(tabelas.tabela_desempenho(latencia_agregada, dir_tabelas / "desempenho.tex"))
     tabs.append(tabelas.tabela_mecanismo(espera_agg, ctx_agg, dir_tabelas / "mecanismo.tex"))
     if rodada.manifesto_inicial:
         tabs.append(tabelas.tabela_ambiente(rodada.manifesto_inicial,
@@ -100,8 +100,8 @@ def gerar(rodada, dir_figuras: Path, dir_tabelas: Path) -> dict:
         tabs.append(tabelas.tabela_desenho(rodada.desenho, dir_tabelas / "desenho.tex"))
 
     gerados["estatistica"] = {
-        "frame_por_rep": frame_por_rep,
-        "frame_agregado": frame_agregado,
+        "latencia_por_rep": latencia_por_rep,
+        "latencia_agregada": latencia_agregada,
         "espera_por_rep": espera_por_rep,
         "taxas": taxas,
     }
@@ -110,7 +110,7 @@ def gerar(rodada, dir_figuras: Path, dir_tabelas: Path) -> dict:
 
 def escrever_relatorio(rodada, resultado: dict, destino: Path) -> Path:
     """Relatório em Markdown com os números que respondem à questão de pesquisa."""
-    agg = resultado["estatistica"]["frame_agregado"].sort_values(["contencao", "mitigacao"])
+    agg = resultado["estatistica"]["latencia_agregada"].sort_values(["contencao", "mitigacao"])
     espera = resultado["estatistica"]["espera_por_rep"]
     taxas = resultado["estatistica"]["taxas"]
 
@@ -120,7 +120,7 @@ def escrever_relatorio(rodada, resultado: dict, destino: Path) -> Path:
     linhas = [
         f"# Relatório da rodada `{rodada.run_id}`", "",
         f"Ambiente: {rodada.descrever_ambiente()}", "",
-        "## Tempo de quadro por configuração", "",
+        "## Latência de quadro por configuração", "",
         "| Configuração | Repetições | Média (ms) | p95 (ms) | p99 (ms) | "
         "Espera na runqueue (ms/quadro) | Prazos perdidos (%) |",
         "|---|---:|---:|---:|---:|---:|---:|",
@@ -145,7 +145,7 @@ def escrever_relatorio(rodada, resultado: dict, destino: Path) -> Path:
     if not base.empty and not perturb.empty:
         b, p = base.iloc[0], perturb.iloc[-1]
         linhas.append(
-            f"- A contenção elevou o p99 do tempo de quadro de {b['p99'] / MS:.2f} ms para "
+            f"- A contenção elevou o p99 da latência de quadro de {b['p99'] / MS:.2f} ms para "
             f"{p['p99'] / MS:.2f} ms, uma variação de "
             f"{est.degradacao_relativa(b['p99'], p['p99']):.0f}%."
         )

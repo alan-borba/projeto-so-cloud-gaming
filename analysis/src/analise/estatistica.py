@@ -10,7 +10,7 @@ normal subestimaria a incerteza justamente onde ela mais importa. O bootstrap
 por percentis não assume forma da distribuição e vale igualmente para a média e
 para o p99, que não tem fórmula fechada simples.
 
-**A unidade da repetição é a repetição, não o quadro.** Os milhares de quadros
+**A unidade de análise é a repetição, não o quadro.** Os quadros
 de uma mesma execução não são observações independentes: compartilham o mesmo
 processo, a mesma temperatura e o mesmo sorteio de CPUs. Agregar primeiro por
 repetição e só depois entre repetições evita o pseudo-replicamento, que
@@ -122,8 +122,8 @@ def comparar(grupo_a, grupo_b) -> dict[str, float]:
 
     Mann-Whitney U em vez de teste t: a distribuição de tempo de quadro é
     assimétrica e o t testaria uma média que não descreve bem a cauda.
-    O tamanho de efeito acompanha o p-valor porque, com milhares de quadros,
-    diferenças irrelevantes ficam estatisticamente significativas.
+    O tamanho de efeito acompanha o p-valor para separar significância
+    estatística de relevância prática entre as repetições independentes.
     """
     a = np.asarray(pd.Series(grupo_a).dropna(), dtype=float)
     b = np.asarray(pd.Series(grupo_b).dropna(), dtype=float)

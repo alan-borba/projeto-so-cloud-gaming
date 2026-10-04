@@ -14,8 +14,8 @@
 #                           por scripts/env/fixar_host.sh
 # ============================================================================
 
-projeto: "Contencao de recursos em servidor de Cloud Gaming"
-versao_desenho: 1
+projeto: "Contencao de CPU em servidor de Cloud Gaming"
+versao_desenho: 2
 
 # ---------------------------------------------------------------------------
 # Fatores. O produto cartesiano dos niveis, menos as combinacoes excluidas,
@@ -66,9 +66,10 @@ semente: 20262
 # de escalonador.
 # ---------------------------------------------------------------------------
 recursos:
-  particao_cpus: "auto:4"              # ex.: 0,2,4,6 nesta maquina
-  cpus_servidor: "auto:metade-inicial" # ex.: 0,2
-  cpus_carga_isolada: "auto:metade-final"  # ex.: 4,6
+  particao_cpus: "0,1,2,3"
+  cpus_servidor: "0,1"
+  cpus_carga_isolada: "2,3"
+  cpus_instrumentacao: "4,5"
 
 # ---------------------------------------------------------------------------
 # Workload: o servidor de Cloud Gaming
@@ -78,6 +79,8 @@ workload:
   trabalho_ms: 10.0       # custo de CPU por quadro, 60% do periodo de 16,7 ms
   fracao_render: 0.6      # divisao entre renderizacao e codificacao
   buffer_kib: 4096        # conjunto de trabalho da renderizacao
+  iteracoes_render: auto  # calibradas uma unica vez antes da rodada
+  iteracoes_encode: auto
   duracao_s: 60           # janela de medicao por repeticao
   aquecimento_s: 10       # descartado na analise
   udp: true               # envia um pacote por quadro para o cgclient

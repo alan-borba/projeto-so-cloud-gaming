@@ -3,5 +3,6 @@
 # o que aparece em cpu.stat como nr_throttled e throttled_usec.
 descricao: "Carga concorrente limitada por cota de CPU"
 mecanismo: "cgroup v2 cpu.max"
-# Percentual de uma CPU. 100 = uma CPU inteira; 400 = quatro CPUs.
-COTA_CARGA_PCT: 100
+# Percentual de uma CPU. A carga inteira compartilha uma cota total de duas
+# CPUs, coerente com a metade da particao experimental destinada a ela.
+COTA_CARGA_PCT: 200

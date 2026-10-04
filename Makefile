@@ -40,7 +40,7 @@ ajuda:
 	@echo "  make overleaf        gera article-overleaf.zip para envio"
 	@echo "  make entregavel2     gera as fontes do documento separado"
 	@echo
-	@echo "  make fixar-host      governor, turbo e schedstats para medicao (sudo)"
+	@echo "  make fixar-host      governor, turbo e contadores para medicao (sudo)"
 	@echo "  make restaurar-host  devolve a maquina ao estado original (sudo)"
 	@echo "  make capacidades     mostra quais mitigacoes funcionam nesta maquina"
 	@echo "  make plano           imprime o plano de execucao sem rodar nada"

@@ -38,7 +38,6 @@ if [[ ! -f "$ESTADO" ]]; then
     echo "SWAPPINESS_ANTERIOR=$(cat /proc/sys/vm/swappiness 2>/dev/null || echo na)"
     echo "NMI_ANTERIOR=$(cat /proc/sys/kernel/nmi_watchdog 2>/dev/null || echo na)"
     echo "THP_ANTERIOR=$(sed -nE 's/.*\[([a-z]+)\].*/\1/p' /sys/kernel/mm/transparent_hugepage/enabled 2>/dev/null || echo na)"
-    echo "SCHEDSTATS_ANTERIOR=$(cat /proc/sys/kernel/sched_schedstats 2>/dev/null || echo na)"
   } > "$ESTADO"
   log_info "estado anterior salvo em $ESTADO"
 else
@@ -70,17 +69,6 @@ if [[ "$DESLIGAR_TURBO" == "1" ]]; then
   fi
 fi
 
-# --- estatisticas do escalonador -------------------------------------------
-# Sem kernel.sched_schedstats=1 o campo de tempo de espera na runqueue em
-# /proc/<pid>/schedstat fica zerado. Essa e a metrica que liga contencao de
-# CPU a latencia da aplicacao, ou seja, o cerne da explicacao do artigo.
-if [[ -w /proc/sys/kernel/sched_schedstats ]]; then
-  echo 1 > /proc/sys/kernel/sched_schedstats
-  log_ok "sched_schedstats = 1 (tempo de espera na runqueue passa a ser contabilizado)"
-else
-  log_aviso "sched_schedstats indisponivel; o tempo de espera na runqueue ficara zerado"
-fi
-
 # --- contadores de desempenho ---------------------------------------------
 if [[ -w /proc/sys/kernel/perf_event_paranoid ]]; then
   echo "$PERF_PARANOID_ALVO" > /proc/sys/kernel/perf_event_paranoid
@@ -105,6 +93,5 @@ secao "Estado resultante"
 printf 'governor        : %s\n' "$(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null)"
 printf 'no_turbo        : %s\n' "$(cat /sys/devices/system/cpu/intel_pstate/no_turbo 2>/dev/null || echo na)"
 printf 'perf_paranoid   : %s\n' "$(cat /proc/sys/kernel/perf_event_paranoid)"
-printf 'sched_schedstats: %s\n' "$(cat /proc/sys/kernel/sched_schedstats 2>/dev/null || echo na)"
 printf 'temperatura pkg : %s C\n' "$(for z in /sys/class/thermal/thermal_zone*; do [[ "$(cat $z/type 2>/dev/null)" == x86_pkg_temp ]] && awk '{printf "%.1f", $1/1000}' "$z/temp"; done)"
 log_ok "host fixado. Rode scripts/env/restaurar_host.sh ao terminar a coleta."

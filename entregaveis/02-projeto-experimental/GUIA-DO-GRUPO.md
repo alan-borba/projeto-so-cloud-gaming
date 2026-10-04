@@ -33,6 +33,9 @@ Discussão, Ameaças e Conclusões estão desativados até existir coleta válid
 | `article/tabelas/` e `article/figuras/arquitetura.*` | artefatos gerados do planejamento |
 | `scripts/empacotar_overleaf.py` | cria um ZIP mínimo, sem os gráficos inválidos do piloto |
 | `Makefile` | adicionou `planejamento`, `entregavel2` e `overleaf` |
+| `cgserver.c` e driver experimental | calibração única, iterações fixas, descarte de slots atrasados e latência de quadro |
+| carga, isolamento e perfis | um cgroup por carga, cota total de 200% e conferência bloqueante dos mecanismos |
+| manifesto e análise | registram a partição/VM e tratam a repetição como unidade da latência principal |
 
 ## 3. Em que as afirmações se apoiam
 
@@ -138,23 +141,23 @@ quadros varie.
 se aproximar do isolamento; o resultado deve ser relatado como vier, usando a
 espera na fila para explicar a diferença ou o empate.
 
-## 6. O que o texto descreve e ainda precisa chegar ao código
+## 6. Estado do código experimental
 
-No momento da redação deste guia, a Fase 1 ainda está em execução. Os pontos são:
+A Fase 1 foi implementada no desenho versão 2. O código agora calibra uma vez
+antes da rodada, fixa as iterações em todas as repetições, mantém a carga em um
+único cgroup, aplica `cpu.max` total de 200%, pula e contabiliza slots vencidos,
+interrompe configurações cuja mitigação não foi confirmada e mantém driver,
+cliente e coletores nas vCPUs 4–5. Manifestos registram a partição e a
+virtualização; a análise usa latência de quadro como resposta principal e
+preserva tempo entre quadros como métrica complementar.
 
-- calibração única antes da contenção;
-- todos os processos da carga no mesmo cgroup de `cpu.max` e `cpu.weight`;
-- política de quadro atrasado e contagem de descartes;
-- conferência de mitigação bloqueante;
-- driver, cliente e coletores fora da partição;
-- manifesto corrigido e com a partição;
-- latência de quadro como principal na análise;
-- remoção da exigência falsa sobre `sched_schedstats`;
-- incremento de `versao_desenho`.
-
-Esta seção deve ser atualizada após os testes da Fase 1. O texto representa o
-procedimento planejado; nenhum dado definitivo será coletado antes de o código
-atender a ele.
+Passaram localmente: lint de Python, sintaxe de todos os scripts Bash,
+compilação cruzada dos dois programas C para Linux, geração do plano e dos
+documentos, análise completa sobre o piloto legado e compilação limpa do ZIP do
+Overleaf. Ainda precisam ser executados dentro da VM: `make setup`,
+`make verificar`, `make simular` e o piloto curto de `cpu_max`, pois cgroup v2,
+systemd e a progressão de `/proc/<pid>/schedstat` não podem ser validados no
+Windows. Nenhum dado definitivo deve ser coletado antes desses testes.
 
 ## 7. Próximos passos para o 3º Entregável
 

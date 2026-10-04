@@ -53,9 +53,9 @@ def _eixo_categorico(ax, rotulos) -> None:
 
 
 # ---------------------------------------------------------------------------
-def ecdf_frame_time(quadros: pd.DataFrame, destino: Path, contencao: int | None = None,
-                    nota: str = "") -> list[Path]:
-    """Distribuição acumulada do tempo de quadro, uma curva por configuração.
+def ecdf_latencia(quadros: pd.DataFrame, destino: Path, contencao: int | None = None,
+                  nota: str = "") -> list[Path]:
+    """Distribuição acumulada da latência de quadro, uma curva por configuração.
 
     A ECDF é a forma certa para esta pergunta porque mostra a distribuição
     inteira. Uma barra de média esconderia exatamente o que interessa: a cauda,
@@ -74,7 +74,7 @@ def ecdf_frame_time(quadros: pd.DataFrame, destino: Path, contencao: int | None 
     periodo_ms = float(dados["periodo_us"].iloc[0]) / MS if "periodo_us" in dados.columns else None
 
     for (cont, mit), grupo in dados.groupby(["contencao", "mitigacao"], dropna=False):
-        v = np.sort(grupo["frame_time_us"].dropna().to_numpy(dtype=float)) / MS
+        v = np.sort(grupo["latencia_us"].dropna().to_numpy(dtype=float)) / MS
         if v.size == 0:
             continue
         y = np.arange(1, v.size + 1) / v.size
@@ -98,10 +98,10 @@ def ecdf_frame_time(quadros: pd.DataFrame, destino: Path, contencao: int | None 
     ax.set_ylim(0, 1.02)
     ax.set_yticks([0, 0.25, 0.5, 0.75, 0.95, 1.0])
     ax.set_yticklabels(["0", "25", "50", "75", "95", "100"])
-    titulo = "Distribuição acumulada do tempo de quadro"
+    titulo = "Distribuição acumulada da latência de quadro"
     if contencao is not None:
         titulo += f" sob {contencao} processos concorrentes"
-    estilo.finalizar(ax, titulo, "Tempo de quadro (ms)", "Quadros acumulados (%)",
+    estilo.finalizar(ax, titulo, "Latência de quadro (ms)", "Quadros acumulados (%)",
                      legenda_titulo="Configuração")
     _nota_rodape(fig, nota)
     return estilo.salvar(fig, destino)
@@ -139,8 +139,8 @@ def percentis_com_ic(agregado: pd.DataFrame, destino: Path, nota: str = "") -> l
                     ecolor=estilo.TINTA_SECUNDARIA, elinewidth=1, capsize=2.5, zorder=4)
 
     _eixo_categorico(ax, rotulos)
-    estilo.finalizar(ax, "Tempo de quadro por configuração, com intervalo de confiança de 95%",
-                     "", "Tempo de quadro (ms)", legenda_titulo="Estatística")
+    estilo.finalizar(ax, "Latência de quadro por configuração, com intervalo de confiança de 95%",
+                     "", "Latência de quadro (ms)", legenda_titulo="Estatística")
     return estilo.salvar(fig, destino)
 
 
@@ -165,7 +165,7 @@ def _rotulo_config(linha) -> str:
 # ---------------------------------------------------------------------------
 def serie_temporal(quadros: pd.DataFrame, destino: Path, repeticao: int = 1,
                    nota: str = "") -> list[Path]:
-    """Tempo de quadro ao longo de uma execução, uma linha por configuração.
+    """Latência de quadro ao longo de uma execução, uma linha por configuração.
 
     Mostra que a degradação é sustentada e não um transiente inicial, e revela
     a estrutura em dentes de serra do estrangulamento por cota, que a
@@ -180,13 +180,13 @@ def serie_temporal(quadros: pd.DataFrame, destino: Path, repeticao: int = 1,
     for (cont, mit), grupo in dados.groupby(["contencao", "mitigacao"], dropna=False):
         g = grupo.sort_values("t_inicio_us")
         baseline = int(cont) == 0
-        ax.plot(g["t_inicio_us"] / 1e6, g["frame_time_us"] / MS,
+        ax.plot(g["t_inicio_us"] / 1e6, g["latencia_us"] / MS,
                 color=estilo.CINZA_CONTEXTO if baseline else estilo.cor_de(str(mit)),
                 linewidth=0.9, alpha=0.95,
                 label="baseline, sem carga" if baseline else estilo.rotulo(str(mit)))
 
-    estilo.finalizar(ax, f"Tempo de quadro ao longo da execução (repetição {repeticao})",
-                     "Tempo desde o início da medição (s)", "Tempo de quadro (ms)",
+    estilo.finalizar(ax, f"Latência de quadro ao longo da execução (repetição {repeticao})",
+                     "Tempo desde o início da medição (s)", "Latência de quadro (ms)",
                      legenda_titulo="Configuração")
     _nota_rodape(fig, nota or "Período de aquecimento já descartado.")
     return estilo.salvar(fig, destino)
@@ -268,7 +268,7 @@ def prazos_perdidos(taxas: pd.DataFrame, destino: Path, nota: str = "") -> list[
 # ---------------------------------------------------------------------------
 def mecanismo_versus_latencia(por_rep_espera: pd.DataFrame, por_rep_frame: pd.DataFrame,
                               destino: Path, nota: str = "") -> list[Path]:
-    """Espera na runqueue contra p99 do tempo de quadro, um ponto por repetição.
+    """Espera na runqueue contra p99 da latência, um ponto por repetição.
 
     É a figura que fecha o argumento do artigo: se os pontos se alinham, a
     espera na fila de execução explica a cauda da latência, e a explicação
@@ -321,8 +321,8 @@ def mecanismo_versus_latencia(por_rep_espera: pd.DataFrame, por_rep_frame: pd.Da
             nomes_u.append(n)
     ax.legend(alcas_u, nomes_u, title="Configuração", loc="best")
 
-    estilo.finalizar(ax, "Espera na runqueue explica a cauda do tempo de quadro",
-                     "Espera média na runqueue (ms/quadro)", "p99 do tempo de quadro (ms)",
+    estilo.finalizar(ax, "Espera na runqueue explica a cauda da latência de quadro",
+                     "Espera média na runqueue (ms/quadro)", "p99 da latência de quadro (ms)",
                      legenda=False)
     _nota_rodape(fig, nota or "Um ponto por repetição.")
     return estilo.salvar(fig, destino)

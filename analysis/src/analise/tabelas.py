@@ -74,7 +74,7 @@ def _nome_config(contencao, mitigacao) -> str:
 
 
 def tabela_desempenho(agregado: pd.DataFrame, destino: Path) -> Path:
-    """Tempo de quadro por configuração: média, mediana, p95, p99 e IC do p99."""
+    """Latência por configuração: média, mediana, p95, p99 e IC do p99."""
     linhas = []
     for _, r in agregado.sort_values(["contencao", "mitigacao"]).iterrows():
         linhas.append({
@@ -91,7 +91,7 @@ def tabela_desempenho(agregado: pd.DataFrame, destino: Path) -> Path:
         })
     return escrever_tabela(
         pd.DataFrame(linhas), destino,
-        legenda="Tempo de quadro por configuração. A unidade de análise é a repetição: "
+        legenda="Latência de quadro por configuração. A unidade de análise é a repetição: "
                 "cada execução é resumida antes da agregação, e o intervalo de confiança "
                 "vem de bootstrap de percentis sobre as repetições.",
         rotulo_ref="tab:desempenho",

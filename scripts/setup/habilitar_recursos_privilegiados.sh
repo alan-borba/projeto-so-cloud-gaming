@@ -69,13 +69,10 @@ log_ok "limites de tempo real escritos em $LIMITES_RT (usuario: $USUARIO)"
 sudo tee "$SYSCTL_PERF" >/dev/null <<'EOF'
 # Projeto Final de Sistemas Operacionais - contadores de desempenho.
 # perf_event_paranoid=1 permite medir eventos do proprio processo sem root.
-# sched_schedstats=1 e o que faz /proc/<pid>/schedstat contabilizar o tempo de
-# espera na runqueue, a metrica central da explicacao do artigo.
 kernel.perf_event_paranoid = 1
-kernel.sched_schedstats = 1
 EOF
 sudo sysctl -q -p "$SYSCTL_PERF"
-log_ok "contadores liberados e schedstats ligado"
+log_ok "contadores de desempenho liberados"
 
 sudo systemctl daemon-reload
 

@@ -53,6 +53,10 @@ typedef struct {
     const char *saida;         /* arquivo CSV de saida                       */
     const char *destino;       /* host:porta para envio UDP, opcional        */
     const char *rotulo;        /* identificacao da configuracao no CSV       */
+    uint64_t iteracoes_render; /* fixadas por uma calibracao anterior         */
+    uint64_t iteracoes_encode;
+    int      tem_iteracoes;
+    int      somente_calibrar;
     int      quiet;
 } Config;
 
@@ -69,6 +73,7 @@ typedef struct {
     uint32_t ctx_involuntario;   /* delta de ru_nivcsw                       */
     uint32_t ctx_voluntario;     /* delta de ru_nvcsw                        */
     int32_t  cpu;                /* CPU em que o quadro terminou             */
+    uint32_t descartados;        /* slots pulados para voltar ao relogio     */
     uint8_t  perdeu_prazo;
     uint8_t  aquecimento;
 } Quadro;
@@ -95,8 +100,9 @@ static inline void ns_para_timespec(uint64_t ns, struct timespec *ts) {
  *
  * O arquivo tem tres campos: tempo total em CPU, tempo total esperando na
  * runqueue e numero de fatias de tempo, todos em nanossegundos os dois
- * primeiros. Exige kernel.sched_schedstats=1; caso contrario o segundo campo
- * fica zerado e o script scripts/setup/verificar_ambiente.sh reclama.
+ * primeiros. O segundo campo existe quando o kernel foi compilado com
+ * CONFIG_SCHED_INFO. Sua progressao sob disputa e validada no piloto; o
+ * sysctl kernel.sched_schedstats nao e requisito para este campo por tarefa.
  *
  * O descritor fica aberto e a leitura usa pread para evitar o custo de abrir
  * o arquivo a cada quadro.
@@ -253,9 +259,9 @@ static void gravar_csv(const Config *c, const Quadro *q, size_t n,
 
     fprintf(f, "seq,t_inicio_us,frame_time_us,render_us,encode_us,trabalho_us,"
                "folga_us,espera_runqueue_us,exec_cpu_us,ctx_involuntario,"
-               "ctx_voluntario,cpu,perdeu_prazo,aquecimento\n");
+               "ctx_voluntario,cpu,descartados,perdeu_prazo,aquecimento\n");
     for (size_t i = 0; i < n; i++) {
-        fprintf(f, "%llu,%llu,%llu,%llu,%llu,%llu,%lld,%llu,%llu,%u,%u,%d,%u,%u\n",
+        fprintf(f, "%llu,%llu,%llu,%llu,%llu,%llu,%lld,%llu,%llu,%u,%u,%d,%u,%u,%u\n",
                 (unsigned long long)q[i].seq,
                 (unsigned long long)q[i].t_inicio_us,
                 (unsigned long long)q[i].frame_time_us,
@@ -266,7 +272,7 @@ static void gravar_csv(const Config *c, const Quadro *q, size_t n,
                 (unsigned long long)q[i].espera_runqueue_us,
                 (unsigned long long)q[i].exec_cpu_us,
                 q[i].ctx_involuntario, q[i].ctx_voluntario,
-                q[i].cpu, q[i].perdeu_prazo, q[i].aquecimento);
+                q[i].cpu, q[i].descartados, q[i].perdeu_prazo, q[i].aquecimento);
     }
     if (c->saida) fclose(f);
 }
@@ -284,6 +290,9 @@ static void uso(const char *prog) {
 "  --saida ARQ        arquivo CSV de saida (padrao stdout)\n"
 "  --destino H:P      envia um pacote UDP por quadro para o cgclient\n"
 "  --rotulo TXT       identificacao da configuracao, copiada para o CSV\n"
+"  --iteracoes-render N  usa N iteracoes, sem recalibrar por execucao\n"
+"  --iteracoes-encode N  usa N iteracoes, sem recalibrar por execucao\n"
+"  --calibrar         calibra uma vez, escreve JSON em stdout e encerra\n"
 "  --quiet            nao imprime resumo no final\n"
 "  --ajuda            esta mensagem\n", prog);
 }
@@ -291,7 +300,11 @@ static void uso(const char *prog) {
 int main(int argc, char **argv) {
     Config c = { .fps = 60.0, .trabalho_ms = 10.0, .fracao_render = 0.6,
                  .duracao_s = 60.0, .aquecimento_s = 5.0, .buffer_kib = 4096,
-                 .saida = NULL, .destino = NULL, .rotulo = NULL, .quiet = 0 };
+                 .saida = NULL, .destino = NULL, .rotulo = NULL,
+                 .iteracoes_render = 0, .iteracoes_encode = 0,
+                 .tem_iteracoes = 0, .somente_calibrar = 0, .quiet = 0 };
+
+    int recebeu_render = 0, recebeu_encode = 0;
 
     static struct option opcoes[] = {
         {"fps",           required_argument, 0, 'f'},
@@ -303,6 +316,9 @@ int main(int argc, char **argv) {
         {"saida",         required_argument, 0, 'o'},
         {"destino",       required_argument, 0, 'D'},
         {"rotulo",        required_argument, 0, 'l'},
+        {"iteracoes-render", required_argument, 0, 1000},
+        {"iteracoes-encode", required_argument, 0, 1001},
+        {"calibrar",      no_argument,       0, 1002},
         {"quiet",         no_argument,       0, 'q'},
         {"ajuda",         no_argument,       0, 'h'},
         {0, 0, 0, 0}
@@ -319,12 +335,20 @@ int main(int argc, char **argv) {
             case 'o': c.saida = optarg; break;
             case 'D': c.destino = optarg; break;
             case 'l': c.rotulo = optarg; break;
+            case 1000: c.iteracoes_render = strtoull(optarg, NULL, 10); recebeu_render = 1; break;
+            case 1001: c.iteracoes_encode = strtoull(optarg, NULL, 10); recebeu_encode = 1; break;
+            case 1002: c.somente_calibrar = 1; break;
             case 'q': c.quiet = 1; break;
             case 'h': uso(argv[0]); return 0;
             default:  uso(argv[0]); return 2;
         }
     }
     if (c.fps <= 0 || c.duracao_s <= 0) { uso(argv[0]); return 2; }
+    if (recebeu_render != recebeu_encode) {
+        fprintf(stderr, "forneca --iteracoes-render e --iteracoes-encode juntos\n");
+        return 2;
+    }
+    c.tem_iteracoes = recebeu_render && recebeu_encode;
     if (c.fracao_render < 0.0) c.fracao_render = 0.0;
     if (c.fracao_render > 1.0) c.fracao_render = 1.0;
 
@@ -336,14 +360,11 @@ int main(int argc, char **argv) {
     if (!buffer) { perror("malloc"); return 1; }
     for (size_t i = 0; i < buffer_bytes; i++) buffer[i] = (uint8_t)(i * 131u);
 
-    if (c.destino && udp_preparar(c.destino) != 0) return 1;
-    schedstat_abrir();
-
     /* Calibracao ---------------------------------------------------------- */
     double alvo_render = c.trabalho_ms * c.fracao_render;
     double alvo_encode = c.trabalho_ms - alvo_render;
-    uint64_t it_render = calibrar(render_kernel, alvo_render);
-    uint64_t it_encode = calibrar(encode_kernel, alvo_encode);
+    uint64_t it_render = c.tem_iteracoes ? c.iteracoes_render : calibrar(render_kernel, alvo_render);
+    uint64_t it_encode = c.tem_iteracoes ? c.iteracoes_encode : calibrar(encode_kernel, alvo_encode);
 
     uint64_t t0 = agora_ns();
     sumidouro += render_kernel(it_render);
@@ -351,6 +372,19 @@ int main(int argc, char **argv) {
     t0 = agora_ns();
     sumidouro += encode_kernel(it_encode);
     double calib_encode_ms = (double)(agora_ns() - t0) / 1e6;
+
+    if (c.somente_calibrar) {
+        printf("{\"iteracoes_render\":%llu,\"iteracoes_encode\":%llu,"
+               "\"render_ms_medido\":%.6f,\"encode_ms_medido\":%.6f,"
+               "\"trabalho_ms_alvo\":%.6f,\"fracao_render\":%.6f}\n",
+               (unsigned long long)it_render, (unsigned long long)it_encode,
+               calib_render_ms, calib_encode_ms, c.trabalho_ms, c.fracao_render);
+        free(buffer);
+        return 0;
+    }
+
+    if (c.destino && udp_preparar(c.destino) != 0) return 1;
+    schedstat_abrir();
 
     if (!c.quiet)
         fprintf(stderr, "cgserver: calibrado em %.2f ms de render (%llu it) e "
@@ -375,7 +409,8 @@ int main(int argc, char **argv) {
     uint64_t inicio_anterior = inicio_ns;
     size_t n = 0;
 
-    for (uint64_t seq = 0; !parar && n < capacidade; seq++) {
+    uint64_t seq = 0;
+    while (!parar && n < capacidade) {
         const uint64_t prazo_ns = inicio_ns + (seq + 1) * periodo_ns;
         const uint64_t t_inicio = agora_ns();
         if ((double)(t_inicio - inicio_ns) / 1e9 >= total_s) break;
@@ -409,6 +444,7 @@ int main(int argc, char **argv) {
         q->ctx_voluntario     = (uint32_t)(ru.ru_nvcsw  - nvcsw_ant);
         q->ctx_involuntario   = (uint32_t)(ru.ru_nivcsw - nivcsw_ant);
         q->cpu                = sched_getcpu();
+        q->descartados        = 0;
         q->perdeu_prazo       = (tc > prazo_ns) ? 1 : 0;
         q->aquecimento        = ((double)(t_inicio - inicio_ns) / 1e9 < c.aquecimento_s) ? 1 : 0;
 
@@ -416,30 +452,40 @@ int main(int argc, char **argv) {
         exec_ant = exec_ns; espera_ant = espera_ns;
         nvcsw_ant = ru.ru_nvcsw; nivcsw_ant = ru.ru_nivcsw;
 
-        /* Dorme ate o prazo absoluto. Usar TIMER_ABSTIME evita o acumulo de
-         * erro que um sleep relativo produziria ao longo de milhares de
-         * quadros. Se o prazo ja passou, o proximo quadro comeca na hora e o
-         * atraso aparece como folga negativa. */
-        if (agora_ns() < prazo_ns) {
-            struct timespec ate; ns_para_timespec(prazo_ns, &ate);
+        /* Mantem uma grade temporal absoluta. Se o trabalho termina depois
+         * do prazo, descarta todos os slots que ja nao podem ser exibidos e
+         * espera o primeiro slot futuro. Assim um atraso nao vira uma rajada
+         * artificial de quadros tentando "recuperar" tempo perdido. */
+        uint64_t proxima_seq = seq + 1;
+        uint64_t acordar_ns = prazo_ns;
+        if (tc > prazo_ns) {
+            proxima_seq = (tc - inicio_ns) / periodo_ns + 1;
+            q->descartados = (uint32_t)(proxima_seq - (seq + 1));
+            acordar_ns = inicio_ns + proxima_seq * periodo_ns;
+        }
+        if (agora_ns() < acordar_ns) {
+            struct timespec ate; ns_para_timespec(acordar_ns, &ate);
             while (clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &ate, NULL) == EINTR && !parar) { }
         }
+        seq = proxima_seq;
     }
 
     gravar_csv(&c, quadros, n, it_render, it_encode, calib_render_ms, calib_encode_ms);
 
     if (!c.quiet) {
-        size_t perdidos = 0, medidos = 0;
+        size_t perdidos = 0, descartados = 0, medidos = 0;
         double soma_ft = 0;
         for (size_t i = 0; i < n; i++) {
             if (quadros[i].aquecimento) continue;
             medidos++; soma_ft += (double)quadros[i].frame_time_us;
             perdidos += quadros[i].perdeu_prazo;
+            descartados += quadros[i].descartados;
         }
         fprintf(stderr, "cgserver: %zu quadros medidos, frame time medio %.2f ms, "
-                        "%zu prazos perdidos (%.2f%%)\n",
+                        "%zu prazos perdidos (%.2f%%), %zu slots descartados\n",
                 medidos, medidos ? soma_ft / medidos / 1000.0 : 0.0,
-                perdidos, medidos ? 100.0 * (double)perdidos / (double)medidos : 0.0);
+                perdidos, medidos ? 100.0 * (double)perdidos / (double)medidos : 0.0,
+                descartados);
     }
 
     free(quadros); free(buffer);

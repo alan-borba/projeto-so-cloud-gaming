@@ -11,8 +11,9 @@ nível de contenção, ou seja, quantos processos concorrentes disputam CPU; e a
 estratégia de mitigação aplicada. Ambas estão em `config/experimento.yaml`, na
 seção `fatores`.
 
-**Variável dependente** é o que se mede. A principal é o tempo de quadro, com
-seus percentis. Ao lado dela vêm a taxa de prazos perdidos, o tempo de espera na
+**Variável dependente** é o que se mede. A principal é a latência de quadro
+(da liberação nominal ao fim do trabalho), com seus percentis. Ao lado dela
+vêm o tempo de quadro entre entregas, a taxa de prazos perdidos e o tempo de espera na
 fila de execução, as preempções involuntárias e a latência de entrega ao cliente.
 
 **Variável de controle** é o que se mantém constante para não contaminar a
@@ -74,7 +75,7 @@ implementado em `estatistica.por_repeticao` e `estatistica.entre_repeticoes`.
 ## Intervalos de confiança
 
 Os intervalos de 95 % vêm de bootstrap de percentis, e não da fórmula normal.
-Duas razões: a distribuição do tempo de quadro é assimétrica sob contenção, então
+Duas razões: a distribuição da latência de quadro é assimétrica sob contenção, então
 a aproximação normal subestimaria a incerteza justamente na cauda, que é o objeto
 do estudo; e o p99 não tem fórmula fechada simples para intervalo, enquanto o
 bootstrap funciona para qualquer estatística.
@@ -83,9 +84,9 @@ bootstrap funciona para qualquer estatística.
 
 As comparações usam o teste de Mann-Whitney, não o teste t, porque não se pode
 supor normalidade. Junto com o p-valor vai o delta de Cliff, uma medida de
-tamanho de efeito. A razão é prática: com milhares de observações, qualquer
-diferença mínima fica estatisticamente significativa. O tamanho de efeito diz se
-a diferença importa.
+tamanho de efeito. A razão é prática: o p-valor não informa sozinho se a
+diferença entre repetições independentes tem relevância prática. O tamanho de
+efeito responde a essa segunda pergunta.
 
 ## Métricas coletadas
 
@@ -93,7 +94,9 @@ a diferença importa.
 
 | Métrica | Origem | O que revela |
 |---|---|---|
-| tempo de quadro | relógio monotônico no laço | o sintoma percebido pelo jogador |
+| latência de quadro | período menos folga | liberação nominal até fim do trabalho |
+| tempo de quadro | relógio monotônico no laço | ritmo entre entregas consecutivas |
+| quadros descartados | lacunas na grade temporal | slots pulados após atraso |
 | folga em relação ao prazo | prazo menos fim do trabalho | margem restante no orçamento |
 | prazo perdido | folga negativa | engasgo visível |
 | duração de render e encode | relógio por etapa | onde o tempo foi gasto |
@@ -138,7 +141,7 @@ mecanismo do SO          o escalonador põe o servidor na fila de execução
       ↓
 experimento controlado   contenção e mitigação como fatores, partição fixa
       ↓
-métrica                  espera na runqueue, tempo de quadro, prazos perdidos
+métrica                  espera na runqueue, latência de quadro, prazos perdidos
       ↓
 resultado                o p99 degrada muito mais que a média
       ↓

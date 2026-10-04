@@ -163,6 +163,13 @@ def carregar_rodada(dir_rodada: str | Path, descartar_aquecimento: bool = True) 
             for chave in ("fps_alvo", "periodo_us", "trabalho_ms_alvo"):
                 if chave in meta:
                     df[chave] = float(meta[chave])
+            if "periodo_us" in df.columns and "folga_us" in df.columns:
+                # Da liberacao nominal ate o fim do trabalho. Esta e a
+                # variavel de resposta primaria do desenho experimental.
+                df["latencia_us"] = df["periodo_us"] - df["folga_us"]
+            if "descartados" not in df.columns:
+                # Compatibilidade com pilotos anteriores ao desenho v2.
+                df["descartados"] = 0
             quadros.append(df)
 
         for nome, destino in (("sistema.csv", sistema), ("processo.csv", processo),

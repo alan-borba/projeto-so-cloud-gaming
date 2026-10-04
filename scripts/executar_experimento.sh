@@ -72,6 +72,8 @@ saida = {
     "W_TRABALHO_MS":    w.get("trabalho_ms", 10),
     "W_FRACAO_RENDER":  w.get("fracao_render", 0.6),
     "W_BUFFER_KIB":     w.get("buffer_kib", 4096),
+    "W_ITER_RENDER":    w.get("iteracoes_render", "auto"),
+    "W_ITER_ENCODE":    w.get("iteracoes_encode", "auto"),
     "W_DURACAO":        w.get("duracao_s", 60),
     "W_AQUECIMENTO":    w.get("aquecimento_s", 10),
     "W_UDP":            1 if w.get("udp", False) else 0,
@@ -79,6 +81,7 @@ saida = {
     "R_PARTICAO":       r.get("particao_cpus", "auto:4"),
     "R_SERVIDOR":       r.get("cpus_servidor", "auto:metade-inicial"),
     "R_CARGA_ISOLADA":  r.get("cpus_carga_isolada", "auto:metade-final"),
+    "R_INSTRUMENTACAO": r.get("cpus_instrumentacao", ""),
     "C_TIPO":           cg.get("tipo", "cpu"),
     "C_MOTOR":          cg.get("motor", "auto"),
     "CO_INTERVALO":     co.get("intervalo_s", 0.2),
@@ -138,7 +141,23 @@ case "$R_CARGA_ISOLADA" in
   auto:metade-final)   CPUS_CARGA_ISOLADA="$(metade "$CPUS_PARTICAO" final)" ;;
   *)                   CPUS_CARGA_ISOLADA="$R_CARGA_ISOLADA" ;;
 esac
-export CPUS_PARTICAO CPUS_SERVIDOR
+CPUS_INSTRUMENTACAO="$R_INSTRUMENTACAO"
+[[ -n "$CPUS_INSTRUMENTACAO" ]] || morrer "recursos.cpus_instrumentacao precisa ser explicito e ficar fora da particao"
+if ! "$PY" - "$CPUS_PARTICAO" "$CPUS_INSTRUMENTACAO" <<'PYEOF' >/dev/null
+import sys
+def expandir(spec):
+    out = set()
+    for parte in spec.split(","):
+        limites = [int(x) for x in parte.split("-")]
+        out.update(range(limites[0], limites[-1] + 1))
+    return out
+particao, instrumentacao = map(expandir, sys.argv[1:])
+raise SystemExit(1 if particao & instrumentacao else 0)
+PYEOF
+then
+  morrer "CPUs de instrumentacao ($CPUS_INSTRUMENTACAO) sobrepoem a particao ($CPUS_PARTICAO)"
+fi
+export CPUS_PARTICAO CPUS_SERVIDOR CPUS_CARGA_ISOLADA CPUS_INSTRUMENTACAO
 
 # ---------------------------------------------------------------------------
 # Preparacao da rodada
@@ -162,12 +181,22 @@ mkdir -p "$DIR_RUN"
 ARQUIVO_LOG="$DIR_RUN/execucao.log"
 export ARQUIVO_LOG
 
+# Estado da execucao corrente para a limpeza de emergencia em INT/TERM/erro.
+# As variaveis sao globais porque os locals de executar_uma deixam de existir
+# antes de o trap EXIT da biblioteca comum ser avaliado.
+PID_ATUAL_SERVIDOR=""; PID_ATUAL_CLIENTE=""; PID_ATUAL_AMOSTRADOR=""; PIDFILE_ATUAL_CARGA=""
+ao_sair '[[ -n "$PID_ATUAL_AMOSTRADOR" ]] && kill -TERM "$PID_ATUAL_AMOSTRADOR" 2>/dev/null || true'
+ao_sair '[[ -n "$PID_ATUAL_CLIENTE" ]] && kill -TERM "$PID_ATUAL_CLIENTE" 2>/dev/null || true'
+ao_sair '[[ -n "$PID_ATUAL_SERVIDOR" ]] && matar_arvore "$PID_ATUAL_SERVIDOR" || true'
+ao_sair '[[ -n "$PIDFILE_ATUAL_CARGA" && -f "$PIDFILE_ATUAL_CARGA" ]] && "$DIR_SCRIPTS/workload/carga_concorrente.sh" parar --pidfile "$PIDFILE_ATUAL_CARGA" || true'
+
 secao "Rodada $RUN_ID"
 log_info "projeto        : $CFG_PROJETO (desenho v$CFG_VERSAO)"
 log_info "configuracao   : $config"
 log_info "particao       : CPUs $CPUS_PARTICAO"
 log_info "servidor       : CPUs $CPUS_SERVIDOR"
 log_info "carga isolada  : CPUs $CPUS_CARGA_ISOLADA"
+log_info "instrumentacao : CPUs $CPUS_INSTRUMENTACAO"
 log_info "workload       : ${W_FPS} fps, ${W_TRABALHO_MS} ms de trabalho, ${W_DURACAO}s + ${W_AQUECIMENTO}s de aquecimento"
 repo_sujo && log_aviso "a arvore do git tem mudancas nao comitadas; o run_id nao identifica o codigo com precisao"
 
@@ -180,7 +209,39 @@ RESUMO="$DIR_RUN/resumo.csv"
 echo "ordem,config_id,repeticao,contencao,mitigacao,estado,duracao_s,quadros,prazos_perdidos_pct,temp_inicial_c,temp_final_c,observacao" > "$RESUMO"
 
 if (( simular == 0 )); then
+  # Driver, cliente e coletores herdam estas CPUs. Servidor e carga recebem
+  # afinidade explicita ao serem lancados, portanto permanecem na particao.
+  taskset -pc "$CPUS_INSTRUMENTACAO" $$ >/dev/null \
+    || morrer "nao foi possivel mover a instrumentacao para CPUs $CPUS_INSTRUMENTACAO"
   ROTULO_MANIFESTO="inicial" "$DIR_SCRIPTS/env/capturar_manifesto.sh" "$DIR_RUN/manifesto-inicial.json"
+fi
+
+# Uma unica calibracao por rodada, sem carga concorrente. Todas as repeticoes
+# recebem exatamente as mesmas contagens de iteracoes; assim a contencao nao
+# reduz o trabalho do servidor por recalibracao oportunista.
+CALIBRACAO="$DIR_RUN/calibracao.json"
+if [[ "$W_ITER_RENDER" == "auto" || "$W_ITER_ENCODE" == "auto" ]]; then
+  [[ "$W_ITER_RENDER" == "auto" && "$W_ITER_ENCODE" == "auto" ]] \
+    || morrer "iteracoes_render e iteracoes_encode devem ser ambas 'auto' ou ambas numericas"
+  if (( simular )); then
+    ITER_RENDER=0; ITER_ENCODE=0
+    log_info "calibracao     : uma vez, sem contencao, nas CPUs $CPUS_PARTICAO"
+  else
+    taskset -c "$CPUS_PARTICAO" "$CGSERVER" --calibrar \
+      --trabalho-ms "$W_TRABALHO_MS" --fracao-render "$W_FRACAO_RENDER" \
+      --buffer-kib "$W_BUFFER_KIB" > "$CALIBRACAO"
+    jq -e '.iteracoes_render >= 0 and .iteracoes_encode >= 0' "$CALIBRACAO" >/dev/null \
+      || morrer "cgserver produziu calibracao invalida"
+    ITER_RENDER="$(jq -r .iteracoes_render "$CALIBRACAO")"
+    ITER_ENCODE="$(jq -r .iteracoes_encode "$CALIBRACAO")"
+    log_ok "calibracao unica: render=$ITER_RENDER, encode=$ITER_ENCODE iteracoes"
+  fi
+else
+  [[ "$W_ITER_RENDER" =~ ^[0-9]+$ && "$W_ITER_ENCODE" =~ ^[0-9]+$ ]] \
+    || morrer "iteracoes de workload precisam ser inteiros nao negativos"
+  ITER_RENDER="$W_ITER_RENDER"; ITER_ENCODE="$W_ITER_ENCODE"
+  (( simular )) || jq -n --argjson r "$ITER_RENDER" --argjson e "$ITER_ENCODE" \
+    '{iteracoes_render:$r,iteracoes_encode:$e,origem:"configuracao"}' > "$CALIBRACAO"
 fi
 
 # ---------------------------------------------------------------------------
@@ -252,8 +313,9 @@ executar_uma() {
   local dir="$DIR_RUN/$config_id/rep$repeticao"
   mkdir -p "$dir"
 
-  local pidfile="$dir/carga.pid"
-  local pid_servidor="" pid_cliente="" pid_amostrador=""
+  local pidfile="$dir/carga.pid" pidfile_servidor="$dir/servidor.pid"
+  local pid_servidor="" pid_lancador_servidor="" pid_cliente="" pid_amostrador="" pid_carga=""
+  local cg_carga="" conferencia_carga="nao_aplicavel" conferencia_servidor=""
   local temp_ini temp_fim estado="ok" observacao=""
   local t_ini t_fim
 
@@ -267,11 +329,7 @@ executar_uma() {
     export CPUS_CARGA="$CPUS_PARTICAO"
   fi
 
-  # Limpeza local desta execucao, registrada antes de subir qualquer coisa.
-  local limpar_local="
-    [[ -n \"\$pid_amostrador\" ]] && kill -TERM \$pid_amostrador 2>/dev/null
-    [[ -f '$pidfile' ]] && '$DIR_SCRIPTS/workload/carga_concorrente.sh' parar --pidfile '$pidfile'
-  "
+  PIDFILE_ATUAL_CARGA="$pidfile"
 
   temp_ini="$(temperatura_pacote)"
   t_ini="$(agora_ns)"
@@ -285,6 +343,24 @@ executar_uma() {
       echo "$ordem,$config_id,$repeticao,$contencao,$mitigacao,$estado,0,0,0,$temp_ini,$temp_ini,$observacao" >> "$RESUMO"
       return 1
     fi
+    pid_carga="$(grep -m1 -E '^[0-9]+$' "$pidfile" 2>/dev/null || true)"
+    [[ -n "$pid_carga" ]] || {
+      "$DIR_SCRIPTS/workload/carga_concorrente.sh" parar --pidfile "$pidfile" || true
+      estado="falha"; observacao="coordenador da carga sem PID"
+      echo "$ordem,$config_id,$repeticao,$contencao,$mitigacao,$estado,0,0,0,$temp_ini,$temp_ini,$observacao" >> "$RESUMO"
+      return 1
+    }
+    if [[ "$mitigacao" == "cpu_max" || "$mitigacao" == "cpu_weight" ]]; then
+      aguardar_escopo_proprio "$pid_carga" || true
+      cg_carga="$(cgroup_de_pid "$pid_carga" 2>/dev/null || true)"
+    fi
+    if ! conferir_mitigacao "$pid_carga" "$mitigacao" carga; then
+      "$DIR_SCRIPTS/workload/carga_concorrente.sh" parar --pidfile "$pidfile" || true
+      estado="falha"; observacao="mitigacao da carga nao conferida"
+      echo "$ordem,$config_id,$repeticao,$contencao,$mitigacao,$estado,0,0,0,$temp_ini,$temp_ini,$observacao" >> "$RESUMO"
+      return 1
+    fi
+    conferencia_carga="$CONFERENCIA_VALOR"
   fi
 
   # --- cliente UDP ---------------------------------------------------------
@@ -293,6 +369,7 @@ executar_uma() {
                 --duracao "$(awk -v a="$W_DURACAO" -v b="$W_AQUECIMENTO" 'BEGIN{print a+b+5}')" \
                 --saida "$dir/entrega.csv" --rotulo "$config_id" --quiet &
     pid_cliente=$!
+    PID_ATUAL_CLIENTE="$pid_cliente"
     sleep 0.2
   fi
 
@@ -303,42 +380,60 @@ executar_uma() {
     "$CGSERVER"
     --fps "$W_FPS" --trabalho-ms "$W_TRABALHO_MS" --fracao-render "$W_FRACAO_RENDER"
     --buffer-kib "$W_BUFFER_KIB" --duracao "$W_DURACAO" --aquecimento "$W_AQUECIMENTO"
+    --iteracoes-render "$ITER_RENDER" --iteracoes-encode "$ITER_ENCODE"
     --saida "$dir/quadros.csv" --rotulo "$config_id" --quiet
   )
   (( W_UDP )) && cmd_servidor+=(--destino "127.0.0.1:$W_PORTA")
 
   log_info "[$ordem] $config_id rep$repeticao  ${lanc_servidor[*]:-sem prefixo}"
 
-  "${lanc_servidor[@]}" "${cmd_servidor[@]}" &
-  pid_servidor=$!
+  rm -f "$pidfile_servidor"
+  "${lanc_servidor[@]}" bash -c 'echo $$ > "$1"; shift; exec "$@"' _ \
+    "$pidfile_servidor" "${cmd_servidor[@]}" &
+  pid_lancador_servidor=$!
+  if ! esperar_por 3 "[[ -s '$pidfile_servidor' ]]"; then
+    estado="falha"; observacao="servidor nao informou o PID efetivo"
+    kill -TERM "$pid_lancador_servidor" 2>/dev/null || true
+    pid_servidor="$pid_lancador_servidor"
+  else
+    pid_servidor="$(<"$pidfile_servidor")"
+  fi
+  PID_ATUAL_SERVIDOR="$pid_servidor"
 
-  # --- amostrador ----------------------------------------------------------
-  # Sobe depois do servidor porque precisa do pid dele, e le o cgroup do
-  # proprio servidor quando o perfil usa cgroup.
-  # So faz sentido ler o cgroup quando o perfil cria um escopo proprio para o
-  # servidor. Nos demais casos o pid vive no cgroup do driver, que contem
-  # processos alheios ao experimento, e as metricas seriam de outra coisa.
-  local cg_servidor=""
   if [[ "$mitigacao" == "cpu_weight" ]]; then
     aguardar_escopo_proprio "$pid_servidor" || true
-    cg_servidor="$(cgroup_de_pid "$pid_servidor" 2>/dev/null || true)"
-    [[ -d "$cg_servidor" ]] || cg_servidor=""
   fi
-  "$DIR_SCRIPTS/collect/amostrador.sh" --saida-dir "$dir" --intervalo "$CO_INTERVALO" \
-      --pid "$pid_servidor" --rotulo "$config_id" ${cg_servidor:+--cgroup "$cg_servidor"} &
-  pid_amostrador=$!
+  if conferir_mitigacao "$pid_servidor" "$mitigacao" servidor; then
+    conferencia_servidor="$CONFERENCIA_VALOR"
+  else
+    estado="falha"; observacao="mitigacao do servidor nao conferida"
+    kill -TERM "$pid_servidor" 2>/dev/null || true
+  fi
 
-  conferir_mitigacao "$pid_servidor" "$mitigacao" servidor || true
+  # --- amostrador ----------------------------------------------------------
+  # O coletor herda as CPUs de instrumentacao do driver. Para cpu.max e
+  # cpu.weight, os contadores relevantes sao os do grupo unico da carga.
+  if [[ "$estado" == "ok" ]]; then
+    [[ -d "$cg_carga" ]] || cg_carga=""
+    "$DIR_SCRIPTS/collect/amostrador.sh" --saida-dir "$dir" --intervalo "$CO_INTERVALO" \
+        --pid "$pid_servidor" --rotulo "$config_id" ${cg_carga:+--cgroup "$cg_carga"} &
+    pid_amostrador=$!
+    PID_ATUAL_AMOSTRADOR="$pid_amostrador"
+  fi
 
   # --- espera --------------------------------------------------------------
-  if wait "$pid_servidor"; then :; else estado="falha"; observacao="cgserver saiu com erro"; fi
-  pid_servidor=""
+  if wait "$pid_lancador_servidor"; then :; else
+    [[ "$estado" == "falha" ]] || { estado="falha"; observacao="cgserver saiu com erro"; }
+  fi
+  pid_servidor=""; pid_lancador_servidor=""; PID_ATUAL_SERVIDOR=""
 
-  kill -TERM "$pid_amostrador" 2>/dev/null || true
-  wait "$pid_amostrador" 2>/dev/null || true
-  pid_amostrador=""
+  [[ -n "$pid_amostrador" ]] && kill -TERM "$pid_amostrador" 2>/dev/null || true
+  [[ -n "$pid_amostrador" ]] && wait "$pid_amostrador" 2>/dev/null || true
+  pid_amostrador=""; PID_ATUAL_AMOSTRADOR=""
   [[ -n "$pid_cliente" ]] && { kill -TERM "$pid_cliente" 2>/dev/null || true; wait "$pid_cliente" 2>/dev/null || true; }
+  PID_ATUAL_CLIENTE=""
   (( contencao > 0 )) && "$DIR_SCRIPTS/workload/carga_concorrente.sh" parar --pidfile "$pidfile" || true
+  PIDFILE_ATUAL_CARGA=""
 
   t_fim="$(agora_ns)"
   temp_fim="$(temperatura_pacote)"
@@ -348,7 +443,12 @@ executar_uma() {
   if [[ -f "$dir/quadros.csv" ]]; then
     quadros="$(grep -vc '^#' "$dir/quadros.csv" 2>/dev/null || echo 0)"
     quadros=$(( quadros > 0 ? quadros - 1 : 0 ))
-    perdidos_pct="$(awk -F, '!/^#/ && NR>1 && $14==0 { n++; p += $13 } END { if (n) printf "%.2f", 100*p/n; else print 0 }' "$dir/quadros.csv")"
+    perdidos_pct="$(awk -F, '
+      /^#/ {next}
+      !cab {for(i=1;i<=NF;i++) col[$i]=i; cab=1; next}
+      $(col["aquecimento"])==0 {n++; p += $(col["perdeu_prazo"])}
+      END {if(n) printf "%.2f", 100*p/n; else print 0}
+    ' "$dir/quadros.csv")"
   fi
   (( quadros == 0 )) && { estado="falha"; observacao="${observacao:-nenhum quadro gravado}"; }
 
@@ -362,10 +462,14 @@ executar_uma() {
     --argjson quadros "$quadros" --arg prazos_perdidos_pct "$perdidos_pct" \
     --arg perfil_cota "${COTA_CARGA_PCT:-}" --arg perfil_peso_srv "${PESO_SERVIDOR:-}" \
     --arg perfil_peso_carga "${PESO_CARGA:-}" --arg observacao "$observacao" \
+    --arg conf_servidor "$conferencia_servidor" --arg conf_carga "$conferencia_carga" \
+    --argjson iter_render "$ITER_RENDER" --argjson iter_encode "$ITER_ENCODE" \
     '{ordem:$ordem, config_id:$config_id, repeticao:$repeticao,
       fatores:{contencao:$contencao, mitigacao:$mitigacao},
       cpus:{particao:$particao, servidor:$cpus_servidor, carga:$cpus_carga},
       lancador:$lancador,
+      calibracao:{iteracoes_render:$iter_render, iteracoes_encode:$iter_encode},
+      mitigacao_conferida:{servidor:$conf_servidor, carga:$conf_carga},
       perfil:{cota_carga_pct:$perfil_cota, peso_servidor:$perfil_peso_srv, peso_carga:$perfil_peso_carga},
       resultado:{estado:$estado, duracao:$duracao, quadros:$quadros,
                  prazos_perdidos_pct:$prazos_perdidos_pct,
@@ -398,7 +502,7 @@ while IFS=$'\t' read -r ordem config_id repeticao contencao mitigacao; do
     montar_lancador servidor "$mitigacao"
     printf '%3s  %-40s rep%-3s servidor: %s\n' "$ordem" "$config_id" "$repeticao" "${LANCADOR[*]:-sem prefixo}"
     montar_lancador carga "$mitigacao"
-    printf '     %-40s        carga   : %s x%s\n' "" "${LANCADOR[*]:-sem prefixo}" "$contencao"
+    printf '     %-40s        carga   : grupo unico, %s, %s worker(s)\n' "" "${LANCADOR[*]:-sem prefixo}" "$contencao"
     feitas=$(( feitas + 1 ))
     continue
   fi

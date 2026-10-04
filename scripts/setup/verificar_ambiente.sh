@@ -85,11 +85,11 @@ else
   erro "PSI" "kernel sem PSI; as metricas de pressao do roteiro ficam de fora"
 fi
 
-schedstats="$(cat /proc/sys/kernel/sched_schedstats 2>/dev/null || echo na)"
-if [[ "$schedstats" == "1" ]]; then
-  ok "sched_schedstats" "espera na runqueue sendo contabilizada"
+if [[ -r /proc/self/schedstat ]] && read -r sched_exec sched_espera _ < /proc/self/schedstat \
+   && [[ "$sched_exec" =~ ^[0-9]+$ && "$sched_espera" =~ ^[0-9]+$ ]]; then
+  ok "schedstat por tarefa" "campos de CPU e espera disponiveis; progressao sera validada no piloto"
 else
-  aviso "sched_schedstats" "= $schedstats; o tempo de espera na runqueue sai zerado. Rode sudo -E scripts/env/fixar_host.sh"
+  erro "schedstat por tarefa" "/proc/self/schedstat sem os campos exigidos (CONFIG_SCHED_INFO)"
 fi
 
 detectar_capacidades

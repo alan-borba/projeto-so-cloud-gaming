@@ -90,7 +90,7 @@ e a disponibilidade de cada mecanismo de mitigação.
 Antes da coleta definitiva, fixe o host:
 
 ```bash
-sudo -E scripts/env/fixar_host.sh      # governor, turbo, schedstats, page cache
+sudo -E scripts/env/fixar_host.sh      # governor, turbo, contadores, page cache
 # ... execute os experimentos ...
 sudo -E scripts/env/restaurar_host.sh  # devolve a máquina ao estado original
 ```
@@ -141,7 +141,7 @@ make analisar RUN=<run_id>          # ou uma execução específica
 
 Produz, em `analysis/figuras/` e `analysis/tabelas/`:
 
-- distribuição acumulada do tempo de quadro por configuração;
+- distribuição acumulada da latência de quadro por configuração;
 - comparação de média, p95 e p99 com intervalo de confiança;
 - série temporal com as janelas de perturbação marcadas;
 - espera na runqueue e preempções involuntárias por configuração;

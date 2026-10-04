@@ -237,27 +237,86 @@ aguardar_escopo_proprio() {
 
 # ---------------------------------------------------------------------------
 # Verifica, depois que o processo ja subiu, se a mitigacao realmente pegou.
-# Sem isto um perfil silenciosamente inerte viraria "resultado".
+# Retorna erro diante de qualquer divergencia: uma configuracao inerte nao
+# pode ser aceita como dado experimental. O resumo legivel fica na global
+# CONFERENCIA_VALOR para ser gravado em execucao.json.
 # ---------------------------------------------------------------------------
+CONFERENCIA_VALOR=""
+
+_afinidade_canonica() {
+  local lista="$1"
+  taskset -c "$lista" bash -c "awk '/^Cpus_allowed_list:/{print \$2}' /proc/self/status" 2>/dev/null
+}
+
 conferir_mitigacao() {
   local pid="$1" perfil="$2" papel="$3"
-  local cg afinidade
+  local cg afinidade esperada valor politica prioridade nice quota periodo pct
+  CONFERENCIA_VALOR=""
+  kill -0 "$pid" 2>/dev/null || { log_erro "conferencia: pid $pid ($papel) nao esta vivo"; return 1; }
+  [[ "${_CAPACIDADES_DETECTADAS:-}" == "1" ]] || { detectar_capacidades; _CAPACIDADES_DETECTADAS=1; }
+
+  # Todo processo medido deve permanecer na particao. Afinidade e isolamento
+  # apenas estreitam esse conjunto para o papel correspondente.
+  esperada="$CPUS_PARTICAO"
+  if [[ "$papel" == "servidor" && ( "$perfil" == "afinidade" || "$perfil" == "isolamento" ) ]]; then
+    esperada="$CPUS_SERVIDOR"
+  elif [[ "$papel" == "carga" && "$perfil" == "isolamento" ]]; then
+    esperada="$CPUS_CARGA"
+  fi
+  esperada="$(_afinidade_canonica "$esperada")"
+  afinidade="$(awk '/^Cpus_allowed_list:/{print $2}' "/proc/$pid/status" 2>/dev/null || true)"
+  if [[ -z "$esperada" || "$afinidade" != "$esperada" ]]; then
+    log_erro "conferencia: pid $pid ($papel) afinidade=$afinidade, esperado=$esperada"
+    return 1
+  fi
+  CONFERENCIA_VALOR="afinidade=$afinidade"
+
   case "$perfil" in
-    afinidade|isolamento)
-      afinidade="$(taskset -pc "$pid" 2>/dev/null | sed 's/.*: //')" || return 0
-      log_info "conferencia: pid $pid ($papel) com afinidade $afinidade"
+    nenhuma|afinidade|isolamento)
       ;;
     cpu_max)
-      cg="$(cgroup_de_pid "$pid")" || return 0
-      log_info "conferencia: cpu.max = $(cat "$cg/cpu.max" 2>/dev/null || echo indisponivel)"
+      if [[ "$papel" == "carga" ]]; then
+        cg="$(cgroup_de_pid "$pid")" || { log_erro "conferencia: cgroup da carga indisponivel"; return 1; }
+        read -r quota periodo < "$cg/cpu.max" || return 1
+        [[ "$quota" =~ ^[0-9]+$ && "$periodo" =~ ^[0-9]+$ ]] || {
+          log_erro "conferencia: cpu.max invalido: $quota $periodo"; return 1; }
+        pct=$(( quota * 100 / periodo ))
+        [[ "$pct" -eq "$COTA_CARGA_PCT" ]] || {
+          log_erro "conferencia: cpu.max=${pct}%, esperado=${COTA_CARGA_PCT}%"; return 1; }
+        CONFERENCIA_VALOR+=";cpu.max=$quota $periodo"
+      fi
       ;;
     cpu_weight)
-      cg="$(cgroup_de_pid "$pid")" || return 0
-      log_info "conferencia: cpu.weight = $(cat "$cg/cpu.weight" 2>/dev/null || echo indisponivel)"
+      cg="$(cgroup_de_pid "$pid")" || { log_erro "conferencia: cgroup de $papel indisponivel"; return 1; }
+      valor="$(cat "$cg/cpu.weight" 2>/dev/null || true)"
+      [[ "$papel" == "servidor" ]] && esperada="$PESO_SERVIDOR" || esperada="$PESO_CARGA"
+      [[ "$valor" == "$esperada" ]] || {
+        log_erro "conferencia: cpu.weight=$valor para $papel, esperado=$esperada"; return 1; }
+      CONFERENCIA_VALOR+=";cpu.weight=$valor"
       ;;
     prioridade)
-      log_info "conferencia: $(chrt -p "$pid" 2>&1 | tr '\n' ' ')"
+      nice="$(ps -o ni= -p "$pid" 2>/dev/null | tr -d ' ' || true)"
+      if [[ "$papel" == "carga" ]]; then
+        [[ "$nice" == "$NICE_CARGA" ]] || {
+          log_erro "conferencia: nice da carga=$nice, esperado=$NICE_CARGA"; return 1; }
+        CONFERENCIA_VALOR+=";nice=$nice"
+      elif [[ "$CAP_RT" == "sim" && -n "${PRIO_RT_SERVIDOR:-}" ]]; then
+        politica="$(chrt -p "$pid" 2>/dev/null | awk -F: '/policy/{gsub(/^ +/,"",$2); print $2}')"
+        prioridade="$(chrt -p "$pid" 2>/dev/null | awk -F: '/priority/{gsub(/^ +/,"",$2); print $2}')"
+        [[ "$politica" == "SCHED_FIFO" && "$prioridade" == "$PRIO_RT_SERVIDOR" ]] || {
+          log_erro "conferencia: politica=$politica prioridade=$prioridade, esperado=SCHED_FIFO/$PRIO_RT_SERVIDOR"; return 1; }
+        CONFERENCIA_VALOR+=";politica=$politica;prioridade=$prioridade"
+      elif [[ "$CAP_NICE_NEG" == "sim" && -n "${NICE_SERVIDOR:-}" ]]; then
+        [[ "$nice" == "$NICE_SERVIDOR" ]] || {
+          log_erro "conferencia: nice do servidor=$nice, esperado=$NICE_SERVIDOR"; return 1; }
+        CONFERENCIA_VALOR+=";nice=$nice"
+      else
+        [[ "$nice" == "0" ]] || { log_erro "conferencia: nice do servidor=$nice, esperado=0"; return 1; }
+        CONFERENCIA_VALOR+=";nice=0;carga_rebaixada=true"
+      fi
       ;;
+    *) log_erro "conferencia: perfil desconhecido $perfil"; return 1 ;;
   esac
+  log_info "conferencia: pid $pid ($papel) $CONFERENCIA_VALOR"
   return 0
 }

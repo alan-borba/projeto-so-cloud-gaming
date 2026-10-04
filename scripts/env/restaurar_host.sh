@@ -37,10 +37,6 @@ fi
   echo "$PARANOID_ANTERIOR" > /proc/sys/kernel/perf_event_paranoid
   log_ok "perf_event_paranoid restaurado para $PARANOID_ANTERIOR"; }
 
-[[ "${SCHEDSTATS_ANTERIOR:-na}" != "na" && -w /proc/sys/kernel/sched_schedstats ]] && {
-  echo "$SCHEDSTATS_ANTERIOR" > /proc/sys/kernel/sched_schedstats
-  log_ok "sched_schedstats restaurado para $SCHEDSTATS_ANTERIOR"; }
-
 [[ "${SWAPPINESS_ANTERIOR:-na}" != "na" ]] && echo "$SWAPPINESS_ANTERIOR" > /proc/sys/vm/swappiness || true
 [[ "${NMI_ANTERIOR:-na}" != "na" ]] && echo "$NMI_ANTERIOR" > /proc/sys/kernel/nmi_watchdog || true
 

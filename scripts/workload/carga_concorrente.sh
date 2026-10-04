@@ -16,9 +16,9 @@
 # O motor efetivamente usado e registrado no pidfile e vai para os metadados
 # da execucao, porque muda a natureza da carga e precisa constar no artigo.
 #
-# A carga nunca e lancada com nohup solto: cada worker fica em um grupo de
-# processos proprio para que `parar` derrube tudo, inclusive se o driver
-# morrer no meio da rodada.
+# A carga nunca e lancada com nohup solto: um coordenador cria todos os
+# workers dentro do mesmo grupo de processos e, quando aplicavel, do mesmo
+# cgroup. Isso torna cpu.max uma cota do conjunto, nao uma cota por worker.
 # ============================================================================
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../lib/comum.sh"
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../lib/isolamento.sh"
@@ -109,19 +109,30 @@ iniciar_carga() {
 
   log_info "subindo $workers worker(s) de carga tipo=$tipo motor=$motor perfil=$perfil${cpus:+ cpus=$cpus}"
 
-  # Cada worker vai para uma sessao propria com `setsid --fork`, de modo que o
-  # pid registrado seja lider do grupo de processos. Isso importa porque
-  # stress-ng cria filhos: matar so o processo pai deixaria a carga viva e
-  # contaminaria a repeticao seguinte. Como setsid --fork faz o pai sair, o
-  # pid nao pode vir de $!; o proprio worker anota o seu antes do exec.
-  local i
-  for (( i = 0; i < workers; i++ )); do
-    setsid --fork bash -c 'echo $$ >> "$1"; shift; exec "$@"' _ \
-      "$pidfile" "${prefixo[@]}" "${cmd[@]}" >/dev/null 2>&1 || true
-  done
+  # O prefixo e aplicado UMA vez ao coordenador; todos os filhos herdam seu
+  # cgroup, afinidade e nice. O primeiro PID do arquivo e sempre o
+  # coordenador e serve para conferir o cgroup efetivo no driver.
+  setsid --fork bash -c 'exec "$@"' _ "${prefixo[@]}" bash -c '
+    pidfile="$1"; workers="$2"; shift 2
+    echo $$ >> "$pidfile"
+    pids=()
+    encerrar() {
+      trap - TERM INT EXIT
+      ((${#pids[@]} == 0)) || kill -TERM "${pids[@]}" 2>/dev/null || true
+      wait "${pids[@]}" 2>/dev/null || true
+    }
+    trap encerrar TERM INT EXIT
+    for ((i = 0; i < workers; i++)); do
+      "$@" &
+      pids+=("$!")
+      echo "$!" >> "$pidfile"
+    done
+    wait "${pids[@]}" || true
+  ' _ "$pidfile" "$workers" "${cmd[@]}" >/dev/null 2>&1 || true
 
-  # Espera os pids aparecerem no arquivo antes de seguir.
-  esperar_por 5 "[[ \$(grep -cE '^[0-9]+\$' '$pidfile' || echo 0) -ge $workers ]]" \
+  # Espera o coordenador e todos os workers aparecerem antes de seguir.
+  local esperados=$(( workers + 1 ))
+  esperar_por 5 "[[ \$(grep -cE '^[0-9]+\$' '$pidfile' || echo 0) -ge $esperados ]]" \
     || log_aviso "nem todos os workers registraram pid a tempo"
 
   # Metadados da carga viajam junto com o pidfile para entrar nos dados brutos.
@@ -142,8 +153,8 @@ iniciar_carga() {
   while read -r pid; do
     [[ "$pid" =~ ^[0-9]+$ ]] && kill -0 "$pid" 2>/dev/null && vivos=$(( vivos + 1 )) || true
   done < <(grep -E '^[0-9]+$' "$pidfile")
-  (( vivos == workers )) || morrer "apenas $vivos de $workers workers subiram; verifique o motor $motor"
-  log_ok "carga concorrente ativa com $vivos worker(s)"
+  (( vivos == esperados )) || morrer "apenas $(( vivos > 0 ? vivos - 1 : 0 )) de $workers workers subiram; verifique o motor $motor"
+  log_ok "carga concorrente ativa em grupo unico com $workers worker(s)"
 
   if (( duracao > 0 )); then
     ( sleep "$duracao"; "$0" parar --pidfile "$pidfile" ) >/dev/null 2>&1 &
