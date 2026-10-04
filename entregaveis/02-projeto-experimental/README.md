@@ -21,6 +21,7 @@
 | `entregavel2.html` | fonte A4 usada para impressão |
 | `entregavel2.pdf` | documento de duas páginas para submissão |
 | `GUIA-DO-GRUPO.md` | guia de revisão e apresentação |
+| `PASSO-A-PASSO-OVERLEAF.md` | publicação e conferência no projeto do professor |
 | `../../article-overleaf.zip` | pacote gerado por `make overleaf` |
 
 Os oito itens aparecem na ordem do enunciado. O PDF não contém cabeçalho nem
