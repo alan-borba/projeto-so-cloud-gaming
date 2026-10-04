@@ -1,4 +1,4 @@
-# Contenção de recursos em um servidor de Cloud Gaming
+# Contenção de CPU em servidores de Cloud Gaming
 
 Projeto final da disciplina de Sistemas Operacionais, curso de Bacharelado em
 Engenharia de Software, IFPB João Pessoa, turma 2026.2.
@@ -153,17 +153,17 @@ As tabelas são copiadas para `article/tabelas/` e as figuras para
 ## O artigo
 
 O artigo é escrito no **Overleaf**, no formato SBC, conforme o roteiro. O
-código-fonte fica em `article/` e é sincronizado com o Overleaf pelo git do
-próprio Overleaf.
+código-fonte fica em `article/` e o repositório é a fonte de verdade.
 
 Para começar: crie um projeto a partir do
 [template SBC](https://www.overleaf.com/latex/templates/sbc-conferences-template-updated-sbc-template-dot-sty-v2017/pyhttxftxjqn),
 que já traz `sbc-template.sty` e `sbc.bst`, e substitua o conteúdo pelos
 arquivos de `article/`. Detalhes em `article/README.md`.
 
-Não há compilação local de LaTeX neste repositório, por decisão de projeto:
-a máquina de desenvolvimento tem pouco espaço livre em disco e o roteiro já
-exige o Overleaf.
+Para validar localmente sem instalar o TeX Live completo, pode-se usar o
+Tectonic: `cd article && tectonic main.tex`. A conferência oficial de aparência
+continua sendo feita no Overleaf com pdfLaTeX. A coleta definitiva será feita
+em uma VM VirtualBox recriável, descrita em `config/vm.yaml`.
 
 ## Reprodutibilidade
 

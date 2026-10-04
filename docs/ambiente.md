@@ -5,7 +5,7 @@ lista os fatores desta máquina que podem se confundir com o efeito do tratament
 e o que foi feito a respeito de cada um. É também a fonte da seção de Ameaças à
 Validação do artigo.
 
-Os números abaixo foram medidos em 8 de setembro de 2026. Os valores correntes de
+Os números abaixo foram atualizados em 4 de outubro de 2026. Os valores correntes de
 cada rodada ficam em `data/raw/<run_id>/manifesto-inicial.json`, e é de lá que a
 tabela de ambiente do artigo é gerada. **Não copie os números daqui para o
 artigo**: use `make analisar`.
@@ -17,10 +17,10 @@ artigo**: use `make analisar`.
 | Processador | Intel Core i5-13450HX, 10 núcleos, 16 threads |
 | Núcleos de desempenho | CPUs 0 a 11, 6 núcleos físicos, até 4,6 GHz |
 | Núcleos de eficiência | CPUs 12 a 15, 4 núcleos, até 3,4 GHz |
-| Memória | 16 GiB |
+| Memória | 16 GiB (15,3 GiB utilizáveis) |
 | Swap | 8 GiB em zram, algoritmo lzo-rle |
-| Armazenamento | NVMe SK hynix BC901, 512 GB, raiz em btrfs |
-| Sistema | Fedora 43 Workstation, kernel 7.1.10 |
+| Armazenamento | NVMe SK hynix BC901, 512 GB, raiz em btrfs, 17 GiB livres |
+| Sistema | Fedora 43 Workstation, kernel 7.2.7-100.fc43 |
 | cgroup | v2 unificado; `cpu`, `io`, `memory` e `pids` delegados ao usuário |
 | Formato | notebook |
 
@@ -135,15 +135,18 @@ arquivo em `/etc/security/limits.d/`. Exige nova sessão de login. Sem isso, o
 perfil `prioridade` continua válido, mas testa só metade do mecanismo, e isso
 precisa constar no artigo.
 
-### 10. Estatísticas do escalonador desligadas
+### 10. Estatísticas da fila de execução
 
-`kernel.sched_schedstats` vem em zero, e nesse estado o campo de tempo de espera
-na fila de execução em `/proc/<pid>/schedstat` não é contabilizado de forma
-confiável. Como essa é a métrica que explica o resultado, o experimento perderia
-justamente o seu argumento central.
+O segundo campo de `/proc/<pid>/schedstat` registra o tempo de espera da tarefa
+na fila de execução quando o kernel foi compilado com `CONFIG_SCHED_INFO`. No
+kernel 7.2.7 do hospedeiro ele permanece funcional mesmo com
+`kernel.sched_schedstats=0`; isso foi confirmado com duas tarefas concorrentes
+fixadas na mesma CPU. O piloto também registrou espera diferente de zero nessa
+condição.
 
-**Mitigação.** `fixar_host.sh` liga a contabilização e `restaurar_host.sh` a
-devolve ao valor original. O verificador avisa quando está desligada.
+**Validação.** O teste será repetido dentro da VM antes da coleta. O valor de
+`kernel.sched_schedstats` continua sendo registrado no manifesto, mas não é
+tratado como requisito para essa métrica.
 
 ### 11. Contadores de hardware restritos
 
@@ -153,26 +156,23 @@ devolve ao valor original. O verificador avisa quando está desligada.
 As métricas de `perf` são complementares: a explicação do artigo se sustenta em
 `/proc/<pid>/schedstat` e `getrusage`, que não exigem privilégio.
 
-### 12. Possível execução em máquina virtual
+### 12. Execução em máquina virtual
 
-A coleta definitiva pode ocorrer dentro de uma máquina virtual. Nesse caso o
+A coleta definitiva ocorrerá dentro de uma máquina virtual VirtualBox no
+notebook do Alan. Nesse caso o
 escalonador do hipervisor acrescenta uma camada de multiplexação que o experimento
 não observa diretamente, e o tempo roubado passa a importar.
 
 **Mitigação.** O manifesto registra `systemd-detect-virt` e o amostrador coleta a
-coluna de tempo roubado de `/proc/stat`. O verificador avisa quando detecta
-virtualização. Se a decisão for por máquina virtual, fixe as vCPUs em núcleos de
-desempenho do hospedeiro e registre isso na configuração experimental.
+coluna de tempo roubado de `/proc/stat`. O processo da VM será restrito aos
+núcleos de desempenho no hospedeiro, e a configuração será registrada. Como o
+VirtualBox não fixa cada vCPU a um núcleo físico, a migração pelo hospedeiro
+permanece como ameaça à validade.
 
 ## Onde a coleta definitiva deve rodar
 
-A decisão ainda está aberta. Comparando as opções:
-
-| Opção | A favor | Contra |
-|---|---|---|
-| Direto no hospedeiro | sem camada extra de escalonamento; controle total sobre governador e turbo | o ambiente de trabalho do usuário compete por CPU |
-| Máquina virtual local | ambiente isolado e descartável; estado reproduzível | overhead do hipervisor; consome os poucos GiB livres; tempo roubado vira variável |
-| Outra máquina | sem ruído de uso interativo | exige repetir a preparação; nem toda máquina permite fixar governador |
-
-Os scripts detectam a topologia em tempo de execução e funcionam nas três, sem
-alteração. O que muda é o que precisa ser registrado como ameaça à validação.
+Decisão confirmada pelo grupo em 04/10/2026: VM VirtualBox no notebook do Alan.
+A VM terá seis CPUs virtuais, 4 GiB de memória, disco dinâmico de 20 GiB e
+Fedora Server 43. Quatro CPUs formarão a partição experimental e duas ficarão
+para o sistema, o driver e os coletores. Frequência, turbo, temperatura e
+afinidade do processo da VM serão controlados ou registrados no hospedeiro.

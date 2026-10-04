@@ -40,6 +40,7 @@ scripts/workload/bin/
 *.fdb_latexmk
 *.fls
 article/main.pdf
+article-overleaf.zip
 
 # ---- Sistema operacional / editores -------------------------------------
 .DS_Store

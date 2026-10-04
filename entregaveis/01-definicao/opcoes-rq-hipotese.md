@@ -1,5 +1,9 @@
 # Opções de questão de pesquisa e hipótese
 
+> **Decisão final:** adotou-se o recorte A, condensado no texto aprovado em
+> uma questão de pesquisa e uma hipótese, cada uma com duas partes. Este arquivo
+> permanece apenas como registro histórico da discussão.
+
 Para decidir na call em vez de redigir do zero. As três opções usam o mesmo
 ambiente experimental já implementado; mudam o recorte e, portanto, o que o
 artigo promete responder.

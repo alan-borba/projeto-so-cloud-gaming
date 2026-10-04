@@ -1,112 +1,62 @@
-% ============================================================================
-% 1o Entregavel - Definicao do Projeto
-%
-% Versao pronta para colar no Overleaf. Usa a classe SBC, como o roteiro pede;
-% para um documento de uma pagina, article puro tambem serve: basta trocar a
-% primeira linha por \documentclass[12pt,a4paper]{article} e remover o
-% \usepackage{sbc-template}.
-%
-% Falta preencher: nomes, matriculas e e-mails, marcados com XXX.
-% ============================================================================
+% 1º Entregável — entregue em 09/09/2026 e aprovado integralmente.
 \documentclass[12pt]{article}
 \usepackage{sbc-template}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage[brazil]{babel}
-\usepackage{url}
-\usepackage{booktabs}
 \sloppy
 
-\title{Contenção de recursos em servidores de Cloud Gaming:\\
-       medindo o efeito do escalonador de CPU sobre a latência de quadro\\
-       e avaliando mecanismos de isolamento do Linux}
-
-\author{XXX Integrante Um\inst{1}, XXX Integrante Dois\inst{1}, XXX Integrante Três\inst{1}}
-
+\title{Contenção de CPU em servidores de Cloud Gaming:\\
+impacto na latência de quadro e mitigação por isolamento no Linux}
+\author{Alan Borba\inst{1}, Thalyson Felicio\inst{1}, Carlos Gabriel\inst{1}}
 \address{Unidade Acadêmica de Informação e Comunicação\\
-  Curso de Bacharelado em Engenharia de Software\\
-  Instituto Federal da Paraíba (IFPB) -- João Pessoa, PB -- Brasil
-  \email{\{xxx1,xxx2,xxx3\}@academico.ifpb.edu.br}
-}
+Curso de Bacharelado em Engenharia de Software\\
+Instituto Federal da Paraíba (IFPB) -- João Pessoa, PB -- Brasil
+\email{alan.borba@academico.ifpb.edu.br; thalyson.felicio@academico.ifpb.edu.br; carlos.rodrigues.1@academico.ifpb.edu.br}}
 
 \begin{document}
 \maketitle
-
 \section*{Problema investigado}
-
-Em uma sessão de \emph{Cloud Gaming} o jogo executa em um servidor remoto que
-renderiza, codifica e transmite cada quadro ao jogador. A qualidade percebida não
-depende da média de quadros produzidos, e sim de cada quadro chegar dentro do
-prazo: a 60 quadros por segundo o orçamento é de aproximadamente 16{,}7~ms, e um
-único quadro atrasado aparece como um engasgo. Por razões de custo, provedores
-consolidam várias sessões e outras cargas em um mesmo hospedeiro, o que coloca o
-servidor de jogo, com requisito temporal rígido, em disputa por CPU com processos
-sem requisito algum. O problema investigado é o efeito dessa disputa sobre a
-\textbf{distribuição} do tempo de quadro, e não apenas sobre a sua média, e quais
-mecanismos do Sistema Operacional restauram o comportamento original.
+Em uma sessão de \emph{Cloud Gaming}, o jogo executa em um servidor remoto que
+renderiza, codifica e transmite quadros ao jogador. Como a experiência depende
+de cada quadro chegar no prazo, uma aplicação desse tipo sofre mais com atrasos
+de cauda do que com pequenas mudanças na média. O problema investigado é como a
+disputa por CPU com aplicações concorrentes degrada a latência de quadro,
+especialmente os percentis p95 e p99, e quais mecanismos do Sistema Operacional
+conseguem reduzir essa degradação.
 
 \section*{Motivação}
-
-Consolidar cargas é o que torna o serviço economicamente viável, mas consolidar
-demais destrói a propriedade que o serviço vende; saber quanto se pode consolidar
-antes de a experiência degradar é uma decisão de operação real. Além disso, a
-degradação de uma aplicação sensível a prazo aparece primeiro na cauda da
-distribuição, enquanto a média permanece praticamente intacta, o que obriga o
-trabalho a usar percentis e intervalos de confiança em vez de comparar médias.
-Por fim, a causa é diretamente mensurável: o Linux expõe, por processo, o tempo
-que a tarefa passou pronta esperando na fila de execução do escalonador
-(\texttt{/proc/<pid>/schedstat}) e o número de preempções involuntárias que
-sofreu (\texttt{getrusage}), o que permite explicar \emph{por qual mecanismo} a
-degradação ocorreu, e não apenas constatá-la.
+Provedores de \emph{Cloud Gaming} precisam consolidar várias sessões e outras
+cargas no mesmo hospedeiro para reduzir custo, mas essa consolidação pode
+prejudicar justamente a baixa latência vendida pelo serviço. O tema liga os
+engasgos de quadro a mecanismos internos do sistema, como fila de execução,
+preempções e controle de CPU por \emph{cgroups}, e exige analisar distribuições
+e percentis, não apenas médias.
 
 \section*{Questão de pesquisa}
-
-\noindent\textbf{RQ1} --- Qual é o impacto da contenção de CPU gerada por
-aplicações concorrentes sobre a latência de quadro de um servidor de \emph{Cloud
-Gaming}, em particular sobre os percentis p95 e p99?
-
-\noindent\textbf{RQ2} --- Em que medida os mecanismos de isolamento de CPU do
-Linux (afinidade, particionamento, \texttt{cpu.max}, \texttt{cpu.weight} e
-prioridade de escalonamento) recuperam o desempenho perdido, e a que custo?
-
-\noindent\textbf{RQ3} --- Qual mecanismo do Sistema Operacional explica
-quantitativamente a degradação observada?
+Qual é o impacto da contenção de CPU gerada por aplicações concorrentes sobre a
+latência de quadro de um servidor de \emph{Cloud Gaming}, e em que medida
+mecanismos de isolamento de CPU do Linux recuperam o desempenho perdido?
 
 \section*{Hipótese}
-
-\noindent\textbf{H1} --- A contenção de CPU degrada os percentis altos do tempo
-de quadro de forma desproporcional em relação à média.
-
-\noindent\textbf{H2} --- O particionamento de CPU reduz o p99 mais do que a
-reponderação por \texttt{cpu.weight}, porque elimina a disputa na fila de
-execução em vez de apenas alterar a proporção de tempo concedida a cada processo.
-
-\noindent\textbf{H3} --- O tempo de espera na fila de execução do escalonador,
-medido por processo, explica a variação observada nos percentis altos do tempo de
-quadro.
+A contenção de CPU degrada os percentis altos do tempo de quadro de forma
+desproporcional em relação à média. Espera-se que o particionamento/isolamento
+de CPU reduza melhor o p99 do que mecanismos apenas proporcionais, como
+\texttt{cpu.weight}, porque diminui a espera do servidor na fila de execução.
 
 \section*{Sistema ou aplicação avaliado}
-
-Um servidor de \emph{Cloud Gaming} instrumentado, implementado em C, que reproduz
-a estrutura temporal de um laço de jogo: a cada período executa uma etapa de
-renderização e uma de codificação, com custo de CPU calibrado em tempo de
-execução, envia o quadro por UDP a um cliente e dorme até o próximo prazo
-absoluto. Para cada quadro registra o tempo de quadro, a folga em relação ao
-prazo, o tempo de espera na fila de execução, as preempções involuntárias e a CPU
-em que o quadro terminou. Como verificação externa, o mesmo desenho é aplicado a
-uma variante com codificação H.264 real em baixa latência. A perturbação é gerada
-por processos concorrentes intensivos em CPU, em número controlado, no mesmo
-conjunto de núcleos.
+Será avaliado um servidor de \emph{Cloud Gaming} instrumentado, implementado em
+C, que simula o laço temporal de um jogo: renderização, codificação, envio do
+quadro por UDP e espera até o próximo prazo absoluto. Para cada quadro, o
+servidor registra tempo de quadro, folga ou atraso em relação ao prazo, CPU
+utilizada, preempções involuntárias e tempo de espera na fila do escalonador. A
+perturbação será gerada por processos concorrentes intensivos em CPU.
 
 \section*{Mecanismo de Sistema Operacional envolvido}
-
-Escalonamento de CPU e isolamento de recursos: fila de execução do escalonador e
-preempção involuntária como métricas explicativas; afinidade
-(\texttt{sched\_setaffinity}), particionamento de CPU, cota (\emph{cgroup} v2
-\texttt{cpu.max}), peso (\texttt{cpu.weight}) e política de escalonamento
-(\texttt{nice}, \texttt{SCHED\_FIFO}) como mecanismos de mitigação; e
-\emph{Pressure Stall Information} como confirmação de saturação do lado do
-hospedeiro. O experimento segue o encadeamento \emph{baseline}, perturbação e
-mitigação.
-
+O mecanismo central é o escalonamento de CPU no Linux, observado pela espera na
+fila de execução e pelas preempções involuntárias. Serão avaliados afinidade de
+CPU, particionamento de núcleos, prioridade de escalonamento e controles de
+\emph{cgroup} v2, como \texttt{cpu.max} e \texttt{cpu.weight}. O experimento
+seguirá o encadeamento: servidor sozinho, servidor com carga concorrente e
+servidor com carga concorrente sob isolamento.
 \end{document}
