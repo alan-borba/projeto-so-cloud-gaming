@@ -1,66 +1,101 @@
 \section{Fundamentação Teórica}
 \label{sec:fundamentacao}
 
-% Cobrir apenas o que o leitor precisa para entender os resultados. Cada
-% subsecao deve terminar amarrando o conceito a uma metrica coletada.
+\subsection{Cloud Gaming e o prazo de quadro}
+
+Em \textit{Cloud Gaming}, a lógica do jogo e a produção das imagens ficam no
+servidor; o cliente envia comandos e recebe um fluxo audiovisual codificado
+\cite{shea2013cloud,cai2016survey}. O caminho crítico de um quadro inclui a
+simulação, a renderização, a codificação, a transmissão e a apresentação. Este
+trabalho isola a parcela de CPU do servidor e modela as etapas de renderização,
+codificação e envio.
+
+O período é o intervalo entre duas liberações sucessivas. A \TaxaQuadros{}~fps,
+ele vale aproximadamente $\PeriodoQuadroMs$~ms, e seu fim é o prazo do quadro. Define-se
+\textit{latência de quadro} como o tempo entre a liberação e o fim da
+codificação e do envio; um prazo é perdido quando essa latência supera o
+período. Já o \textit{tempo de quadro} descreve o intervalo entre entregas
+consecutivas e representa o ritmo percebido. A sensibilidade da experiência a
+atrasos justifica observar tanto perdas de prazo quanto percentis de latência
+\cite{claypool2006latency,chen2011measuring,jarschel2011evaluation}.
 
 \subsection{Escalonamento de CPU no Linux}
 
-% TODO(grupo): citar Silberschatz e a documentacao do kernel.
-O escalonador de tarefas do Linux mantém, para cada CPU, uma fila de execução com
-as tarefas prontas para rodar. Quando há mais tarefas prontas do que CPUs, uma
-tarefa pronta permanece na fila até receber uma fatia de tempo. O intervalo entre
-ficar pronta e efetivamente executar é o \textit{tempo de espera na fila de
-execução}, e é por esse caminho que a contenção por CPU se converte em latência
-observável na aplicação.
+Cada CPU mantém uma fila de tarefas prontas. Quando a demanda excede a
+capacidade disponível, uma tarefa permanece pronta sem executar; esse intervalo
+é o tempo de espera na fila de execução. A classe justa do Linux começou a
+transição do CFS para o EEVDF no kernel 6.6. O EEVDF acompanha a parcela de CPU
+recebida por cada tarefa, considera elegíveis as que têm direito a tempo de
+processador e escolhe entre elas o menor prazo virtual
+\cite{kernel-eevdf}. Pesos alteram essa distribuição, mas não criam uma reserva
+física de CPU.
 
-Duas grandezas distinguem os regimes de operação. A \textit{preempção
-involuntária} ocorre quando o escalonador retira da CPU uma tarefa que ainda
-tinha trabalho a fazer, para dar lugar a outra. A \textit{preempção voluntária}
-ocorre quando a própria tarefa cede a CPU, tipicamente ao dormir. Um servidor
-que respeita uma taxa de quadros fixa cede a CPU voluntariamente uma vez por
-quadro; preempções involuntárias, em contraste, são sinal de disputa.
+Uma tarefa pode ser retirada do processador antes de concluir seu trabalho,
+caracterizando uma troca de contexto involuntária. Quando ela própria bloqueia
+ou dorme, a troca é voluntária. No servidor avaliado, a espera acumulada na
+fila e as preempções involuntárias constituem evidências diretas da disputa que
+se converte em latência.
 
-\subsection{Controle de recursos com cgroup v2}
+O arquivo \texttt{/proc/<pid>/schedstat} expõe, por processo, tempo em CPU,
+tempo esperando na fila de execução e quantidade de fatias executadas
+\cite{kernel-schedstats}. Assim, a metodologia não infere a causa apenas pela
+utilização global: a espera é lida dentro do próprio laço de quadro e associada
+ao quadro correspondente.
+
+\subsection{Prioridade e classe de tempo real}
+
+O valor de \texttt{nice} muda o peso de uma tarefa dentro da classe justa. Ele
+altera a proporção de CPU recebida em situação de disputa, mas a tarefa continua
+competindo nessa classe. \texttt{SCHED\_FIFO}, por sua vez, pertence à classe de
+tempo real: uma tarefa executável dessa classe precede tarefas das classes
+normais e mantém a CPU até bloquear, ceder ou ser preemptada por outra tarefa de
+maior prioridade \cite{man-sched}. O perfil de prioridade do experimento combina
+o rebaixamento da carga com a promoção controlada do servidor, e registra qual
+parte foi efetivamente aplicada.
+
+\subsection{Afinidade e particionamento}
+
+A afinidade restringe as CPUs nas quais uma tarefa pode executar. Fixar o
+servidor reduz migrações, mas não impede que a carga seja escalonada nas mesmas
+CPUs \cite{man-sched}. No particionamento, servidor e concorrentes recebem
+conjuntos disjuntos; elimina-se, dentro da partição experimental, a competição
+direta pelas mesmas filas. A diferença entre os dois perfis permite separar o
+efeito de parar de migrar do efeito de parar de competir.
+
+\subsection{cgroup v2 e o controlador de CPU}
 
 O \textit{control group} versão 2 organiza processos em uma hierarquia única e
-aplica controladores a cada nó. Para CPU, dois deles interessam a este trabalho.
+distribui recursos por controladores \cite{kernel-cgroupv2}. O arquivo
+\texttt{cpu.weight} expressa uma participação relativa: sob disputa, grupos com
+pesos diferentes recebem proporções diferentes da capacidade. Como o mecanismo
+conserva trabalho e não separa filas fisicamente, ainda podem ocorrer esperas e
+preempções.
 
-O \texttt{cpu.max} impõe uma cota absoluta: define quanto tempo de CPU o grupo
-pode consumir em cada período. Esgotada a cota, as tarefas do grupo são
-suspensas até o próximo período, o que o arquivo \texttt{cpu.stat} contabiliza em
-\texttt{nr\_throttled} e \texttt{throttled\_usec}.
+O arquivo \texttt{cpu.max} estabelece uma cota e um período. Quando o grupo
+consome a cota, suas tarefas são estranguladas até a renovação da banda
+\cite{kernel-bwc,turner2010cpu}. O arquivo \texttt{cpu.stat} registra períodos,
+estrangulamentos e tempo estrangulado; esses contadores são necessários porque
+uma cota mal dimensionada pode criar latência em vez de apenas proteger o
+servidor \cite{ugedal2022mitigating}. No experimento, todos os processos da
+carga pertencem ao mesmo grupo, para que a cota limite o conjunto e não cada
+processo isoladamente.
 
-O \texttt{cpu.weight} não impõe teto: define um peso relativo usado quando há
-disputa. Um grupo com peso alto recebe proporcionalmente mais tempo de CPU, mas
-continua sujeito a preempção. A distinção entre limitar e reponderar é central
-para a hipótese H2.
+\subsection{Observabilidade da contenção}
 
-\subsection{Afinidade e particionamento de CPU}
+Além do \texttt{schedstat}, o servidor usa \texttt{getrusage} para obter trocas
+de contexto voluntárias e involuntárias \cite{man-getrusage}. Um amostrador
+externo lê utilização de CPU, estatísticas de processo e de \textit{cgroup}. O
+\textit{Pressure Stall Information} (PSI) complementa essas medidas ao
+quantificar o tempo em que tarefas ficam paradas por falta de CPU, memória ou
+E/S \cite{kernel-psi}. A espera por processo liga o mecanismo ao quadro; o PSI
+confirma se há pressão no sistema ou no grupo.
 
-A chamada \texttt{sched\_setaffinity} restringe o conjunto de CPUs em que uma
-tarefa pode executar. Fixar uma tarefa reduz migrações e preserva o conteúdo dos
-caches, mas por si só não impede que outras tarefas disputem as mesmas CPUs.
-Quando dois conjuntos disjuntos são atribuídos a dois grupos de tarefas, a
-disputa deixa de existir: é o particionamento, o mecanismo mais forte
-considerado neste trabalho.
+\subsection{Latência de cauda e percentis}
 
-\subsection{Pressure Stall Information}
-
-% TODO(grupo): citar a documentacao de PSI do kernel.
-O PSI expõe, em \texttt{/proc/pressure/}, quanto tempo tarefas ficaram
-bloqueadas por indisponibilidade de CPU, de E/S ou de memória. A linha
-\texttt{some} indica que ao menos uma tarefa esteve bloqueada, e a linha
-\texttt{full} que todas estiveram. É uma medida de saturação do sistema, e serve
-neste trabalho para confirmar, do lado do hospedeiro, a contenção que as
-métricas por processo revelam do lado da aplicação.
-
-\subsection{Latência de quadro em Cloud Gaming}
-
-% TODO(grupo): citar trabalhos de QoE em cloud gaming.
-O tempo de quadro é o intervalo entre inícios de quadros consecutivos. Um
-servidor saudável a 60~fps apresenta tempo de quadro concentrado em torno de
-16{,}7~ms com dispersão pequena. Sob contenção, a distribuição desenvolve cauda:
-a maioria dos quadros continua no prazo enquanto uma fração atrasa. Por isso a
-avaliação usa a distribuição completa e os percentis p95 e p99, e não apenas a
-média.
+A média resume o caso típico, mas não informa a frequência nem a magnitude dos
+piores atrasos. Em serviços interativos, uma fração pequena de operações lentas
+pode determinar a experiência final, fenômeno conhecido como latência de cauda
+\cite{dean2013tail}. Os percentis p95 e p99 são, respectivamente, valores abaixo
+dos quais estão 95\% e 99\% das observações. Neste estudo, eles são calculados
+para a latência de quadro em cada repetição. A repetição, e não cada quadro, é a
+unidade independente usada na inferência estatística.

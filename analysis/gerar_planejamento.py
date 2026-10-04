@@ -52,6 +52,37 @@ def resumo_desenho(config: dict[str, Any], vm: dict[str, Any]) -> dict[str, Any]
     }
 
 
+def gerar_parametros(config: dict[str, Any], vm: dict[str, Any], desenho: dict[str, Any],
+                     destino: Path) -> Path:
+    """Centraliza no LaTeX os números derivados do desenho."""
+    fps = float(config["workload"]["fps"])
+    periodo_ms = 1000.0 / fps
+    particao = str(vm["experimento"]["particao_cpus"]).split(",")
+    comandos = {
+        "TaxaQuadros": f"{fps:g}",
+        "PeriodoQuadroMs": f"{periodo_ms:.1f}".replace(".", ","),
+        "NivelControle": str(config["fatores"]["contencao"][1]),
+        "NivelSaturado": str(config["fatores"]["contencao"][2]),
+        "NivelSobrecarga": str(config["fatores"]["contencao"][3]),
+        "NMitigacoesComNenhuma": str(len(config["fatores"]["mitigacao"])),
+        "NRepeticoes": str(config["repeticoes"]),
+        "NConfiguracoes": str(desenho["configuracoes"]),
+        "NExecucoes": str(desenho["execucoes"]),
+        "DuracaoEstimadaMin": str(desenho["duracao_estimada_min"]).replace(".", ","),
+        "NCPUsParticao": str(len(particao)),
+        "NCPUsInstrumentacao": str(
+            len(str(vm["experimento"]["cpus_instrumentacao"]).split(","))
+        ),
+        "IntervaloAmostragemS": str(config["coleta"]["intervalo_s"]).replace(".", ","),
+    }
+    linhas = ["% Gerado por analysis/gerar_planejamento.py. Não editar à mão."]
+    linhas.extend(f"\\newcommand{{\\{nome}}}{{{valor}}}" for nome, valor in comandos.items())
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    with destino.open("w", encoding="utf-8", newline="\n") as arquivo:
+        arquivo.write("\n".join(linhas) + "\n")
+    return destino
+
+
 def _caixa(ax, x: float, y: float, largura: float, altura: float, texto: str,
            cor: str = "#ffffff", contorno: str = "#4d4d4d", tamanho: int = 8) -> None:
     caixa = FancyBboxPatch(
@@ -93,21 +124,15 @@ def gerar_arquitetura(vm: dict[str, Any], destino: Path) -> Path:
     _caixa(ax, 4.15, 2.55, 1.8, 0.9, "Carga concorrente\nstress-ng\nvCPUs 0–3", "#fde8e8")
     _caixa(ax, 4.15, 1.65, 1.8, 0.55, "Isolamento: vCPUs 2,3", "#ffffff", tamanho=7)
 
-    _caixa(ax, 6.9, 3.0, 1.65, 0.85, "Cliente UDP\nfora da partição", "#eee9f8")
-    _caixa(ax, 6.9, 1.65, 1.65, 0.85, "Driver e coletores\nvCPUs 4,5", "#eee9f8")
+    _caixa(ax, 6.9, 3.0, 1.65, 0.85, "Cliente UDP\nrecebe quadros\nfora da partição", "#eee9f8")
+    _caixa(ax, 6.9, 1.65, 1.65, 0.85, "Driver e coletores\nmedem servidor/VM\nvCPUs 4,5", "#eee9f8")
 
-    setas = [
-        ((3.45, 3.0), (4.15, 3.0), "disputa"),
-        ((3.45, 2.75), (6.9, 3.35), "UDP"),
-        ((6.9, 2.1), (3.45, 2.55), "métricas"),
-    ]
-    for inicio, fim, rotulo in setas:
-        seta = FancyArrowPatch(inicio, fim, arrowstyle="->", mutation_scale=10,
-                               color="#52514e", linewidth=1.0)
-        ax.add_patch(seta)
-        meio_x = (inicio[0] + fim[0]) / 2
-        meio_y = (inicio[1] + fim[1]) / 2
-        ax.text(meio_x, meio_y + 0.12, rotulo, fontsize=7, ha="center", color="#52514e")
+    disputa = FancyArrowPatch(
+        (3.45, 3.0), (4.15, 3.0), arrowstyle="<->", mutation_scale=10,
+        color="#52514e", linewidth=1.0,
+    )
+    ax.add_patch(disputa)
+    ax.text(3.8, 3.18, "disputa", fontsize=7, ha="center", color="#52514e")
 
     ax.text(
         0.5,
@@ -130,6 +155,7 @@ def main() -> int:
 
     dir_tabelas = RAIZ / "article" / "tabelas"
     gerados = [
+        gerar_parametros(config, vm, desenho, dir_tabelas / "parametros.tex"),
         tabelas.tabela_desenho(desenho, dir_tabelas / "desenho.tex"),
         tabelas.tabela_ambiente_planejado(vm, dir_tabelas / "ambiente.tex"),
         tabelas.tabela_metricas(dir_tabelas / "metricas.tex"),

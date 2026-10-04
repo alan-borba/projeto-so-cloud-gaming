@@ -1,153 +1,211 @@
-% ============================================================================
-% referencias.bib - bibliografia do artigo.
-%
-% Semeado com as referencias canonicas de Sistemas Operacionais e de avaliacao
-% de desempenho, mais as fontes primarias dos mecanismos usados no experimento.
-%
-% TODO(grupo): acrescentar de 6 a 10 referencias especificas de Cloud Gaming e
-% de interferencia de desempenho, para a Secao de Trabalhos Relacionados.
-% Marcadas abaixo com o comentario PENDENTE.
-%
-% Convencao de chave: primeiroautor + ano + palavra do titulo.
-% ============================================================================
+% Somente fontes conferidas em DOI, editora ou documentação primária.
 
-% --- Livros-texto de Sistemas Operacionais ---------------------------------
-
-@book{silberschatz2018operating,
-  author    = {Silberschatz, Abraham and Galvin, Peter B. and Gagne, Greg},
-  title     = {Operating System Concepts},
-  edition   = {10},
-  publisher = {Wiley},
-  year      = {2018}
+@article{shea2013cloud,
+  author  = {Shea, Ryan and Liu, Jiangchuan and Ngai, Edith C.-H. and Cui, Yong},
+  title   = {Cloud Gaming: Architecture and Performance},
+  journal = {IEEE Network},
+  volume  = {27}, number = {4}, pages = {16--21}, year = {2013},
+  doi     = {10.1109/MNET.2013.6574660}
 }
 
-@book{tanenbaum2015modern,
-  author    = {Tanenbaum, Andrew S. and Bos, Herbert},
-  title     = {Modern Operating Systems},
-  edition   = {4},
-  publisher = {Pearson},
-  year      = {2015}
+@article{cai2016survey,
+  author  = {Cai, Wei and Shea, Ryan and Huang, Chun-Ying and Chen, Kuan-Ta and
+             Liu, Jiangchuan and Leung, Victor C. M. and Hsu, Cheng-Hsin},
+  title   = {A Survey on Cloud Gaming: Future of Computer Games},
+  journal = {IEEE Access},
+  volume  = {4}, pages = {7605--7620}, year = {2016},
+  doi     = {10.1109/ACCESS.2016.2590500}
 }
 
-@book{love2010linux,
-  author    = {Love, Robert},
-  title     = {Linux Kernel Development},
-  edition   = {3},
-  publisher = {Addison-Wesley},
-  year      = {2010}
+@article{claypool2006latency,
+  author  = {Claypool, Mark and Claypool, Kajal},
+  title   = {Latency and Player Actions in Online Games},
+  journal = {Communications of the ACM},
+  volume  = {49}, number = {11}, pages = {40--45}, year = {2006},
+  doi     = {10.1145/1167838.1167860}
 }
 
-% --- Metodologia de avaliacao de desempenho --------------------------------
-
-@book{jain1991art,
-  author    = {Jain, Raj},
-  title     = {The Art of Computer Systems Performance Analysis: Techniques for
-               Experimental Design, Measurement, Simulation, and Modeling},
-  publisher = {Wiley},
-  year      = {1991}
+@inproceedings{huang2013gaminganywhere,
+  author    = {Huang, Chun-Ying and Hsu, Cheng-Hsin and Chang, Yu-Chun and Chen, Kuan-Ta},
+  title     = {{GamingAnywhere}: An Open Cloud Gaming System},
+  booktitle = {Proceedings of the 4th ACM Multimedia Systems Conference},
+  pages     = {36--47}, year = {2013}, publisher = {ACM},
+  doi       = {10.1145/2483977.2483981}
 }
 
-@book{gregg2020systems,
-  author    = {Gregg, Brendan},
-  title     = {Systems Performance: Enterprise and the Cloud},
-  edition   = {2},
-  publisher = {Addison-Wesley},
-  year      = {2020}
+@inproceedings{chen2011measuring,
+  author    = {Chen, Kuan-Ta and Chang, Yu-Chun and Tseng, Po-Han and
+               Huang, Chun-Ying and Lei, Chin-Laung},
+  title     = {Measuring the Latency of Cloud Gaming Systems},
+  booktitle = {Proceedings of the 19th ACM International Conference on Multimedia},
+  pages     = {1269--1272}, year = {2011}, publisher = {ACM},
+  doi       = {10.1145/2072298.2071991}
+}
+
+@inproceedings{jarschel2011evaluation,
+  author    = {Jarschel, Michael and Schlosser, Daniel and Scheuring, Sven and
+               Ho{\ss}feld, Tobias},
+  title     = {An Evaluation of {QoE} in Cloud Gaming Based on Subjective Tests},
+  booktitle = {2011 Fifth International Conference on Innovative Mobile and
+               Internet Services in Ubiquitous Computing},
+  pages     = {330--335}, year = {2011}, publisher = {IEEE},
+  doi       = {10.1109/IMIS.2011.92}
+}
+
+@article{hong2015placing,
+  author  = {Hong, Hua-Jun and Chen, De-Yu and Huang, Chun-Ying and
+             Chen, Kuan-Ta and Hsu, Cheng-Hsin},
+  title   = {Placing Virtual Machines to Optimize Cloud Gaming Experience},
+  journal = {IEEE Transactions on Cloud Computing},
+  volume  = {3}, number = {1}, pages = {42--53}, year = {2015},
+  doi     = {10.1109/TCC.2014.2338295}
 }
 
 @article{dean2013tail,
   author  = {Dean, Jeffrey and Barroso, Luiz Andr{\'e}},
   title   = {The Tail at Scale},
   journal = {Communications of the ACM},
-  volume  = {56},
-  number  = {2},
-  pages   = {74--80},
-  year    = {2013}
+  volume  = {56}, number = {2}, pages = {74--80}, year = {2013},
+  doi     = {10.1145/2408776.2408794}
+}
+
+@inproceedings{li2014tales,
+  author    = {Li, Jialin and Sharma, Naveen Kr. and Ports, Dan R. K. and Gribble, Steven D.},
+  title     = {Tales of the Tail: Hardware, {OS}, and Application-level Sources of Tail Latency},
+  booktitle = {Proceedings of the ACM Symposium on Cloud Computing},
+  pages     = {1--14}, year = {2014}, publisher = {ACM},
+  doi       = {10.1145/2670979.2670988}
+}
+
+@inproceedings{lo2015heracles,
+  author    = {Lo, David and Cheng, Liqun and Govindaraju, Rama and
+               Ranganathan, Parthasarathy and Kozyrakis, Christos},
+  title     = {Heracles: Improving Resource Efficiency at Scale},
+  booktitle = {Proceedings of the 42nd Annual International Symposium on Computer Architecture},
+  pages     = {450--462}, year = {2015}, publisher = {ACM},
+  doi       = {10.1145/2749469.2749475}
+}
+
+@inproceedings{leverich2014reconciling,
+  author    = {Leverich, Jacob and Kozyrakis, Christos},
+  title     = {Reconciling High Server Utilization and Sub-millisecond Quality-of-Service},
+  booktitle = {Proceedings of the Ninth European Conference on Computer Systems},
+  pages     = {1--14}, year = {2014}, publisher = {ACM},
+  doi       = {10.1145/2592798.2592821}
+}
+
+@inproceedings{mars2011bubble,
+  author    = {Mars, Jason and Tang, Lingjia and Hundt, Robert and
+               Skadron, Kevin and Soffa, Mary Lou},
+  title     = {{Bubble-Up}: Increasing Utilization in Modern Warehouse Scale
+               Computers via Sensible Co-locations},
+  booktitle = {Proceedings of the 44th Annual IEEE/ACM International Symposium on Microarchitecture},
+  pages     = {248--259}, year = {2011}, publisher = {ACM},
+  doi       = {10.1145/2155620.2155650}
+}
+
+@inproceedings{zhang2013cpi2,
+  author    = {Zhang, Xiao and Tune, Eric and Hagmann, Robert and Jnagal, Rohit and
+               Gokhale, Vrigo and Wilkes, John},
+  title     = {{CPI}\textsuperscript{2}: {CPU} Performance Isolation for Shared Compute Clusters},
+  booktitle = {Proceedings of the 8th ACM European Conference on Computer Systems},
+  pages     = {379--391}, year = {2013}, publisher = {ACM},
+  doi       = {10.1145/2465351.2465388}
+}
+
+@inproceedings{turner2010cpu,
+  author    = {Turner, Paul and Rao, Bharata B. and Rao, Nikhil},
+  title     = {{CPU} Bandwidth Control for {CFS}},
+  booktitle = {Proceedings of the Ottawa Linux Symposium},
+  pages     = {245--254}, year = {2010},
+  note      = {\url{https://www.kernel.org/doc/ols/2010/ols2010-pages-245-254.pdf}}
+}
+
+@inproceedings{ugedal2022mitigating,
+  author    = {Ugedal, Odin and Kumar, Rakesh},
+  title     = {Mitigating Unnecessary Throttling in {Linux} {CFS} Bandwidth Control},
+  booktitle = {2022 IEEE 34th International Symposium on Computer Architecture
+               and High Performance Computing (SBAC-PAD)},
+  pages     = {336--345}, year = {2022}, publisher = {IEEE},
+  doi       = {10.1109/SBAC-PAD55451.2022.00044}
 }
 
 @article{mytkowicz2009producing,
-  author  = {Mytkowicz, Todd and Diwan, Amer and Hauswirth, Matthias and
-             Sweeney, Peter F.},
+  author  = {Mytkowicz, Todd and Diwan, Amer and Hauswirth, Matthias and Sweeney, Peter F.},
   title   = {Producing Wrong Data Without Doing Anything Obviously Wrong!},
   journal = {ACM SIGPLAN Notices},
-  volume  = {44},
-  number  = {3},
-  pages   = {265--276},
-  year    = {2009}
+  volume  = {44}, number = {3}, pages = {265--276}, year = {2009},
+  doi     = {10.1145/1508284.1508275}
 }
 
-% --- Documentacao primaria dos mecanismos usados ---------------------------
+@article{mann1947test,
+  author  = {Mann, H. B. and Whitney, D. R.},
+  title   = {On a Test of Whether One of Two Random Variables Is Stochastically Larger than the Other},
+  journal = {The Annals of Mathematical Statistics},
+  volume  = {18}, number = {1}, pages = {50--60}, year = {1947},
+  doi     = {10.1214/aoms/1177730491}
+}
+
+@article{cliff1993dominance,
+  author  = {Cliff, Norman},
+  title   = {Dominance Statistics: Ordinal Analyses to Answer Ordinal Questions},
+  journal = {Psychological Bulletin},
+  volume  = {114}, number = {3}, pages = {494--509}, year = {1993},
+  doi     = {10.1037/0033-2909.114.3.494}
+}
+
+@misc{kernel-eevdf,
+  author       = {{The Linux Kernel Documentation}},
+  title        = {{EEVDF} Scheduler},
+  howpublished = {\url{https://docs.kernel.org/scheduler/sched-eevdf.html}},
+  note         = {Acesso em: 4 out. 2026}, year = {2026}
+}
+
+@misc{kernel-schedstats,
+  author       = {{The Linux Kernel Documentation}},
+  title        = {Scheduler Statistics},
+  howpublished = {\url{https://docs.kernel.org/scheduler/sched-stats.html}},
+  note         = {Acesso em: 4 out. 2026}, year = {2026}
+}
 
 @misc{kernel-cgroupv2,
-  author       = {{Linux Kernel Documentation}},
+  author       = {{The Linux Kernel Documentation}},
   title        = {Control Group v2},
   howpublished = {\url{https://docs.kernel.org/admin-guide/cgroup-v2.html}},
-  note         = {Acesso em: 2026},
-  year         = {2026}
+  note         = {Acesso em: 4 out. 2026}, year = {2026}
+}
+
+@misc{kernel-bwc,
+  author       = {{The Linux Kernel Documentation}},
+  title        = {{CFS} Bandwidth Control},
+  howpublished = {\url{https://docs.kernel.org/scheduler/sched-bwc.html}},
+  note         = {Acesso em: 4 out. 2026}, year = {2026}
 }
 
 @misc{kernel-psi,
-  author       = {{Linux Kernel Documentation}},
-  title        = {PSI -- Pressure Stall Information},
+  author       = {{The Linux Kernel Documentation}},
+  title        = {{PSI} -- Pressure Stall Information},
   howpublished = {\url{https://docs.kernel.org/accounting/psi.html}},
-  note         = {Acesso em: 2026},
-  year         = {2026}
+  note         = {Acesso em: 4 out. 2026}, year = {2026}
 }
 
-@misc{kernel-scheduler,
-  author       = {{Linux Kernel Documentation}},
-  title        = {CFS Scheduler and Scheduler Statistics},
-  howpublished = {\url{https://docs.kernel.org/scheduler/index.html}},
-  note         = {Acesso em: 2026},
-  year         = {2026}
+@misc{man-sched,
+  author       = {Kerrisk, Michael},
+  title        = {sched(7) -- {Linux} Manual Page},
+  howpublished = {\url{https://man7.org/linux/man-pages/man7/sched.7.html}},
+  note         = {Acesso em: 4 out. 2026}, year = {2026}
 }
 
-@misc{systemd-resource-control,
-  author       = {{freedesktop.org}},
-  title        = {systemd.resource-control -- Resource Control Unit Settings},
-  howpublished = {\url{https://www.freedesktop.org/software/systemd/man/systemd.resource-control.html}},
-  note         = {Acesso em: 2026},
-  year         = {2026}
+@misc{man-getrusage,
+  author       = {Kerrisk, Michael},
+  title        = {getrusage(2) -- {Linux} Manual Page},
+  howpublished = {\url{https://man7.org/linux/man-pages/man2/getrusage.2.html}},
+  note         = {Acesso em: 4 out. 2026}, year = {2026}
 }
 
 @misc{stressng,
   author       = {King, Colin Ian},
-  title        = {stress-ng: a tool to load and stress a computer system},
+  title        = {stress-ng},
   howpublished = {\url{https://github.com/ColinIanKing/stress-ng}},
-  year         = {2026}
+  note         = {Acesso em: 4 out. 2026}, year = {2026}
 }
-
-% --- Estatistica -----------------------------------------------------------
-
-@book{efron1994introduction,
-  author    = {Efron, Bradley and Tibshirani, Robert J.},
-  title     = {An Introduction to the Bootstrap},
-  publisher = {Chapman and Hall/CRC},
-  year      = {1994}
-}
-
-@article{romano2006appropriate,
-  author  = {Romano, Jeanine and Kromrey, Jeffrey D. and Coraggio, Jesse and
-             Skowronek, Jeff},
-  title   = {Appropriate Statistics for Ordinal Level Data: Should We Really Be
-             Using t-test and Cohen's d for Evaluating Group Differences on the
-             NSSE and Other Surveys?},
-  journal = {Annual Meeting of the Florida Association of Institutional Research},
-  year    = {2006}
-}
-
-% ===========================================================================
-% PENDENTE - Cloud Gaming e qualidade de experiencia
-% TODO(grupo): buscar e completar. Sugestoes de ponto de partida:
-%   - "Cloud gaming: architecture and performance" (IEEE Network)
-%   - Estudos de QoE sensivel a latencia em jogos interativos
-%   - Medidas de sistemas comerciais de Cloud Gaming
-% ===========================================================================
-
-% ===========================================================================
-% PENDENTE - Interferencia de desempenho e vizinho barulhento
-% TODO(grupo): buscar e completar. Sugestoes:
-%   - Estudos de interferencia entre containers em hospedeiro compartilhado
-%   - Trabalhos sobre isolamento de recursos e latencia de cauda em datacenter
-%   - Publicacoes do SBRC e do WPerformance sobre consolidacao
-% ===========================================================================

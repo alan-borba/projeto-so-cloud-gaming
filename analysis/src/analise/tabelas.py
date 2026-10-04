@@ -45,10 +45,11 @@ def escrever_tabela(df: pd.DataFrame, destino: Path, legenda: str, rotulo_ref: s
 
     linhas = [
         r"% Gerado por analysis/src/analise/tabelas.py. Nao editar a mao.",
-        r"\begin{table}[htb]",
+        r"\begin{table}[H]",
         r"\centering",
         rf"\caption{{{legenda}}}",
         rf"\label{{{rotulo_ref}}}",
+        r"\small",
         rf"\begin{{tabular}}{{{alinhamento}}}",
         r"\toprule",
         " & ".join(_escapar(c) for c in df.columns) + r" \\",
@@ -203,7 +204,9 @@ def tabela_desenho(desenho: dict, destino: Path) -> Path:
         legenda="Desenho experimental. A ordem de execução é sorteada com semente fixa "
                 "para que a deriva térmica do hospedeiro não se confunda com o efeito "
                 "do tratamento.",
-        rotulo_ref="tab:desenho", alinhamento="lp{9.4cm}",
+        rotulo_ref="tab:desenho",
+        alinhamento=r">{\raggedright\arraybackslash}p{4.1cm}"
+                    r">{\raggedright\arraybackslash}p{8.1cm}",
     )
 
 
@@ -229,7 +232,8 @@ def tabela_ambiente_planejado(vm: dict, destino: Path) -> Path:
         legenda=("Ambiente planejado para a coleta definitiva. As versões observadas "
                  "serão registradas automaticamente nos manifestos da rodada."),
         rotulo_ref="tab:ambiente",
-        alinhamento="lp{9.4cm}",
+        alinhamento=r">{\raggedright\arraybackslash}p{3.5cm}"
+                    r">{\raggedright\arraybackslash}p{8.7cm}",
     )
 
 
@@ -240,13 +244,13 @@ def tabela_metricas(destino: Path) -> Path:
             "Latência de quadro",
             "liberação até fim da codificação e envio",
             "cgserver",
-            "microssegundos",
+            "microseg.",
         ),
         (
             "Tempo de quadro",
             "intervalo entre entregas consecutivas",
             "cgserver",
-            "microssegundos",
+            "microseg.",
         ),
         ("Prazos perdidos", "fração com latência maior que o período", "cgserver", "%"),
         ("FPS efetivo", "quadros entregues por segundo", "cgserver", "fps"),
@@ -254,16 +258,19 @@ def tabela_metricas(destino: Path) -> Path:
             "Espera na fila",
             "tempo pronto aguardando CPU por quadro",
             "schedstat",
-            "microssegundos/quadro",
+            "microseg. por quadro",
         ),
         ("Preempções", "trocas involuntárias por quadro", "getrusage", "por quadro"),
         ("Pressão de CPU", "tempo de espera por CPU no sistema", "PSI", "%"),
-        ("Estrangulamento", "períodos e tempo sob cota", "cpu.stat", "contagem e microssegundos"),
+        ("Estrangulamento", "períodos e tempo sob cota", "cpu.stat", "contagem e microseg."),
     ]
     return escrever_tabela(
         pd.DataFrame(itens, columns=["Métrica", "Definição", "Origem", "Unidade"]),
         destino,
         legenda="Métricas planejadas, origem e unidade de coleta.",
         rotulo_ref="tab:metricas",
-        alinhamento="p{2.6cm}p{5.3cm}p{2.0cm}l",
+        alinhamento=(r">{\raggedright\arraybackslash}p{2.6cm}"
+                     r">{\raggedright\arraybackslash}p{4.3cm}"
+                     r">{\raggedright\arraybackslash}p{1.8cm}"
+                     r">{\raggedright\arraybackslash}p{3.0cm}"),
     )

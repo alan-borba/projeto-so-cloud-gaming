@@ -1,122 +1,194 @@
 \section{Metodologia Experimental}
 \label{sec:metodologia}
 
-\subsection{Visão geral}
+\subsection{Visão geral e variáveis}
 
-O experimento segue o encadeamento \textit{baseline}, perturbação e mitigação. O
-servidor de \textit{Cloud Gaming} é medido primeiro sozinho, depois disputando
-CPU com aplicações concorrentes, e por fim sob cada um dos mecanismos de
-isolamento avaliados. A comparação relevante não é entre configurações
-arbitrárias, e sim entre cada mitigação e a mesma carga sem mitigação alguma.
+O experimento segue o encadeamento \textit{baseline}, perturbação e mitigação.
+Primeiro mede-se o servidor sozinho; em seguida, o servidor disputa CPU com
+aplicações concorrentes; por fim, repete-se a mesma perturbação sob cada
+mecanismo de proteção. Cada mitigação é comparada com a mesma intensidade de
+carga sem mitigação e com o \textit{baseline}.
 
-\subsection{Variáveis}
+As variáveis independentes são o nível de contenção, expresso pela quantidade
+de processos concorrentes, e a estratégia de mitigação. A variável dependente
+principal é a latência de quadro; tempo de quadro, taxa de prazos perdidos e
+FPS efetivo são sintomas complementares. Espera na fila por quadro,
+preempções involuntárias e estatísticas de estrangulamento explicam o mecanismo.
+Mantêm-se constantes a partição de CPU, o custo de CPU por quadro em iterações,
+a taxa de quadros, o conjunto de trabalho, a duração, o aquecimento e, no
+hospedeiro, o estado de frequência. A partição é controle comum a todas as
+configurações, não uma mitigação.
 
-\begin{description}
-  \item[Independentes] o nível de contenção, dado pelo número de processos
-    concorrentes intensivos em CPU; e a estratégia de mitigação aplicada.
-  \item[Dependentes] o tempo de quadro e seus percentis, a taxa de prazos
-    perdidos, o tempo de espera na fila de execução por quadro, o número de
-    preempções involuntárias por quadro e a latência de entrega ao cliente.
-  \item[De controle] a partição de CPU dedicada ao experimento, o custo de CPU
-    por quadro, a taxa de quadros alvo, a resolução do trabalho de renderização,
-    o governador de frequência, o estado do \textit{turbo}, a duração da medição
-    e o período de aquecimento descartado.
-\end{description}
+\subsection{Arquitetura do ambiente experimental}
 
-\subsection{Aplicação avaliada}
+A Figura~\ref{fig:arquitetura} mostra as camadas planejadas. A coleta ocorrerá
+em uma máquina virtual no VirtualBox. Dentro do convidado, \NCPUsParticao{}
+CPUs virtuais
+formam a partição experimental: o servidor e a carga competem nela, exceto no
+perfil de isolamento, que lhes atribui metades disjuntas. Cliente UDP, driver e
+coletores ficam nas \NCPUsInstrumentacao{} CPUs virtuais restantes para reduzir o efeito do
+observador. No hospedeiro, o processo da VM é restringido a núcleos de
+desempenho; o VirtualBox, contudo, não oferece fixação individual de cada CPU
+virtual, limitação que será tratada como ameaça à validade.
 
-O servidor é um programa em C que reproduz a estrutura temporal de um laço de
-jogo: a cada período executa uma etapa de renderização e uma de codificação, com
-custo de CPU calibrado em tempo de execução, envia o quadro por UDP e dorme até o
-próximo prazo absoluto. Modelar o custo, em vez de renderizar de fato, dá
-controle sobre a variável mais importante do desenho, que é quanto de CPU cada
-quadro consome.
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=\textwidth]{arquitetura.pdf}
+  \caption{Arquitetura planejada do ambiente experimental.}
+  \label{fig:arquitetura}
+\end{figure}
 
-O programa registra, para cada quadro: o tempo de quadro, a duração de cada
-etapa, a folga em relação ao prazo, o tempo de espera na fila de execução lido de
-\texttt{/proc/<pid>/schedstat}, as preempções voluntárias e involuntárias obtidas
-de \texttt{getrusage} e a CPU em que o quadro terminou. São essas três últimas
-colunas que permitem explicar o resultado, e não apenas constatá-lo.
+\subsection{Hardware e software}
 
-% TODO(grupo): manter apenas se a variante com ffmpeg entrar no artigo.
-Para reduzir o risco de que os resultados sejam artefato do modelo, o mesmo
-desenho é aplicado a uma variante com codificação H.264 real, em baixa latência,
-sobre uma fonte de vídeo sintética.
-
-\subsection{Carga concorrente}
-
-A perturbação é gerada por processos intensivos em CPU, em número controlado,
-confinados à mesma partição de CPU do servidor. O gerador preferencial é o
-\texttt{stress-ng}; na sua ausência, um laço aritmético equivalente é usado, e a
-escolha fica registrada nos metadados da execução.
-
-\subsection{Mecanismos de mitigação avaliados}
-
-\begin{description}
-  \item[Afinidade] o servidor é fixado em um subconjunto de núcleos; a carga
-    permanece livre na partição.
-  \item[Particionamento] servidor e carga recebem conjuntos de CPU disjuntos.
-  \item[Cota] a carga é limitada por \texttt{cpu.max}.
-  \item[Peso] servidor e carga recebem pesos distintos em \texttt{cpu.weight}.
-  \item[Prioridade] a carga é rebaixada por \texttt{nice} e, quando o ambiente
-    permite, o servidor é promovido a \texttt{SCHED\_FIFO}.
-\end{description}
-
-\subsection{Partição de CPU como variável de controle}
-
-Todas as configurações, inclusive a sem mitigação, executam confinadas a um
-conjunto fixo de núcleos físicos de alto desempenho, com um irmão lógico por
-núcleo. Essa decisão resolve três problemas de uma vez. Primeiro, torna o nível
-de contenção um fator controlado: sem a partição, alguns processos concorrentes
-em uma máquina com muitas CPUs seriam distribuídos pelo escalonador e o servidor
-poderia não sofrer disputa alguma. Segundo, exclui os núcleos de eficiência, cuja
-frequência máxima menor introduziria variação de capacidade entre execuções.
-Terceiro, evita medir contenção entre irmãos SMT quando a intenção é medir
-disputa de escalonador.
-
-\subsection{Procedimento de coleta}
-
-% Os numeros abaixo saem de config/experimento.yaml. Conferir antes de submeter.
-Cada execução compreende um período de aquecimento, descartado da análise, e uma
-janela de medição. Antes de cada rodada o estado do hospedeiro é fixado:
-governador de frequência em \texttt{performance}, \textit{turbo} desligado,
-contabilização de estatísticas do escalonador habilitada e \textit{page cache}
-esvaziado. Um manifesto do ambiente é gravado no início e no fim da rodada, e a
-diferença entre os dois é inspecionada para detectar deriva.
-
-A ordem das execuções é sorteada com semente fixa. Sem essa aleatorização, todas
-as repetições de uma configuração ocorreriam em sequência e o efeito do
-tratamento se confundiria com a deriva térmica da máquina, que aquece ao longo da
-rodada. Entre repetições há um intervalo de resfriamento, e uma repetição só
-começa quando a temperatura do pacote está abaixo de um limite configurado.
-
-\input{tabelas/desenho}
-
-\subsection{Ambiente de execução}
+O hospedeiro confirmado é o notebook do primeiro autor. A VM usa Fedora Server
+sem interface gráfica, \textit{cgroup} v2 e ferramentas instaladas em versão
+registrada. A Tabela~\ref{tab:ambiente} é gerada de \texttt{config/vm.yaml}; no
+início e no fim de cada rodada, os valores observados substituem suposições por
+um manifesto com processador, memória, kernel, virtualização, controladores e
+versões dos programas.
 
 \input{tabelas/ambiente}
 
-\subsection{Tratamento estatístico}
+\subsection{Fatores e configurações}
 
-A unidade de análise é a repetição, não o quadro. Os milhares de quadros de uma
-mesma execução não são observações independentes, pois compartilham processo,
-temperatura e sorteio de CPUs; tratá-los como independentes produziria intervalos
-de confiança artificialmente estreitos. Cada execução é portanto resumida
-primeiro, e a agregação entre repetições vem depois.
+O nível zero é o \textit{baseline}. O nível \NivelControle{} mantém demanda abaixo da
+capacidade nominal da partição e verifica se a mera presença de vizinhos causa
+degradação. O nível \NivelSaturado{} ocupa uma carga concorrente por CPU da
+partição; o nível \NivelSobrecarga{} representa sobrecarga de duas vezes. No nível zero não há carga a
+mitigar, portanto só existe a configuração sem mitigação. O produto dos demais
+níveis pelas \NMitigacoesComNenhuma{} condições produz o desenho da
+Tabela~\ref{tab:desenho}.
 
-Os intervalos de confiança de 95\% são obtidos por \textit{bootstrap} de
-percentis, com reamostragem sobre as repetições. A escolha se justifica porque a
-distribuição do tempo de quadro é assimétrica sob contenção, e porque o p99 não
-possui fórmula fechada simples para o intervalo. As comparações entre
-configurações usam o teste de Mann-Whitney, acompanhado do delta de Cliff como
-medida de tamanho de efeito, já que com milhares de quadros diferenças
-irrelevantes tornam-se estatisticamente significativas.
+\input{tabelas/desenho}
+
+Os perfis respondem a perguntas distintas. A afinidade fixa o servidor sem
+impedir a carga de usar as mesmas CPUs; o particionamento fornece conjuntos
+disjuntos; \texttt{cpu.max} limita a carga como um único grupo;
+\texttt{cpu.weight} separa servidor e carga em grupos com pesos opostos; e o
+perfil de prioridade rebaixa a carga e promove o servidor a
+\texttt{SCHED\_FIFO}. A condição sem mitigação mantém servidor e carga no mesmo
+grupo. Essa diferença de agrupamento será considerada ao interpretar o perfil
+de peso.
+
+\subsection{Cargas de trabalho}
+
+O servidor é implementado em C e reproduz um laço temporal de jogo. A cada
+período ele executa núcleos determinísticos de renderização e codificação,
+envia um pacote UDP e aguarda o próximo prazo absoluto. Uma calibração ocorre
+uma única vez, sem carga concorrente, e determina a mediana das iterações
+necessárias ao custo alvo. Todas as execuções da rodada reutilizam o mesmo par
+de iterações, de modo que a quantidade de trabalho não varie com a contenção.
+
+Um servidor sintético foi escolhido para controlar o trabalho por quadro e não
+depender de uma GPU indisponível na VM. A variante com codificação H.264 fica
+como trabalho futuro: introduzi-la nesta etapa acrescentaria outro fator sem
+que sua cadeia tivesse sido validada.
+
+A perturbação usa \texttt{stress-ng}, cujo método \texttt{matrixprod} mantém
+um processo intensivo em CPU por unidade de contenção \cite{stressng}. Os
+processos são confinados à partição e, nos perfis de \textit{cgroup}, pertencem
+ao mesmo grupo da carga. O motor e sua versão são gravados no manifesto; a
+coleta definitiva não usa o laço de reserva.
+
+Quando um quadro termina após o prazo, o servidor avança até o primeiro ponto
+futuro da grade e contabiliza os períodos pulados como quadros descartados.
+Essa política evita que o atraso cresça indefinidamente sob sobrecarga e torna
+a latência comparável entre durações diferentes.
+
+\subsection{Métricas}
+
+A Tabela~\ref{tab:metricas} fixa as métricas antes da coleta. A latência de
+quadro é o instante de conclusão da codificação e do envio menos a liberação do
+quadro; também pode ser obtida como período menos folga. O tempo de quadro é o
+intervalo entre entregas consecutivas. Como o laço usa uma grade de prazos
+absolutos, esse intervalo permanece próximo ao período enquanto há folga e sua
+média, isoladamente, discrimina pouco as mitigações. Por isso, média, p95 e p99
+são aplicados à latência, enquanto tempo de quadro, prazos perdidos e FPS
+efetivo permanecem complementares.
+
+\input{tabelas/metricas}
+
+\subsection{Ferramentas de medição}
+
+O próprio servidor usa \texttt{clock\_gettime(CLOCK\_MONOTONIC)} para os
+instantes, lê \texttt{/proc/self/schedstat} antes e depois de cada quadro, usa
+\texttt{getrusage} para trocas de contexto e \texttt{sched\_getcpu} para a CPU
+de término. Um cliente UDP registra chegadas e perdas. A cada
+$\IntervaloAmostragemS$~s, um
+amostrador lê \texttt{/proc/stat}, \texttt{/proc/pressure/*}, dados do processo
+e \texttt{cpu.stat} do grupo. Driver, cliente e amostrador herdam afinidade fora
+da partição; servidor e carga recebem afinidades explícitas.
+
+Antes de aceitar uma execução, o driver lê no processo ou no grupo da carga os
+valores realmente aplicados. Divergência de afinidade, política, peso ou cota
+marca a execução como falha e aciona uma nova tentativa. Assim, um mecanismo
+silenciosamente inerte não pode ser interpretado como resultado.
+
+\subsection{Repetições, aleatorização e aquecimento}
+
+Cada configuração possui \NRepeticoes{} repetições. O número equilibra uma rodada que
+permanece executável em uma noite com a necessidade de estimar a variabilidade
+entre execuções e realizar comparações não paramétricas. As execuções são
+embaralhadas com semente fixa, distribuindo entre tratamentos a deriva térmica
+ou temporal do hospedeiro. O início de cada execução é marcado como aquecimento
+e excluído da análise, para não misturar faltas de página e caches frios ao
+regime medido.
+
+\subsection{Procedimento experimental}
+
+O procedimento planejado é:
+
+\begin{enumerate}
+  \item fixar o plano de energia, a frequência e o turbo no hospedeiro, fechar
+    aplicações alheias e restringir o processo da VM aos núcleos escolhidos;
+  \item iniciar a VM, executar as verificações de \textit{cgroup} v2, PSI,
+    \texttt{schedstat}, afinidade, tempo real e espaço em disco, e gravar o
+    manifesto inicial;
+  \item calibrar o servidor sem carga na partição e salvar as iterações em
+    \texttt{calibracao.json};
+  \item expandir as configurações e repetições, sortear a ordem com a semente
+    registrada e salvar o plano;
+  \item antes de cada execução, aguardar o intervalo de resfriamento; iniciar a
+    carga, o cliente, o servidor e o amostrador; conferir a mitigação; descartar
+    o aquecimento; medir; encerrar os processos; e gravar os metadados;
+  \item repetir uma execução quando um processo falhar, a mitigação divergir, a
+    quantidade de quadros for inválida ou os arquivos esperados faltarem;
+  \item gravar o manifesto final, comparar a estabilidade, analisar os dados e
+    restaurar o estado do hospedeiro.
+\end{enumerate}
+
+Temperatura e frequência não são visíveis de dentro da VM; portanto, são
+controladas ou registradas no hospedeiro. O piloto verificará também se o
+VirtualBox expõe tempo roubado e quanto uma carga externa ao convidado altera o
+\textit{baseline}.
+
+\subsection{Plano de análise}
+
+A unidade de análise é a repetição, não o quadro. Os quadros de uma mesma
+execução compartilham processo, temperatura, calibração e história de
+escalonamento; tratá-los como independentes seria pseudorreplicação. Primeiro
+calculam-se média, mediana, p95, p99 e taxas dentro de cada execução; depois,
+agregam-se os resumos entre repetições.
+
+Intervalos de confiança de 95\% serão estimados por \textit{bootstrap} sobre
+as repetições. As distribuições entre configurações serão comparadas pelo teste
+de Mann--Whitney, com delta de Cliff como tamanho de efeito e correção
+sequencial de Holm para as comparações múltiplas
+\cite{mann1947test,cliff1993dominance}. A aleatorização, os manifestos e o
+registro da configuração reduzem o risco de atribuir ao tratamento uma mudança
+do ambiente \cite{mytkowicz2009producing}.
+
+H1 será sustentada se, nos níveis saturado e sobrecarregado sem mitigação, a
+degradação relativa do p99 da latência superar a degradação da média e o
+intervalo de confiança da razão ficar acima de um. H2 será sustentada se o p99
+sob particionamento for menor que sob \texttt{cpu.weight}, com efeito grande e
+menor espera na fila. A hipótese poderá ser refutada; os critérios são fixados
+antes de observar os resultados.
 
 \subsection{Reprodutibilidade}
 
-% TODO(grupo): trocar pelo endereco do repositorio publico antes da entrega final.
-Todo o ambiente é automatizado. O desenho experimental é um arquivo de
-configuração cujo \textit{hash} entra no identificador de cada rodada, de modo
-que nenhum conjunto de dados fica separado da versão do desenho que o produziu.
-Os \textit{scripts} de geração de carga, coleta e análise, bem como os dados
-brutos e o código das figuras, estão disponíveis no repositório do projeto.
+O desenho, a VM e os perfis são arquivos versionados. O \textit{hash} da
+configuração e o commit entram no identificador da rodada; plano sorteado,
+calibração, manifestos e metadados acompanham os dados. O endereço público ainda
+não existe e será acrescentado antes do 5º Entregável. Até lá, o ZIP do artigo e
+o repositório local preservam a fonte usada nesta versão.

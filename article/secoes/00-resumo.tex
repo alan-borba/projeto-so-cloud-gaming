@@ -1,8 +1,8 @@
-% Resumo em portugues. Escrever por ultimo, com os numeros fechados.
-% Roteiro: contexto em uma frase, problema em uma, o que foi feito em duas,
-% o resultado principal COM NUMERO em uma, e a explicacao do mecanismo em uma.
-Servidores de \textit{Cloud Gaming} precisam entregar quadros dentro de prazos
-rígidos, e compartilham hospedeiro com outras aplicações.
-% TODO(grupo): completar apos o 4o Entregavel.
-Este trabalho mede o efeito da contenção de CPU sobre a latência de quadro de um
-servidor de \textit{Cloud Gaming} e avalia mecanismos de isolamento do Linux.
+Servidores de \textit{Cloud Gaming} precisam produzir e entregar cada quadro
+dentro de um prazo curto enquanto compartilham o hospedeiro com outras cargas.
+A contenção de CPU pode degradar principalmente a cauda da latência, ainda que
+a média varie pouco. Esta versão de planejamento apresenta um experimento
+controlado com servidor instrumentado, quatro níveis de contenção e cinco
+mecanismos de mitigação do Linux, medindo latência de quadro e espera na fila de
+execução. O desenho permitirá quantificar o desempenho perdido e verificar em
+que medida o isolamento de CPU o recupera.

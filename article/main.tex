@@ -1,14 +1,5 @@
-% ============================================================================
-% Artigo do Projeto Final de Sistemas Operacionais - formato SBC.
-%
-% ATENCAO: este arquivo pressupoe que sbc-template.sty e sbc.bst estao no
-% mesmo projeto. Eles NAO estao versionados aqui porque nao ha copia publica
-% estavel. Veja article/README.md: crie o projeto no Overleaf a partir do
-% template oficial da SBC e substitua o conteudo por estes arquivos.
-%
-% As figuras em figuras/ e as tabelas em tabelas/ sao GERADAS pela analise.
-% Nao edite nenhuma delas a mao: rode `make analisar` e elas se atualizam.
-% ============================================================================
+% Artigo do Projeto Final de Sistemas Operacionais, formato SBC.
+% Figuras e tabelas são geradas; não editar números diretamente.
 \documentclass[12pt]{article}
 
 \usepackage{sbc-template}
@@ -16,32 +7,36 @@
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage[brazil]{babel}
-\usepackage{booktabs}   % tabelas geradas por analysis/src/analise/tabelas.py
+\usepackage{booktabs}
 \usepackage{amsmath}
+\usepackage{array}
+\usepackage{float}
 
 \graphicspath{{figuras/}}
-
 \sloppy
 
+% Nesta entrega entram apenas Introdução, Fundamentação e Metodologia.
+% Alterar para \versaocompletatrue a partir do 4º Entregável.
+\newif\ifversaocompleta
+\versaocompletafalse
+\input{tabelas/parametros}
+
 \title{Contenção de CPU em servidores de Cloud Gaming:\\
-       impacto na latência de quadro e mitigação por isolamento no Linux}
+impacto na latência de quadro e mitigação por isolamento no Linux}
 
 \author{Alan Borba\inst{1}, Thalyson Felicio\inst{1}, Carlos Gabriel\inst{1}}
 
 \address{Unidade Acadêmica de Informação e Comunicação\\
-  Curso de Bacharelado em Engenharia de Software\\
-  Instituto Federal da Paraíba (IFPB) -- João Pessoa-PB -- Brasil
-  \email{\{alan.borba,thalyson.felicio,carlos.rodrigues.1\}@academico.ifpb.edu.br}
-}
+Curso de Bacharelado em Engenharia de Software\\
+  Instituto Federal da Paraíba -- João Pessoa-PB -- Brasil
+\email{alan.borba@academico.ifpb.edu.br}
+\email{thalyson.felicio@academico.ifpb.edu.br}
+\email{carlos.rodrigues.1@academico.ifpb.edu.br}}
 
 \begin{document}
-
 \maketitle
 
 \begin{abstract}
-  % TODO(grupo): escrever ao final, quando os numeros estiverem fechados.
-  % Estrutura: contexto, lacuna, o que foi feito, resultado principal com
-  % numero, e a explicacao do mecanismo. Cerca de 10 linhas.
   \input{secoes/00-abstract}
 \end{abstract}
 
@@ -51,14 +46,17 @@
 
 \input{secoes/01-introducao}
 \input{secoes/02-fundamentacao}
-\input{secoes/03-trabalhos-relacionados}
+\ifversaocompleta
+  \input{secoes/03-trabalhos-relacionados}
+\fi
 \input{secoes/04-metodologia}
-\input{secoes/05-resultados}
-\input{secoes/06-discussao}
-\input{secoes/07-ameacas}
-\input{secoes/08-conclusoes}
+\ifversaocompleta
+  \input{secoes/05-resultados}
+  \input{secoes/06-discussao}
+  \input{secoes/07-ameacas}
+  \input{secoes/08-conclusoes}
+\fi
 
 \bibliographystyle{sbc}
 \bibliography{referencias}
-
 \end{document}
