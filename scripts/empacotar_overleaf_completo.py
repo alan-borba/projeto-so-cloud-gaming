@@ -2,8 +2,8 @@
 """Cria um segundo ZIP do Overleaf com todos os itens do 2º Entregável.
 
 O pacote introdutório original não é alterado. Esta variante acrescenta uma
-síntese explícita do projeto experimental antes das três seções obrigatórias
-do artigo.
+apresentação detalhada e organizada do projeto experimental antes das três
+seções obrigatórias do artigo.
 """
 
 from __future__ import annotations

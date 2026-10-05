@@ -3,7 +3,7 @@
 Esta variante não substitui `article/` nem `article-overleaf.zip`. Ela reúne em
 um único documento:
 
-1. a síntese explícita dos oito itens do Projeto Experimental;
+1. uma apresentação detalhada e organizada dos oito itens do Projeto Experimental;
 2. Introdução;
 3. Fundamentação Teórica;
 4. Metodologia Experimental;
