@@ -1,0 +1,56 @@
+% Versao combinada do 2o Entregavel para o Overleaf.
+% Preserva a versao introdutoria original e acrescenta uma sintese explicita
+% dos oito itens pedidos no enunciado.
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage{graphicx,url}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage{float}
+
+\graphicspath{{figuras/}}
+\sloppy
+
+% A introducao reutilizada adapta o paragrafo de organizacao a esta versao.
+\newif\ifversaocompleta
+\versaocompletafalse
+\input{tabelas/parametros}
+
+\title{Contenção de CPU em servidores de Cloud Gaming:\\
+impacto na latência de quadro e mitigação por isolamento no Linux}
+
+\author{Alan Borba\inst{1}, Thalyson Felicio\inst{1}, Carlos Gabriel\inst{1}}
+
+\address{Unidade Acadêmica de Informação e Comunicação\\
+Curso de Bacharelado em Engenharia de Software\\
+  Instituto Federal da Paraíba -- João Pessoa-PB -- Brasil
+\email{alan.borba@academico.ifpb.edu.br}
+\email{thalyson.felicio@academico.ifpb.edu.br}
+\email{carlos.rodrigues.1@academico.ifpb.edu.br}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+  \input{secoes/00-abstract}
+\end{abstract}
+
+\begin{resumo}
+  \input{secoes/00-resumo}
+\end{resumo}
+
+\input{secoes/00-projeto-experimental}
+\clearpage
+
+\input{secoes/01-introducao}
+\input{secoes/02-fundamentacao}
+\input{secoes/04-metodologia}
+
+\bibliographystyle{sbc}
+\bibliography{referencias}
+\end{document}

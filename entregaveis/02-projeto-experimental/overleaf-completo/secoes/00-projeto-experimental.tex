@@ -1,0 +1,104 @@
+\section*{Síntese do Projeto Experimental}
+\label{sec:sintese-projeto}
+
+Esta seção reúne explicitamente os oito itens solicitados para o projeto
+experimental. A primeira versão do artigo, composta por Introdução,
+Fundamentação Teórica e Metodologia Experimental, aparece logo depois desta
+síntese. O planejamento é anterior à coleta definitiva e não utiliza os
+resultados do piloto de validação.
+
+\subsection*{1. Arquitetura do ambiente experimental}
+
+O experimento será executado em uma máquina virtual do VirtualBox. Dentro do
+convidado, servidor e carga disputam a partição formada pelas vCPUs 0--3; no
+perfil de isolamento, o servidor usa as vCPUs 0--1 e a carga as vCPUs 2--3.
+Cliente UDP, driver e coletores usam as vCPUs 4--5, fora da partição, para
+reduzir o efeito da instrumentação. Frequência, turbo, temperatura e afinidade
+do processo da VM são controlados ou registrados no hospedeiro.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\textwidth]{arquitetura.pdf}
+  \caption{Arquitetura planejada do ambiente experimental.}
+  \label{fig:arquitetura-sintese}
+\end{figure}
+
+\subsection*{2. Hardware e software}
+
+O hospedeiro planejado é o notebook do primeiro autor, com Intel Core
+i5-13450HX, 10 núcleos, 16 threads, 16~GiB de memória e Fedora 43 Workstation.
+O hipervisor é o VirtualBox 7.2.14. A máquina virtual terá 6 vCPUs, 4~GiB de
+memória, disco de 20~GiB e Fedora Server 43 sem interface gráfica. O convidado
+usará Linux, \textit{cgroup} v2, GCC, Python, \texttt{stress-ng} e os scripts do
+projeto; as versões observadas serão registradas automaticamente nos
+manifestos da rodada.
+
+\subsection*{3. Fatores e configurações comparados}
+
+As variáveis independentes são o nível de contenção e a estratégia de
+mitigação. A contenção assume 0, 2, 4 e 8 processos concorrentes. As condições
+de mitigação são: nenhuma, afinidade de CPU, particionamento, cota por
+\texttt{cpu.max}, peso por \texttt{cpu.weight} e prioridade por
+\texttt{nice}/\texttt{SCHED\_FIFO}. O nível zero ocorre apenas sem mitigação;
+assim, o desenho contém 19 configurações no encadeamento
+\textit{baseline}, perturbação e mitigação.
+
+\subsection*{4. Workloads (cargas de trabalho)}
+
+O servidor sintético em C executa núcleos determinísticos de renderização e
+codificação, envia um pacote UDP por quadro e segue uma grade de prazos
+absolutos a 60~fps, com período de 16{,}7~ms. O custo alvo é calibrado uma vez,
+sem concorrência, e as mesmas iterações são reutilizadas em toda a rodada.
+Quadros atrasados avançam ao primeiro período futuro e os slots pulados são
+contabilizados como descartes.
+
+A perturbação executa \texttt{stress-ng} com um trabalhador de CPU por unidade
+de contenção e seleciona o método \texttt{matrixprod} pelas opções
+\texttt{--cpu 1} e \texttt{--cpu-method matrixprod}. Toda a carga fica
+confinada à partição experimental. O servidor sintético mantém controlado o
+custo de CPU por quadro e evita depender de GPU dentro da VM.
+
+\subsection*{5. Métricas}
+
+A variável dependente principal é a latência de quadro, definida da liberação
+nominal ao fim da codificação e do envio. Também serão medidos tempo entre
+quadros, FPS efetivo, descartes, prazos perdidos, espera na fila de execução,
+preempções involuntárias, pressão de CPU e estrangulamento por cota. Para cada
+repetição serão calculados média, mediana, p95 e p99 da latência.
+
+\subsection*{6. Ferramentas de medição}
+
+O servidor mede os instantes com \texttt{clock\_gettime} e o relógio
+\texttt{CLOCK\_MONOTONIC}; também usa \texttt{/proc/self/schedstat},
+\texttt{getrusage} e \texttt{sched\_getcpu}. O cliente UDP registra entregas e
+perdas. A cada 0{,}2~s, o amostrador lê
+\texttt{/proc/stat}, \texttt{/proc/pressure/*}, métricas do processo e
+\texttt{cpu.stat}. Manifestos registram hardware, kernel, virtualização,
+partição de CPUs e versões dos programas.
+
+\subsection*{7. Quantidade de repetições}
+
+Serão realizadas 10 repetições por configuração, totalizando 190 execuções.
+Esse número permite estimar a variabilidade entre execuções e realizar
+comparações não paramétricas, mantendo a rodada executável em uma noite. A
+ordem será aleatorizada com semente 20262 e os 10~s iniciais de aquecimento de
+cada execução serão descartados.
+
+\subsection*{8. Procedimento experimental}
+
+\begin{enumerate}
+  \item preparar o hospedeiro, restringir a VM e verificar o convidado;
+  \item gravar o manifesto inicial e calibrar o servidor sem carga;
+  \item expandir as 19 configurações, gerar as repetições e sortear a ordem;
+  \item antes de cada execução, aguardar 20~s de resfriamento;
+  \item iniciar carga, cliente, servidor e coletores, e bloquear a execução se
+    a mitigação efetivamente aplicada divergir da configuração;
+  \item descartar o aquecimento, medir por 60~s, encerrar os processos e gravar
+    os metadados;
+  \item repetir execuções inválidas, gravar o manifesto final, analisar os
+    dados e restaurar o hospedeiro.
+\end{enumerate}
+
+A rodada completa é estimada em 294{,}5 minutos. A coleta definitiva somente
+começará depois da validação do ambiente, da calibração e de um novo piloto na
+máquina virtual.

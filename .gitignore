@@ -41,6 +41,7 @@ scripts/workload/bin/
 *.fls
 article/main.pdf
 article-overleaf.zip
+overleaf-entrega-completa.zip
 
 # ---- Sistema operacional / editores -------------------------------------
 .DS_Store
