@@ -1,0 +1,21 @@
+{
+  "processador": "13th Gen Intel(R) Core(TM) i5-13450HX",
+  "sistema": "Fedora Linux 43 (Workstation Edition)",
+  "kernel": "7.2.7-100.fc43.x86_64",
+  "governor": "performance",
+  "no_turbo": "1",
+  "virtualbox": "7.2.14r174565",
+  "afinidade_processo_vm": "0,2,4,6,8,10",
+  "cpus_pedidas_para_vm": "0,2,4,6,8,10",
+  "cpus_fora_da_vm": "1,3,5,7,9,11,12,13,14,15",
+  "desenho": {
+    "repeticoes": 5,
+    "duracao_s": 20,
+    "aquecimento_s": 5,
+    "condicoes": [
+      "ocioso",
+      "fora-da-vm",
+      "todas"
+    ]
+  }
+}

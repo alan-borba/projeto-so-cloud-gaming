@@ -1,0 +1,31 @@
+
+== Validacao da VM projeto-so-fedora43 (20261018-155329__notebook-alan)
+2026-10-18T15:53:30-03:00 [info ] processo da VM (pid 57128) restrito as CPUs 0,2,4,6,8,10 do hospedeiro
+2026-10-18T15:53:30-03:00 [info ] hospedeiro: governor performance, no_turbo 1, VM nas CPUs 0,2,4,6,8,10
+
+== Repositorio e compilacao no convidado
+2026-10-18T15:53:30-03:00 [info ] repositorio enviado para ~/projeto-so no convidado
+
+== Mecanismos do convidado
+
+== Ameacas do hospedeiro: 5 repeticoes x 3 condicoes
+2026-10-18T15:54:05-03:00 [info ] [1] ocioso rep1: 65->65 C, 2242->2012 MHz
+2026-10-18T15:54:36-03:00 [info ] [2] fora-da-vm rep1: 64->72 C, 2177->2400 MHz
+2026-10-18T15:55:06-03:00 [info ] [3] todas rep1: 67->74 C, 1047->2399 MHz
+2026-10-18T15:55:37-03:00 [info ] [4] fora-da-vm rep2: 67->74 C, 1287->2400 MHz
+2026-10-18T15:56:07-03:00 [info ] [5] todas rep2: 69->74 C, 1267->2399 MHz
+2026-10-18T15:56:38-03:00 [info ] [6] ocioso rep2: 68->65 C, 1191->1770 MHz
+2026-10-18T15:57:08-03:00 [info ] [7] todas rep3: 65->72 C, 1610->2397 MHz
+2026-10-18T15:57:38-03:00 [info ] [8] ocioso rep3: 66->65 C, 1383->2126 MHz
+2026-10-18T15:58:09-03:00 [info ] [9] fora-da-vm rep3: 65->72 C, 1341->2400 MHz
+2026-10-18T15:58:39-03:00 [info ] [10] ocioso rep4: 67->67 C, 1221->1262 MHz
+2026-10-18T15:59:10-03:00 [info ] [11] fora-da-vm rep4: 65->73 C, 870->2400 MHz
+2026-10-18T15:59:40-03:00 [info ] [12] todas rep4: 67->73 C, 858->2400 MHz
+2026-10-18T16:00:11-03:00 [info ] [13] fora-da-vm rep5: 67->73 C, 1614->2400 MHz
+2026-10-18T16:00:41-03:00 [info ] [14] todas rep5: 67->73 C, 1381->2399 MHz
+2026-10-18T16:01:12-03:00 [info ] [15] ocioso rep5: 67->65 C, 1051->1388 MHz
+
+== Dados de volta ao hospedeiro
+2026-10-18T16:01:17-03:00 [info ] copiado do convidado: data/validacao-vm/20261018-155329__notebook-alan
+2026-10-18T16:01:17-03:00 [info ] dados em <workspace>/projeto-so/data/validacao-vm/20261018-155329__notebook-alan
+2026-10-18T16:01:17-03:00 [info ] analise: .venv/bin/python analysis/validacao_vm.py <workspace>/projeto-so/data/validacao-vm/20261018-155329__notebook-alan

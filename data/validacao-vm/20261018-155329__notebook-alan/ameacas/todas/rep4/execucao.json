@@ -1,0 +1,18 @@
+{
+  "condicao": "todas",
+  "repeticao": 4,
+  "inicio": "2026-10-18T15:59:15-03:00",
+  "fim": "2026-10-18T15:59:40-03:00",
+  "particao": "0-3",
+  "instrumentacao": "4,5",
+  "duracao_s": 20,
+  "aquecimento_s": 5,
+  "kernel": "7.2.11-100.fc43.x86_64",
+  "convidado": {
+    "ticks_total": 13869,
+    "ticks_steal": 0,
+    "ticks_idle": 12375,
+    "steal_pct": 0,
+    "psi_cpu_some_us": 4335
+  }
+}

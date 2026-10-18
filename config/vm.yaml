@@ -12,7 +12,7 @@ hospedeiro:
   restricao_cpu: "processo da VM restrito a núcleos de desempenho distintos"
 
 vm:
-  sistema_convidado: "Fedora Server 43, sem interface gráfica"
+  sistema_convidado: "Fedora 43 Cloud Base, imagem oficial sem interface gráfica"
   cpus_virtuais: 6
   memoria_gib: 4
   disco_gib: 20

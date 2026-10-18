@@ -2,27 +2,27 @@
 # piloto.yaml - versao curta do desenho, para o 3o Entregavel e para conferir
 # a cadeia inteira depois de qualquer mudanca nos scripts.
 #
-# Mesmos mecanismos do experimento definitivo, com menos niveis, menos
-# repeticoes e janelas curtas. Roda em poucos minutos.
+# Mesmo desenho do experimento definitivo, com menos repeticoes e janelas
+# curtas. Exercita todas as configuracoes antes da coleta final.
 # ============================================================================
 
 projeto: "Contencao de CPU em servidor de Cloud Gaming (piloto)"
 versao_desenho: 2
 
 fatores:
-  contencao: [0, 4]
-  mitigacao: [nenhuma, isolamento, cpu_weight]
+  contencao: [0, 2, 4, 8]
+  mitigacao: [nenhuma, afinidade, isolamento, cpu_max, cpu_weight, prioridade]
 
 excluir:
   - contencao: 0
-    mitigacao: [isolamento, cpu_weight]
+    mitigacao: [afinidade, isolamento, cpu_max, cpu_weight, prioridade]
 
 repeticoes: 3
 aleatorizar: true
 semente: 20262
 
 # Mesma particao do experimento definitivo: a fatia de maquina sob estudo nao
-# muda entre o piloto e a coleta final, so a duracao e o numero de niveis.
+# muda entre o piloto e a coleta final.
 recursos:
   particao_cpus: "0,1,2,3"
   cpus_servidor: "0,1"
@@ -36,8 +36,8 @@ workload:
   buffer_kib: 4096
   iteracoes_render: auto
   iteracoes_encode: auto
-  duracao_s: 15
-  aquecimento_s: 3
+  duracao_s: 20
+  aquecimento_s: 5
   udp: true
   porta: 9000
 
@@ -51,6 +51,6 @@ coleta:
 
 execucao:
   resfriamento_s: 5
-  temperatura_maxima_c: 98
-  espera_maxima_s: 60
-  tentativas: 1
+  temperatura_maxima_c: 96
+  espera_maxima_s: 180
+  tentativas: 2
