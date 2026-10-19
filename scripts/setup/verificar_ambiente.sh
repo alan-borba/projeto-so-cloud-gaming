@@ -127,9 +127,11 @@ else
   aviso "turbo" "sem interface de controle nesta maquina"
 fi
 
+# O "true" final importa: sem sensor (dentro da VM), o laco termina com o
+# status 1 do ultimo teste e, sob set -e, derrubaria o verificador.
 temp="$(for z in /sys/class/thermal/thermal_zone*; do
           [[ "$(cat "$z/type" 2>/dev/null)" == x86_pkg_temp ]] && { read -r t < "$z/temp"; echo $(( t / 1000 )); break; }
-        done)"
+        done; true)"
 temp="${temp:-0}"
 if (( temp == 0 )); then
   aviso "temperatura do pacote" "sensor x86_pkg_temp nao encontrado"
