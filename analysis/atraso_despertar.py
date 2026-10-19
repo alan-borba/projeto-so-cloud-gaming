@@ -89,7 +89,7 @@ def resumir(rep: Path) -> dict | None:
 
 def escrever(destino: Path, linhas: list[dict]) -> None:
     with destino.open("w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=list(linhas[0]))
+        w = csv.DictWriter(f, fieldnames=list(linhas[0]), lineterminator="\n")
         w.writeheader()
         w.writerows(linhas)
 
