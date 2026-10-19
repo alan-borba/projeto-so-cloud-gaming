@@ -42,8 +42,10 @@ _ver() { command -v "$1" >/dev/null 2>&1 && { "$@" 2>&1 | head -1 || true; } || 
 cpu_modelo="$(lscpu | sed -nE 's/^Model name:[[:space:]]*(.*)$/\1/p;s/^Nome do modelo:[[:space:]]*(.*)$/\1/p' | head -1 || true)"
 cpu_logicos="$(nproc --all)"
 cpu_online="$(nproc)"
+# Sem cpufreq (dentro da VM) o lscpu deixa MAXMHZ e MINMHZ vazios, o que geraria
+# JSON invalido; nesse caso a frequencia vira null.
 cpu_topologia="$(lscpu -e=CPU,CORE,SOCKET,MAXMHZ,MINMHZ 2>/dev/null | tail -n +2 \
-  | awk '{gsub(",",".",$4); gsub(",",".",$5); printf "{\"cpu\":%s,\"nucleo\":%s,\"socket\":%s,\"mhz_max\":%s,\"mhz_min\":%s},", $1,$2,$3,$4,$5}' \
+  | awk '{gsub(",",".",$4); gsub(",",".",$5); if ($4 !~ /^[0-9.]+$/) $4 = "null"; if ($5 !~ /^[0-9.]+$/) $5 = "null"; printf "{\"cpu\":%s,\"nucleo\":%s,\"socket\":%s,\"mhz_max\":%s,\"mhz_min\":%s},", $1,$2,$3,$4,$5}' \
   | sed 's/,$//')"
 cpu_governor="$(cat /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor 2>/dev/null | sort -u | paste -sd, - || echo indisponivel)"
 cpu_driver="$(_ler /sys/devices/system/cpu/cpu0/cpufreq/scaling_driver)"
