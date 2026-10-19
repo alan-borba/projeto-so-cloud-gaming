@@ -339,6 +339,9 @@ executar_uma() {
     if ! "$DIR_SCRIPTS/workload/carga_concorrente.sh" iniciar \
           --tipo "$C_TIPO" --workers "$contencao" --motor "$C_MOTOR" \
           --perfil "$mitigacao" --pidfile "$pidfile"; then
+      # Workers que chegaram a subir nao podem sobreviver a falha: ficariam
+      # orfaos na particao e contaminariam as execucoes seguintes.
+      "$DIR_SCRIPTS/workload/carga_concorrente.sh" parar --pidfile "$pidfile" || true
       estado="falha"; observacao="carga concorrente nao subiu"
       echo "$ordem,$config_id,$repeticao,$contencao,$mitigacao,$estado,0,0,0,$temp_ini,$temp_ini,$observacao" >> "$RESUMO"
       return 1
