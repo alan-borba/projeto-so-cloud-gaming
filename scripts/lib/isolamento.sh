@@ -100,6 +100,11 @@ montar_lancador() {
   local papel="$1" perfil="$2"
   local -a cgroup_parte=() cpu_parte=()
   LANCADOR=()
+  # systemd 254+ expande variaveis nos argumentos do comando, inclusive com
+  # --scope: "$$" vira "$" e "${pids[@]}" vira vazio, o que quebra o script do
+  # coordenador da carga. Versoes antigas nao conhecem a opcao.
+  local -a sem_expansao=()
+  [[ "$(systemd-run --help 2>/dev/null)" == *--expand-environment* ]] && sem_expansao=(--expand-environment=no)
   [[ "${_CAPACIDADES_DETECTADAS:-}" == "1" ]] || { detectar_capacidades; _CAPACIDADES_DETECTADAS=1; }
 
   # Confinamento padrao a particao experimental, valido para os dois papeis.
@@ -142,7 +147,7 @@ montar_lancador() {
       if [[ "$papel" == "carga" ]]; then
         [[ "$CAP_CPU_QUOTA" == "sim" ]] || morrer "perfil cpu_max exige o controlador cpu delegado"
         _exigir_var COTA_CARGA_PCT "$perfil"
-        cgroup_parte=(systemd-run --user --scope --quiet --collect
+        cgroup_parte=(systemd-run --user --scope --quiet --collect "${sem_expansao[@]}"
                       -p "CPUQuota=${COTA_CARGA_PCT}%" --)
       fi
       ;;
@@ -154,11 +159,11 @@ montar_lancador() {
       [[ "$CAP_CPU_WEIGHT" == "sim" ]] || morrer "perfil cpu_weight exige o controlador cpu delegado"
       if [[ "$papel" == "servidor" ]]; then
         _exigir_var PESO_SERVIDOR "$perfil"
-        cgroup_parte=(systemd-run --user --scope --quiet --collect
+        cgroup_parte=(systemd-run --user --scope --quiet --collect "${sem_expansao[@]}"
                       -p "CPUWeight=${PESO_SERVIDOR}" --)
       else
         _exigir_var PESO_CARGA "$perfil"
-        cgroup_parte=(systemd-run --user --scope --quiet --collect
+        cgroup_parte=(systemd-run --user --scope --quiet --collect "${sem_expansao[@]}"
                       -p "CPUWeight=${PESO_CARGA}" --)
       fi
       ;;
