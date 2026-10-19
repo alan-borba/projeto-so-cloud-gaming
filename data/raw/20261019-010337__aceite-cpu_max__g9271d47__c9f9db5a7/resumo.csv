@@ -1,0 +1,7 @@
+ordem,config_id,repeticao,contencao,mitigacao,estado,duracao_s,quadros,prazos_perdidos_pct,temp_inicial_c,temp_final_c,observacao
+22,contencao-4__mitigacao-cpu_max,1,4,cpu_max,falha,0,0,0,0,0,carga concorrente nao subiu
+22,contencao-4__mitigacao-cpu_max,1,4,cpu_max,falha,0,0,0,0,0,carga concorrente nao subiu
+40,contencao-4__mitigacao-cpu_max,3,4,cpu_max,falha,0,0,0,0,0,carga concorrente nao subiu
+40,contencao-4__mitigacao-cpu_max,3,4,cpu_max,falha,0,0,0,0,0,carga concorrente nao subiu
+57,contencao-4__mitigacao-cpu_max,2,4,cpu_max,falha,0,0,0,0,0,carga concorrente nao subiu
+57,contencao-4__mitigacao-cpu_max,2,4,cpu_max,falha,0,0,0,0,0,carga concorrente nao subiu

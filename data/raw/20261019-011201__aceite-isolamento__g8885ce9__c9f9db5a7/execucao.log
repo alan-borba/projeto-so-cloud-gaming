@@ -1,0 +1,45 @@
+
+== Rodada 20261019-011201__aceite-isolamento__g8885ce9__c9f9db5a7
+2026-10-19T01:12:01-03:00 [info ] projeto        : Contencao de CPU em servidor de Cloud Gaming (piloto) (desenho v2)
+2026-10-19T01:12:01-03:00 [info ] configuracao   : config/piloto.yaml
+2026-10-19T01:12:01-03:00 [info ] particao       : CPUs 0,1,2,3
+2026-10-19T01:12:01-03:00 [info ] servidor       : CPUs 0,1
+2026-10-19T01:12:01-03:00 [info ] carga isolada  : CPUs 2,3
+2026-10-19T01:12:01-03:00 [info ] instrumentacao : CPUs 4,5
+2026-10-19T01:12:01-03:00 [info ] workload       : 60 fps, 10.0 ms de trabalho, 20s + 5s de aquecimento
+2026-10-19T01:12:01-03:00 [aviso] a arvore do git tem mudancas nao comitadas; o run_id nao identifica o codigo com precisao
+2026-10-19T01:12:01-03:00 [info ] calibracao unica: render=32, encode=4 iteracoes
+2026-10-19T01:12:02-03:00 [info ] subindo 4 worker(s) de carga tipo=cpu motor=stress-ng perfil=isolamento
+2026-10-19T01:12:02-03:00 [info ] carga concorrente ativa em grupo unico com 4 worker(s)
+2026-10-19T01:12:02-03:00 [info ] conferencia: pid 20695 (carga) afinidade=2-3
+2026-10-19T01:12:02-03:00 [info ] [27] contencao-4__mitigacao-isolamento rep1  taskset -c 0,1
+2026-10-19T01:12:02-03:00 [info ] conferencia: pid 20752 (servidor) afinidade=0-1
+2026-10-19T01:12:02-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-011201__aceite-isolamento__g8885ce9__c9f9db5a7/contencao-4__mitigacao-isolamento/rep1 pid=20752
+2026-10-19T01:12:27-03:00 [info ] amostrador encerrado (116 amostras de sistema)
+2026-10-19T01:12:28-03:00 [info ] carga concorrente encerrada
+2026-10-19T01:12:33-03:00 [info ] subindo 4 worker(s) de carga tipo=cpu motor=stress-ng perfil=isolamento
+2026-10-19T01:12:33-03:00 [info ] carga concorrente ativa em grupo unico com 4 worker(s)
+2026-10-19T01:12:33-03:00 [info ] conferencia: pid 21500 (carga) afinidade=2-3
+2026-10-19T01:12:34-03:00 [info ] [32] contencao-4__mitigacao-isolamento rep3  taskset -c 0,1
+2026-10-19T01:12:34-03:00 [info ] conferencia: pid 21553 (servidor) afinidade=0-1
+2026-10-19T01:12:34-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-011201__aceite-isolamento__g8885ce9__c9f9db5a7/contencao-4__mitigacao-isolamento/rep3 pid=21553
+2026-10-19T01:12:59-03:00 [info ] amostrador encerrado (119 amostras de sistema)
+2026-10-19T01:12:59-03:00 [info ] carga concorrente encerrada
+2026-10-19T01:13:04-03:00 [info ] subindo 4 worker(s) de carga tipo=cpu motor=stress-ng perfil=isolamento
+2026-10-19T01:13:04-03:00 [info ] carga concorrente ativa em grupo unico com 4 worker(s)
+2026-10-19T01:13:04-03:00 [info ] conferencia: pid 22281 (carga) afinidade=2-3
+2026-10-19T01:13:05-03:00 [info ] [42] contencao-4__mitigacao-isolamento rep2  taskset -c 0,1
+2026-10-19T01:13:05-03:00 [info ] conferencia: pid 22329 (servidor) afinidade=0-1
+2026-10-19T01:13:05-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-011201__aceite-isolamento__g8885ce9__c9f9db5a7/contencao-4__mitigacao-isolamento/rep2 pid=22329
+2026-10-19T01:13:30-03:00 [info ] amostrador encerrado (119 amostras de sistema)
+2026-10-19T01:13:30-03:00 [info ] carga concorrente encerrada
+
+== Rodada concluida
+2026-10-19T01:13:30-03:00 [info ] execucoes no plano : 57
+2026-10-19T01:13:30-03:00 [info ] executadas         : 3
+2026-10-19T01:13:30-03:00 [info ] puladas pelo filtro: 54
+2026-10-19T01:13:30-03:00 [info ] tempo total        : 1m28s
+2026-10-19T01:13:30-03:00 [info ] dados em /home/so/projeto-so/data/raw/20261019-011201__aceite-isolamento__g8885ce9__c9f9db5a7
+2026-10-19T01:13:30-03:00 [aviso] o ambiente mudou durante a rodada; compare os manifestos:
+2026-10-19T01:13:30-03:00 [aviso]   diff <(jq -S . '/home/so/projeto-so/data/raw/20261019-011201__aceite-isolamento__g8885ce9__c9f9db5a7/manifesto-inicial.json') <(jq -S . '/home/so/projeto-so/data/raw/20261019-011201__aceite-isolamento__g8885ce9__c9f9db5a7/manifesto-final.json')
+2026-10-19T01:13:30-03:00 [info ] analise: make analisar

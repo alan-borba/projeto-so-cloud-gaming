@@ -1,0 +1,2 @@
+ordem,config_id,repeticao,contencao,mitigacao,estado,duracao_s,quadros,prazos_perdidos_pct,temp_inicial_c,temp_final_c,observacao
+18,contencao-4__mitigacao-prioridade,2,4,prioridade,ok,26,526,41.43,0,0,

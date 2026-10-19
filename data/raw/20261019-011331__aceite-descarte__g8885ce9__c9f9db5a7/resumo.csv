@@ -1,0 +1,4 @@
+ordem,config_id,repeticao,contencao,mitigacao,estado,duracao_s,quadros,prazos_perdidos_pct,temp_inicial_c,temp_final_c,observacao
+5,contencao-8__mitigacao-nenhuma,2,8,nenhuma,ok,27,224,89.25,0,0,
+10,contencao-8__mitigacao-nenhuma,3,8,nenhuma,ok,26,291,85.71,0,0,
+23,contencao-8__mitigacao-nenhuma,1,8,nenhuma,ok,27,283,87.70,0,0,

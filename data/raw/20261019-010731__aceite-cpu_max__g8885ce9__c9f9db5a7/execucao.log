@@ -1,0 +1,45 @@
+
+== Rodada 20261019-010731__aceite-cpu_max__g8885ce9__c9f9db5a7
+2026-10-19T01:07:31-03:00 [info ] projeto        : Contencao de CPU em servidor de Cloud Gaming (piloto) (desenho v2)
+2026-10-19T01:07:31-03:00 [info ] configuracao   : config/piloto.yaml
+2026-10-19T01:07:31-03:00 [info ] particao       : CPUs 0,1,2,3
+2026-10-19T01:07:31-03:00 [info ] servidor       : CPUs 0,1
+2026-10-19T01:07:31-03:00 [info ] carga isolada  : CPUs 2,3
+2026-10-19T01:07:31-03:00 [info ] instrumentacao : CPUs 4,5
+2026-10-19T01:07:31-03:00 [info ] workload       : 60 fps, 10.0 ms de trabalho, 20s + 5s de aquecimento
+2026-10-19T01:07:31-03:00 [aviso] a arvore do git tem mudancas nao comitadas; o run_id nao identifica o codigo com precisao
+2026-10-19T01:07:31-03:00 [info ] calibracao unica: render=32, encode=3 iteracoes
+2026-10-19T01:07:31-03:00 [info ] subindo 4 worker(s) de carga tipo=cpu motor=stress-ng perfil=cpu_max
+2026-10-19T01:07:32-03:00 [info ] carga concorrente ativa em grupo unico com 4 worker(s)
+2026-10-19T01:07:32-03:00 [info ] conferencia: pid 11202 (carga) afinidade=0-3;cpu.max=200000 100000
+2026-10-19T01:07:32-03:00 [info ] [22] contencao-4__mitigacao-cpu_max rep1  taskset -c 0,1,2,3
+2026-10-19T01:07:32-03:00 [info ] conferencia: pid 11274 (servidor) afinidade=0-3
+2026-10-19T01:07:32-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-010731__aceite-cpu_max__g8885ce9__c9f9db5a7/contencao-4__mitigacao-cpu_max/rep1 pid=11274 cgroup=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p11202-i7535.scope
+2026-10-19T01:07:58-03:00 [info ] amostrador encerrado (112 amostras de sistema)
+2026-10-19T01:07:58-03:00 [info ] carga concorrente encerrada
+2026-10-19T01:08:03-03:00 [info ] subindo 4 worker(s) de carga tipo=cpu motor=stress-ng perfil=cpu_max
+2026-10-19T01:08:04-03:00 [info ] carga concorrente ativa em grupo unico com 4 worker(s)
+2026-10-19T01:08:04-03:00 [info ] conferencia: pid 12083 (carga) afinidade=0-3;cpu.max=200000 100000
+2026-10-19T01:08:04-03:00 [info ] [40] contencao-4__mitigacao-cpu_max rep3  taskset -c 0,1,2,3
+2026-10-19T01:08:04-03:00 [info ] conferencia: pid 12146 (servidor) afinidade=0-3
+2026-10-19T01:08:04-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-010731__aceite-cpu_max__g8885ce9__c9f9db5a7/contencao-4__mitigacao-cpu_max/rep3 pid=12146 cgroup=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p12083-i7967.scope
+2026-10-19T01:08:29-03:00 [info ] amostrador encerrado (118 amostras de sistema)
+2026-10-19T01:08:30-03:00 [info ] carga concorrente encerrada
+2026-10-19T01:08:35-03:00 [info ] subindo 4 worker(s) de carga tipo=cpu motor=stress-ng perfil=cpu_max
+2026-10-19T01:08:35-03:00 [info ] carga concorrente ativa em grupo unico com 4 worker(s)
+2026-10-19T01:08:35-03:00 [info ] conferencia: pid 13025 (carga) afinidade=0-3;cpu.max=200000 100000
+2026-10-19T01:08:35-03:00 [info ] [57] contencao-4__mitigacao-cpu_max rep2  taskset -c 0,1,2,3
+2026-10-19T01:08:35-03:00 [info ] conferencia: pid 13088 (servidor) afinidade=0-3
+2026-10-19T01:08:35-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-010731__aceite-cpu_max__g8885ce9__c9f9db5a7/contencao-4__mitigacao-cpu_max/rep2 pid=13088 cgroup=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p13025-i28900.scope
+2026-10-19T01:09:01-03:00 [info ] amostrador encerrado (118 amostras de sistema)
+2026-10-19T01:09:01-03:00 [info ] carga concorrente encerrada
+
+== Rodada concluida
+2026-10-19T01:09:01-03:00 [info ] execucoes no plano : 57
+2026-10-19T01:09:01-03:00 [info ] executadas         : 3
+2026-10-19T01:09:01-03:00 [info ] puladas pelo filtro: 54
+2026-10-19T01:09:01-03:00 [info ] tempo total        : 1m29s
+2026-10-19T01:09:01-03:00 [info ] dados em /home/so/projeto-so/data/raw/20261019-010731__aceite-cpu_max__g8885ce9__c9f9db5a7
+2026-10-19T01:09:01-03:00 [aviso] o ambiente mudou durante a rodada; compare os manifestos:
+2026-10-19T01:09:01-03:00 [aviso]   diff <(jq -S . '/home/so/projeto-so/data/raw/20261019-010731__aceite-cpu_max__g8885ce9__c9f9db5a7/manifesto-inicial.json') <(jq -S . '/home/so/projeto-so/data/raw/20261019-010731__aceite-cpu_max__g8885ce9__c9f9db5a7/manifesto-final.json')
+2026-10-19T01:09:01-03:00 [info ] analise: make analisar

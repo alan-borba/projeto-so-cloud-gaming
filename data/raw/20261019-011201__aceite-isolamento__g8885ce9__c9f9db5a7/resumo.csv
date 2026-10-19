@@ -1,0 +1,4 @@
+ordem,config_id,repeticao,contencao,mitigacao,estado,duracao_s,quadros,prazos_perdidos_pct,temp_inicial_c,temp_final_c,observacao
+27,contencao-4__mitigacao-isolamento,1,4,isolamento,ok,26,621,39.52,0,0,
+32,contencao-4__mitigacao-isolamento,3,4,isolamento,ok,26,1366,4.97,0,0,
+42,contencao-4__mitigacao-isolamento,2,4,isolamento,ok,25,1323,4.79,0,0,

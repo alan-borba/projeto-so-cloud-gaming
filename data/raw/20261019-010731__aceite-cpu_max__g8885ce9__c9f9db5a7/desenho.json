@@ -1,0 +1,26 @@
+{
+  "projeto": "Contencao de CPU em servidor de Cloud Gaming (piloto)",
+  "versao_desenho": 2,
+  "fatores": {
+    "contencao": [
+      0,
+      2,
+      4,
+      8
+    ],
+    "mitigacao": [
+      "nenhuma",
+      "afinidade",
+      "isolamento",
+      "cpu_max",
+      "cpu_weight",
+      "prioridade"
+    ]
+  },
+  "configuracoes": 19,
+  "repeticoes": 3,
+  "execucoes": 57,
+  "aleatorizado": true,
+  "semente": 20262,
+  "duracao_estimada_min": 31.4
+}

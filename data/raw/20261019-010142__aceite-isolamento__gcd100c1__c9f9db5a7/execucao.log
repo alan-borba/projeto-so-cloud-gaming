@@ -1,0 +1,47 @@
+
+== Rodada 20261019-010142__aceite-isolamento__gcd100c1__c9f9db5a7
+2026-10-19T01:01:42-03:00 [info ] projeto        : Contencao de CPU em servidor de Cloud Gaming (piloto) (desenho v2)
+2026-10-19T01:01:42-03:00 [info ] configuracao   : config/piloto.yaml
+2026-10-19T01:01:42-03:00 [info ] particao       : CPUs 0,1,2,3
+2026-10-19T01:01:42-03:00 [info ] servidor       : CPUs 0,1
+2026-10-19T01:01:42-03:00 [info ] carga isolada  : CPUs 2,3
+2026-10-19T01:01:42-03:00 [info ] instrumentacao : CPUs 4,5
+2026-10-19T01:01:42-03:00 [info ] workload       : 60 fps, 10.0 ms de trabalho, 20s + 5s de aquecimento
+2026-10-19T01:01:42-03:00 [aviso] a arvore do git tem mudancas nao comitadas; o run_id nao identifica o codigo com precisao
+2026-10-19T01:01:43-03:00 [erro ] falha (codigo 2) em /home/so/projeto-so/scripts/env/capturar_manifesto.sh:102 -> jq -n --arg gerado_em "$(date -Is)" --arg host "$(hostname)" --arg usuario "$(id -un)" --arg rotulo "${ROTULO_MANIFESTO:-}" --arg run_id "${RUN_ID:-}" --arg commit "$(commit_atual)" --argjson repo_sujo "$(repo_sujo && echo true || echo false)" --arg virt "$virt" --arg distro "$ver_distro" --arg kernel "$ver_kernel" --arg glibc "$ver_glibc" --arg cmdline "$cmdline" --arg isolcpus "$isolcpus" --arg cpu_modelo "$cpu_modelo" --argjson cpu_logicos "$cpu_logicos" --argjson cpu_online "$cpu_online" --argjson topologia "[${cpu_topologia:-}]" --arg governor "$cpu_governor" --arg driver_freq "$cpu_driver" --arg no_turbo "${turbo_no_turbo:-na}" --arg boost "${turbo_boost:-na}" --argjson freq_media_mhz "${freq_atual:-0}" --arg p_cores "$p_cores" --arg p_cores_sem_smt "$p_cores_sem_smt" --argjson mem_total_kb "$mem_total_kb" --argjson mem_disp_kb "$mem_disp_kb" --argjson swap_total_kb "$swap_total_kb" --argjson swap_livre_kb "$swap_livre_kb" --arg swappiness "$swappiness" --arg thp "${thp:-na}" --arg thp_defrag "${thp_defrag:-na}" --argjson zram "[${zram:-}]" --arg raiz_fs "$raiz_fs" --arg raiz_opts "$raiz_opts" --argjson livre_mib "${proj_livre_mib:-0}" --argjson uso_pct "${proj_uso_pct:-0}" --arg perf_paranoid "$perf_paranoid" --arg sched_rt_runtime_us "$sched_rt_runtime" --arg nmi_watchdog "$nmi_watchdog" --arg sched_schedstats "${sched_schedstats:-na}" --arg cgroup_tipo "$cgroup_tipo" --arg cgroup_delegados "$cgroup_delegados" --arg particao_cpus "${CPUS_PARTICAO:-na}" --arg servidor_cpus "${CPUS_SERVIDOR:-na}" --arg carga_isolada_cpus "${CPUS_CARGA_ISOLADA:-na}" --arg instrumentacao_cpus "${CPUS_INSTRUMENTACAO:-na}" --arg carga "$carga" --arg psi_cpu "$psi_cpu" --arg psi_io "$psi_io" --arg psi_mem "$psi_mem" --arg temp_c "${temp_c:-na}" --argjson uptime_s "${uptime_s:-0}" --argjson processos "${processos:-0}" --arg v_gcc "$(_ver gcc --version)" --arg v_python "$(_ver python3 -V)" --arg v_stress_ng "$(_ver stress-ng --version)" --arg v_ffmpeg "$(_ver ffmpeg -version)" --arg v_perf "$(_ver perf --version)" --arg v_sysstat "$(_ver pidstat -V)" --arg v_systemd "$(_ver systemctl --version)" --arg v_docker "$(_ver docker --version)" '{
+  meta: { gerado_em: $gerado_em, host: $host, usuario: $usuario,
+          rotulo: $rotulo, run_id: $run_id,
+          git: { commit: $commit, arvore_suja: $repo_sujo } },
+  sistema: { distro: $distro, kernel: $kernel, glibc: $glibc,
+             virtualizacao: $virt, cmdline: $cmdline, isolcpus: $isolcpus,
+             cgroup: { tipo: $cgroup_tipo, controladores_delegados: $cgroup_delegados },
+             perf_event_paranoid: $perf_paranoid,
+             sched_rt_runtime_us: $sched_rt_runtime_us,
+             sched_schedstats: $sched_schedstats,
+             nmi_watchdog: $nmi_watchdog },
+  cpu: { modelo: $cpu_modelo, logicos: $cpu_logicos, online: $cpu_online,
+         governor: $governor, driver_frequencia: $driver_freq,
+         intel_pstate_no_turbo: $no_turbo, cpufreq_boost: $boost,
+         frequencia_media_mhz: $freq_media_mhz,
+         cpus_desempenho: $p_cores, cpus_desempenho_sem_smt: $p_cores_sem_smt,
+         topologia: $topologia },
+  memoria: { total_kb: $mem_total_kb, disponivel_kb: $mem_disp_kb,
+             swap_total_kb: $swap_total_kb, swap_livre_kb: $swap_livre_kb,
+             swappiness: $swappiness,
+             transparent_hugepage: $thp, thp_defrag: $thp_defrag, zram: $zram },
+  armazenamento: { raiz_fs: $raiz_fs, raiz_opcoes: $raiz_opts,
+                   projeto_livre_mib: $livre_mib, projeto_uso_pct: $uso_pct },
+  experimento: { particao_cpus: $particao_cpus,
+                 servidor_cpus: $servidor_cpus,
+                 carga_isolada_cpus: $carga_isolada_cpus,
+                 instrumentacao_cpus: $instrumentacao_cpus },
+  estado: { load_average: $carga, psi_cpu_some: $psi_cpu, psi_io_some: $psi_io,
+            psi_memoria_some: $psi_mem, temperatura_max_c: $temp_c,
+            uptime_s: $uptime_s, processos: $processos },
+  software: { gcc: $v_gcc, python: $v_python, stress_ng: $v_stress_ng,
+              ffmpeg: $v_ffmpeg, perf: $v_perf, sysstat: $v_sysstat,
+              systemd: $v_systemd, docker: $v_docker }
+}'
+2026-10-19T01:01:43-03:00 [erro ]   chamado de main() em ?:0
+2026-10-19T01:01:43-03:00 [erro ] falha (codigo 2) em scripts/executar_experimento.sh:216 -> ROTULO_MANIFESTO="inicial" "$DIR_SCRIPTS/env/capturar_manifesto.sh" "$DIR_RUN/manifesto-inicial.json"
+2026-10-19T01:01:43-03:00 [erro ]   chamado de main() em ?:0

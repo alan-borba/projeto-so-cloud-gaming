@@ -1,0 +1,33 @@
+% Gerado por analysis/src/analise/tabelas.py. Nao editar a mao.
+\begin{table}[H]
+\centering
+\caption{Latência de quadro por configuração. A unidade de análise é a repetição: cada execução é resumida antes da agregação, e o intervalo de confiança vem de bootstrap de percentis sobre as repetições.}
+\label{tab:desempenho}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Configuração & n & Média (ms) & p50 (ms) & p95 (ms) & p99 (ms) & IC 95\% do p99 (ms) \\
+\midrule
+Baseline (sem carga) & 3 & 10,37 & 10,35 & 10,76 & 11,09 & [10,93; 11,26] \\
+afinidade de CPU (2 conc.) & 3 & 10,26 & 10,18 & 10,71 & 10,96 & [10,80; 11,22] \\
+cota (cpu.max) (2 conc.) & 3 & 10,30 & 10,26 & 10,74 & 10,89 & [10,82; 11,02] \\
+peso (cpu.weight) (2 conc.) & 3 & 10,28 & 10,23 & 10,72 & 11,01 & [10,77; 11,38] \\
+isolamento de CPU (2 conc.) & 3 & 10,30 & 10,26 & 10,73 & 11,08 & [10,88; 11,43] \\
+sem mitigação (2 conc.) & 3 & 10,26 & 10,18 & 10,68 & 10,86 & [10,77; 10,94] \\
+prioridade (nice/RT) (2 conc.) & 3 & 10,24 & 10,21 & 10,64 & 10,89 & [10,73; 10,97] \\
+afinidade de CPU (4 conc.) & 3 & 18,70 & 18,67 & 19,49 & 20,39 & [19,94; 21,09] \\
+cota (cpu.max) (4 conc.) & 3 & 12,90 & 12,76 & 17,40 & 18,83 & [18,22; 19,31] \\
+peso (cpu.weight) (4 conc.) & 3 & 9,95 & 9,66 & 11,37 & 12,43 & [12,36; 12,50] \\
+isolamento de CPU (4 conc.) & 3 & 10,24 & 10,15 & 10,71 & 11,06 & [11,00; 11,16] \\
+sem mitigação (4 conc.) & 3 & 18,69 & 18,60 & 19,47 & 20,46 & [20,34; 20,62] \\
+prioridade (nice/RT) (4 conc.) & 3 & 9,60 & 9,54 & 9,75 & 10,62 & [10,34; 10,96] \\
+afinidade de CPU (8 conc.) & 3 & 23,50 & 22,34 & 26,84 & 27,93 & [20,36; 32,48] \\
+cota (cpu.max) (8 conc.) & 3 & 11,81 & 11,73 & 14,97 & 17,06 & [15,81; 18,71] \\
+peso (cpu.weight) (8 conc.) & 3 & 9,96 & 9,72 & 11,24 & 12,58 & [12,54; 12,62] \\
+isolamento de CPU (8 conc.) & 3 & 10,29 & 10,24 & 10,74 & 10,93 & [10,91; 10,95] \\
+sem mitigação (8 conc.) & 3 & 25,48 & 25,38 & 27,18 & 28,64 & [20,82; 33,99] \\
+prioridade (nice/RT) (8 conc.) & 3 & 9,66 & 9,61 & 9,99 & 10,44 & [10,22; 10,80] \\
+\bottomrule
+\end{tabular}
+\\[2pt]\footnotesize n é o número de repetições. Prazo de quadro a 60 fps: 16,67 ms.
+\end{table}

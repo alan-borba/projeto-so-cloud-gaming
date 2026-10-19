@@ -1,0 +1,12 @@
+$
+6538
+6539
+6540
+6541
+# tipo=cpu
+# workers=4
+# motor=stress-ng
+# perfil=cpu_max
+# cpus=todas
+# comando=stress-ng --cpu 1 --cpu-method matrixprod --timeout 0 --quiet
+# prefixo=systemd-run --user --scope --quiet --collect -p CPUQuota=200% -- taskset -c 0,1,2,3

@@ -1,0 +1,464 @@
+
+== Rodada 20261019-020425__piloto__g8885ce9__c9f9db5a7
+2026-10-19T02:04:25-03:00 [info ] projeto        : Contencao de CPU em servidor de Cloud Gaming (piloto) (desenho v2)
+2026-10-19T02:04:25-03:00 [info ] configuracao   : config/piloto.yaml
+2026-10-19T02:04:25-03:00 [info ] particao       : CPUs 0,1,2,3
+2026-10-19T02:04:25-03:00 [info ] servidor       : CPUs 0,1
+2026-10-19T02:04:25-03:00 [info ] carga isolada  : CPUs 2,3
+2026-10-19T02:04:25-03:00 [info ] instrumentacao : CPUs 4,5
+2026-10-19T02:04:25-03:00 [info ] workload       : 60 fps, 10.0 ms de trabalho, 20s + 5s de aquecimento
+2026-10-19T02:04:25-03:00 [aviso] a arvore do git tem mudancas nao comitadas; o run_id nao identifica o codigo com precisao
+2026-10-19T02:04:25-03:00 [info ] calibracao unica: render=32, encode=4 iteracoes
+2026-10-19T02:04:25-03:00 [info ] subindo 8 worker(s) de carga tipo=cpu motor=stress-ng perfil=cpu_weight
+2026-10-19T02:04:26-03:00 [info ] carga concorrente ativa em grupo unico com 8 worker(s)
+2026-10-19T02:04:26-03:00 [info ] conferencia: pid 1576 (carga) afinidade=0-3;cpu.weight=1
+2026-10-19T02:04:26-03:00 [info ] [1] contencao-8__mitigacao-cpu_weight rep2  systemd-run --user --scope --quiet --collect --expand-environment=no -p CPUWeight=10000 -- taskset -c 0,1,2,3
+2026-10-19T02:04:26-03:00 [info ] conferencia: pid 1660 (servidor) afinidade=0-3;cpu.weight=10000
+2026-10-19T02:04:26-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-8__mitigacao-cpu_weight/rep2 pid=1660 cgroup=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1576-i12671.scope
+2026-10-19T02:04:51-03:00 [info ] amostrador encerrado (119 amostras de sistema)
+2026-10-19T02:04:52-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:04:57-03:00 [info ] subindo 2 worker(s) de carga tipo=cpu motor=stress-ng perfil=afinidade
+2026-10-19T02:04:57-03:00 [info ] carga concorrente ativa em grupo unico com 2 worker(s)
+2026-10-19T02:04:57-03:00 [info ] conferencia: pid 2558 (carga) afinidade=0-3
+2026-10-19T02:04:57-03:00 [info ] [2] contencao-2__mitigacao-afinidade rep1  taskset -c 0,1
+2026-10-19T02:04:57-03:00 [info ] conferencia: pid 2602 (servidor) afinidade=0-1
+2026-10-19T02:04:57-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-2__mitigacao-afinidade/rep1 pid=2602
+2026-10-19T02:05:22-03:00 [info ] amostrador encerrado (119 amostras de sistema)
+2026-10-19T02:05:22-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:05:28-03:00 [info ] [3] contencao-0__mitigacao-nenhuma rep3  taskset -c 0,1,2,3
+2026-10-19T02:05:28-03:00 [info ] conferencia: pid 3310 (servidor) afinidade=0-3
+2026-10-19T02:05:28-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-0__mitigacao-nenhuma/rep3 pid=3310
+2026-10-19T02:05:53-03:00 [info ] amostrador encerrado (120 amostras de sistema)
+2026-10-19T02:05:58-03:00 [info ] subindo 8 worker(s) de carga tipo=cpu motor=stress-ng perfil=cpu_max
+2026-10-19T02:05:58-03:00 [info ] carga concorrente ativa em grupo unico com 8 worker(s)
+2026-10-19T02:05:59-03:00 [info ] conferencia: pid 4020 (carga) afinidade=0-3;cpu.max=200000 100000
+2026-10-19T02:05:59-03:00 [info ] [4] contencao-8__mitigacao-cpu_max rep1  taskset -c 0,1,2,3
+2026-10-19T02:05:59-03:00 [info ] conferencia: pid 4093 (servidor) afinidade=0-3
+2026-10-19T02:05:59-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-8__mitigacao-cpu_max/rep1 pid=4093 cgroup=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p4020-i21735.scope
+2026-10-19T02:06:24-03:00 [info ] amostrador encerrado (119 amostras de sistema)
+2026-10-19T02:06:24-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:06:29-03:00 [info ] subindo 8 worker(s) de carga tipo=cpu motor=stress-ng perfil=nenhuma
+2026-10-19T02:06:29-03:00 [info ] carga concorrente ativa em grupo unico com 8 worker(s)
+2026-10-19T02:06:29-03:00 [info ] conferencia: pid 4943 (carga) afinidade=0-3
+2026-10-19T02:06:30-03:00 [info ] [5] contencao-8__mitigacao-nenhuma rep2  taskset -c 0,1,2,3
+2026-10-19T02:06:30-03:00 [info ] conferencia: pid 4999 (servidor) afinidade=0-3
+2026-10-19T02:06:30-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-8__mitigacao-nenhuma/rep2 pid=4999
+2026-10-19T02:06:55-03:00 [info ] amostrador encerrado (118 amostras de sistema)
+2026-10-19T02:06:55-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:07:00-03:00 [info ] subindo 2 worker(s) de carga tipo=cpu motor=stress-ng perfil=cpu_max
+2026-10-19T02:07:01-03:00 [info ] carga concorrente ativa em grupo unico com 2 worker(s)
+2026-10-19T02:07:01-03:00 [info ] conferencia: pid 5725 (carga) afinidade=0-3;cpu.max=200000 100000
+2026-10-19T02:07:01-03:00 [info ] [6] contencao-2__mitigacao-cpu_max rep3  taskset -c 0,1,2,3
+2026-10-19T02:07:01-03:00 [info ] conferencia: pid 5784 (servidor) afinidade=0-3
+2026-10-19T02:07:01-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-2__mitigacao-cpu_max/rep3 pid=5784 cgroup=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p5725-i22416.scope
+2026-10-19T02:07:26-03:00 [info ] amostrador encerrado (118 amostras de sistema)
+2026-10-19T02:07:26-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:07:31-03:00 [info ] subindo 2 worker(s) de carga tipo=cpu motor=stress-ng perfil=cpu_weight
+2026-10-19T02:07:32-03:00 [info ] carga concorrente ativa em grupo unico com 2 worker(s)
+2026-10-19T02:07:32-03:00 [info ] conferencia: pid 6629 (carga) afinidade=0-3;cpu.weight=1
+2026-10-19T02:07:32-03:00 [info ] [7] contencao-2__mitigacao-cpu_weight rep2  systemd-run --user --scope --quiet --collect --expand-environment=no -p CPUWeight=10000 -- taskset -c 0,1,2,3
+2026-10-19T02:07:32-03:00 [info ] conferencia: pid 6690 (servidor) afinidade=0-3;cpu.weight=10000
+2026-10-19T02:07:32-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-2__mitigacao-cpu_weight/rep2 pid=6690 cgroup=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p6629-i22819.scope
+2026-10-19T02:07:57-03:00 [info ] amostrador encerrado (118 amostras de sistema)
+2026-10-19T02:07:57-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:08:02-03:00 [info ] subindo 8 worker(s) de carga tipo=cpu motor=stress-ng perfil=afinidade
+2026-10-19T02:08:03-03:00 [info ] carga concorrente ativa em grupo unico com 8 worker(s)
+2026-10-19T02:08:03-03:00 [info ] conferencia: pid 7578 (carga) afinidade=0-3
+2026-10-19T02:08:03-03:00 [info ] [8] contencao-8__mitigacao-afinidade rep3  taskset -c 0,1
+2026-10-19T02:08:03-03:00 [info ] conferencia: pid 7639 (servidor) afinidade=0-1
+2026-10-19T02:08:03-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-8__mitigacao-afinidade/rep3 pid=7639
+2026-10-19T02:08:28-03:00 [info ] amostrador encerrado (118 amostras de sistema)
+2026-10-19T02:08:28-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:08:33-03:00 [info ] subindo 2 worker(s) de carga tipo=cpu motor=stress-ng perfil=afinidade
+2026-10-19T02:08:33-03:00 [info ] carga concorrente ativa em grupo unico com 2 worker(s)
+2026-10-19T02:08:34-03:00 [info ] conferencia: pid 8369 (carga) afinidade=0-3
+2026-10-19T02:08:34-03:00 [info ] [9] contencao-2__mitigacao-afinidade rep2  taskset -c 0,1
+2026-10-19T02:08:34-03:00 [info ] conferencia: pid 8413 (servidor) afinidade=0-1
+2026-10-19T02:08:34-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-2__mitigacao-afinidade/rep2 pid=8413
+2026-10-19T02:08:59-03:00 [info ] amostrador encerrado (121 amostras de sistema)
+2026-10-19T02:08:59-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:09:04-03:00 [info ] subindo 8 worker(s) de carga tipo=cpu motor=stress-ng perfil=nenhuma
+2026-10-19T02:09:04-03:00 [info ] carga concorrente ativa em grupo unico com 8 worker(s)
+2026-10-19T02:09:04-03:00 [info ] conferencia: pid 9151 (carga) afinidade=0-3
+2026-10-19T02:09:05-03:00 [info ] [10] contencao-8__mitigacao-nenhuma rep3  taskset -c 0,1,2,3
+2026-10-19T02:09:05-03:00 [info ] conferencia: pid 9207 (servidor) afinidade=0-3
+2026-10-19T02:09:05-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-8__mitigacao-nenhuma/rep3 pid=9207
+2026-10-19T02:09:30-03:00 [info ] amostrador encerrado (119 amostras de sistema)
+2026-10-19T02:09:30-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:09:35-03:00 [info ] subindo 2 worker(s) de carga tipo=cpu motor=stress-ng perfil=nenhuma
+2026-10-19T02:09:35-03:00 [info ] carga concorrente ativa em grupo unico com 2 worker(s)
+2026-10-19T02:09:35-03:00 [info ] conferencia: pid 9940 (carga) afinidade=0-3
+2026-10-19T02:09:35-03:00 [info ] [11] contencao-2__mitigacao-nenhuma rep3  taskset -c 0,1,2,3
+2026-10-19T02:09:36-03:00 [info ] conferencia: pid 9984 (servidor) afinidade=0-3
+2026-10-19T02:09:36-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-2__mitigacao-nenhuma/rep3 pid=9984
+2026-10-19T02:10:01-03:00 [info ] amostrador encerrado (120 amostras de sistema)
+2026-10-19T02:10:01-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:10:06-03:00 [info ] subindo 4 worker(s) de carga tipo=cpu motor=stress-ng perfil=afinidade
+2026-10-19T02:10:06-03:00 [info ] carga concorrente ativa em grupo unico com 4 worker(s)
+2026-10-19T02:10:06-03:00 [info ] conferencia: pid 10720 (carga) afinidade=0-3
+2026-10-19T02:10:06-03:00 [info ] [12] contencao-4__mitigacao-afinidade rep2  taskset -c 0,1
+2026-10-19T02:10:06-03:00 [info ] conferencia: pid 10768 (servidor) afinidade=0-1
+2026-10-19T02:10:06-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-4__mitigacao-afinidade/rep2 pid=10768
+2026-10-19T02:10:31-03:00 [info ] amostrador encerrado (120 amostras de sistema)
+2026-10-19T02:10:31-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:10:37-03:00 [info ] subindo 4 worker(s) de carga tipo=cpu motor=stress-ng perfil=nenhuma
+2026-10-19T02:10:37-03:00 [info ] carga concorrente ativa em grupo unico com 4 worker(s)
+2026-10-19T02:10:37-03:00 [info ] conferencia: pid 11501 (carga) afinidade=0-3
+2026-10-19T02:10:37-03:00 [info ] [13] contencao-4__mitigacao-nenhuma rep1  taskset -c 0,1,2,3
+2026-10-19T02:10:37-03:00 [info ] conferencia: pid 11549 (servidor) afinidade=0-3
+2026-10-19T02:10:37-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-4__mitigacao-nenhuma/rep1 pid=11549
+2026-10-19T02:11:02-03:00 [info ] amostrador encerrado (119 amostras de sistema)
+2026-10-19T02:11:02-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:11:07-03:00 [info ] subindo 2 worker(s) de carga tipo=cpu motor=stress-ng perfil=prioridade
+2026-10-19T02:11:08-03:00 [info ] carga concorrente ativa em grupo unico com 2 worker(s)
+2026-10-19T02:11:08-03:00 [info ] conferencia: pid 12313 (carga) afinidade=0-3;nice=19
+2026-10-19T02:11:08-03:00 [info ] [14] contencao-2__mitigacao-prioridade rep1  chrt -f 20 taskset -c 0,1,2,3
+2026-10-19T02:11:08-03:00 [info ] conferencia: pid 12360 (servidor) afinidade=0-3;politica=SCHED_FIFO;prioridade=20
+2026-10-19T02:11:08-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-2__mitigacao-prioridade/rep1 pid=12360
+2026-10-19T02:11:33-03:00 [info ] amostrador encerrado (120 amostras de sistema)
+2026-10-19T02:11:33-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:11:38-03:00 [info ] subindo 2 worker(s) de carga tipo=cpu motor=stress-ng perfil=isolamento
+2026-10-19T02:11:38-03:00 [info ] carga concorrente ativa em grupo unico com 2 worker(s)
+2026-10-19T02:11:38-03:00 [info ] conferencia: pid 13102 (carga) afinidade=2-3
+2026-10-19T02:11:39-03:00 [info ] [15] contencao-2__mitigacao-isolamento rep1  taskset -c 0,1
+2026-10-19T02:11:39-03:00 [info ] conferencia: pid 13146 (servidor) afinidade=0-1
+2026-10-19T02:11:39-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-2__mitigacao-isolamento/rep1 pid=13146
+2026-10-19T02:12:04-03:00 [info ] amostrador encerrado (120 amostras de sistema)
+2026-10-19T02:12:04-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:12:09-03:00 [info ] subindo 8 worker(s) de carga tipo=cpu motor=stress-ng perfil=isolamento
+2026-10-19T02:12:09-03:00 [info ] carga concorrente ativa em grupo unico com 8 worker(s)
+2026-10-19T02:12:09-03:00 [info ] conferencia: pid 13879 (carga) afinidade=2-3
+2026-10-19T02:12:09-03:00 [info ] [16] contencao-8__mitigacao-isolamento rep3  taskset -c 0,1
+2026-10-19T02:12:09-03:00 [info ] conferencia: pid 13935 (servidor) afinidade=0-1
+2026-10-19T02:12:09-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-8__mitigacao-isolamento/rep3 pid=13935
+2026-10-19T02:12:35-03:00 [info ] amostrador encerrado (120 amostras de sistema)
+2026-10-19T02:12:35-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:12:40-03:00 [info ] subindo 8 worker(s) de carga tipo=cpu motor=stress-ng perfil=afinidade
+2026-10-19T02:12:40-03:00 [info ] carga concorrente ativa em grupo unico com 8 worker(s)
+2026-10-19T02:12:40-03:00 [info ] conferencia: pid 14669 (carga) afinidade=0-3
+2026-10-19T02:12:40-03:00 [info ] [17] contencao-8__mitigacao-afinidade rep1  taskset -c 0,1
+2026-10-19T02:12:41-03:00 [info ] conferencia: pid 14725 (servidor) afinidade=0-1
+2026-10-19T02:12:41-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-8__mitigacao-afinidade/rep1 pid=14725
+2026-10-19T02:13:06-03:00 [info ] amostrador encerrado (119 amostras de sistema)
+2026-10-19T02:13:06-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:13:11-03:00 [info ] subindo 4 worker(s) de carga tipo=cpu motor=stress-ng perfil=prioridade
+2026-10-19T02:13:11-03:00 [info ] carga concorrente ativa em grupo unico com 4 worker(s)
+2026-10-19T02:13:11-03:00 [info ] conferencia: pid 15458 (carga) afinidade=0-3;nice=19
+2026-10-19T02:13:11-03:00 [info ] [18] contencao-4__mitigacao-prioridade rep2  chrt -f 20 taskset -c 0,1,2,3
+2026-10-19T02:13:11-03:00 [info ] conferencia: pid 15509 (servidor) afinidade=0-3;politica=SCHED_FIFO;prioridade=20
+2026-10-19T02:13:11-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-4__mitigacao-prioridade/rep2 pid=15509
+2026-10-19T02:13:36-03:00 [info ] amostrador encerrado (119 amostras de sistema)
+2026-10-19T02:13:36-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:13:42-03:00 [info ] subindo 2 worker(s) de carga tipo=cpu motor=stress-ng perfil=prioridade
+2026-10-19T02:13:42-03:00 [info ] carga concorrente ativa em grupo unico com 2 worker(s)
+2026-10-19T02:13:42-03:00 [info ] conferencia: pid 16250 (carga) afinidade=0-3;nice=19
+2026-10-19T02:13:42-03:00 [info ] [19] contencao-2__mitigacao-prioridade rep3  chrt -f 20 taskset -c 0,1,2,3
+2026-10-19T02:13:42-03:00 [info ] conferencia: pid 16297 (servidor) afinidade=0-3;politica=SCHED_FIFO;prioridade=20
+2026-10-19T02:13:42-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-2__mitigacao-prioridade/rep3 pid=16297
+2026-10-19T02:14:07-03:00 [info ] amostrador encerrado (120 amostras de sistema)
+2026-10-19T02:14:07-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:14:12-03:00 [info ] subindo 2 worker(s) de carga tipo=cpu motor=stress-ng perfil=isolamento
+2026-10-19T02:14:13-03:00 [info ] carga concorrente ativa em grupo unico com 2 worker(s)
+2026-10-19T02:14:13-03:00 [info ] conferencia: pid 17073 (carga) afinidade=2-3
+2026-10-19T02:14:13-03:00 [info ] [20] contencao-2__mitigacao-isolamento rep3  taskset -c 0,1
+2026-10-19T02:14:13-03:00 [info ] conferencia: pid 17117 (servidor) afinidade=0-1
+2026-10-19T02:14:13-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-2__mitigacao-isolamento/rep3 pid=17117
+2026-10-19T02:14:38-03:00 [info ] amostrador encerrado (119 amostras de sistema)
+2026-10-19T02:14:38-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:14:43-03:00 [info ] subindo 4 worker(s) de carga tipo=cpu motor=stress-ng perfil=afinidade
+2026-10-19T02:14:44-03:00 [info ] carga concorrente ativa em grupo unico com 4 worker(s)
+2026-10-19T02:14:44-03:00 [info ] conferencia: pid 17846 (carga) afinidade=0-3
+2026-10-19T02:14:44-03:00 [info ] [21] contencao-4__mitigacao-afinidade rep3  taskset -c 0,1
+2026-10-19T02:14:44-03:00 [info ] conferencia: pid 17894 (servidor) afinidade=0-1
+2026-10-19T02:14:44-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-4__mitigacao-afinidade/rep3 pid=17894
+2026-10-19T02:15:09-03:00 [info ] amostrador encerrado (119 amostras de sistema)
+2026-10-19T02:15:09-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:15:14-03:00 [info ] subindo 4 worker(s) de carga tipo=cpu motor=stress-ng perfil=cpu_max
+2026-10-19T02:15:15-03:00 [info ] carga concorrente ativa em grupo unico com 4 worker(s)
+2026-10-19T02:15:15-03:00 [info ] conferencia: pid 18622 (carga) afinidade=0-3;cpu.max=200000 100000
+2026-10-19T02:15:15-03:00 [info ] [22] contencao-4__mitigacao-cpu_max rep1  taskset -c 0,1,2,3
+2026-10-19T02:15:15-03:00 [info ] conferencia: pid 18685 (servidor) afinidade=0-3
+2026-10-19T02:15:15-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-4__mitigacao-cpu_max/rep1 pid=18685 cgroup=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p18622-i31914.scope
+2026-10-19T02:15:40-03:00 [info ] amostrador encerrado (120 amostras de sistema)
+2026-10-19T02:15:40-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:15:45-03:00 [info ] subindo 8 worker(s) de carga tipo=cpu motor=stress-ng perfil=nenhuma
+2026-10-19T02:15:46-03:00 [info ] carga concorrente ativa em grupo unico com 8 worker(s)
+2026-10-19T02:15:46-03:00 [info ] conferencia: pid 19539 (carga) afinidade=0-3
+2026-10-19T02:15:46-03:00 [info ] [23] contencao-8__mitigacao-nenhuma rep1  taskset -c 0,1,2,3
+2026-10-19T02:15:46-03:00 [info ] conferencia: pid 19600 (servidor) afinidade=0-3
+2026-10-19T02:15:46-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-8__mitigacao-nenhuma/rep1 pid=19600
+2026-10-19T02:16:11-03:00 [info ] amostrador encerrado (119 amostras de sistema)
+2026-10-19T02:16:11-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:16:16-03:00 [info ] subindo 4 worker(s) de carga tipo=cpu motor=stress-ng perfil=prioridade
+2026-10-19T02:16:17-03:00 [info ] carga concorrente ativa em grupo unico com 4 worker(s)
+2026-10-19T02:16:17-03:00 [info ] conferencia: pid 20333 (carga) afinidade=0-3;nice=19
+2026-10-19T02:16:17-03:00 [info ] [24] contencao-4__mitigacao-prioridade rep3  chrt -f 20 taskset -c 0,1,2,3
+2026-10-19T02:16:17-03:00 [info ] conferencia: pid 20384 (servidor) afinidade=0-3;politica=SCHED_FIFO;prioridade=20
+2026-10-19T02:16:17-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-4__mitigacao-prioridade/rep3 pid=20384
+2026-10-19T02:16:42-03:00 [info ] amostrador encerrado (120 amostras de sistema)
+2026-10-19T02:16:42-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:16:47-03:00 [info ] subindo 4 worker(s) de carga tipo=cpu motor=stress-ng perfil=cpu_weight
+2026-10-19T02:16:48-03:00 [info ] carga concorrente ativa em grupo unico com 4 worker(s)
+2026-10-19T02:16:48-03:00 [info ] conferencia: pid 21159 (carga) afinidade=0-3;cpu.weight=1
+2026-10-19T02:16:48-03:00 [info ] [25] contencao-4__mitigacao-cpu_weight rep3  systemd-run --user --scope --quiet --collect --expand-environment=no -p CPUWeight=10000 -- taskset -c 0,1,2,3
+2026-10-19T02:16:48-03:00 [info ] conferencia: pid 21224 (servidor) afinidade=0-3;cpu.weight=10000
+2026-10-19T02:16:48-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-4__mitigacao-cpu_weight/rep3 pid=21224 cgroup=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p21159-i37005.scope
+2026-10-19T02:17:13-03:00 [info ] amostrador encerrado (118 amostras de sistema)
+2026-10-19T02:17:13-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:17:18-03:00 [info ] [26] contencao-0__mitigacao-nenhuma rep1  taskset -c 0,1,2,3
+2026-10-19T02:17:18-03:00 [info ] conferencia: pid 22057 (servidor) afinidade=0-3
+2026-10-19T02:17:18-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-0__mitigacao-nenhuma/rep1 pid=22057
+2026-10-19T02:17:43-03:00 [info ] amostrador encerrado (120 amostras de sistema)
+2026-10-19T02:17:49-03:00 [info ] subindo 4 worker(s) de carga tipo=cpu motor=stress-ng perfil=isolamento
+2026-10-19T02:17:49-03:00 [info ] carga concorrente ativa em grupo unico com 4 worker(s)
+2026-10-19T02:17:49-03:00 [info ] conferencia: pid 22772 (carga) afinidade=2-3
+2026-10-19T02:17:49-03:00 [info ] [27] contencao-4__mitigacao-isolamento rep1  taskset -c 0,1
+2026-10-19T02:17:49-03:00 [info ] conferencia: pid 22820 (servidor) afinidade=0-1
+2026-10-19T02:17:49-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-4__mitigacao-isolamento/rep1 pid=22820
+2026-10-19T02:18:14-03:00 [info ] amostrador encerrado (120 amostras de sistema)
+2026-10-19T02:18:14-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:18:19-03:00 [info ] subindo 4 worker(s) de carga tipo=cpu motor=stress-ng perfil=cpu_weight
+2026-10-19T02:18:20-03:00 [info ] carga concorrente ativa em grupo unico com 4 worker(s)
+2026-10-19T02:18:20-03:00 [info ] conferencia: pid 23555 (carga) afinidade=0-3;cpu.weight=1
+2026-10-19T02:18:20-03:00 [info ] [28] contencao-4__mitigacao-cpu_weight rep1  systemd-run --user --scope --quiet --collect --expand-environment=no -p CPUWeight=10000 -- taskset -c 0,1,2,3
+2026-10-19T02:18:20-03:00 [info ] conferencia: pid 23620 (servidor) afinidade=0-3;cpu.weight=10000
+2026-10-19T02:18:21-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-4__mitigacao-cpu_weight/rep1 pid=23620 cgroup=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p23555-i38023.scope
+2026-10-19T02:18:45-03:00 [info ] amostrador encerrado (118 amostras de sistema)
+2026-10-19T02:18:46-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:18:51-03:00 [info ] subindo 8 worker(s) de carga tipo=cpu motor=stress-ng perfil=prioridade
+2026-10-19T02:18:51-03:00 [info ] carga concorrente ativa em grupo unico com 8 worker(s)
+2026-10-19T02:18:51-03:00 [info ] conferencia: pid 24477 (carga) afinidade=0-3;nice=19
+2026-10-19T02:18:51-03:00 [info ] [29] contencao-8__mitigacao-prioridade rep2  chrt -f 20 taskset -c 0,1,2,3
+2026-10-19T02:18:51-03:00 [info ] conferencia: pid 24541 (servidor) afinidade=0-3;politica=SCHED_FIFO;prioridade=20
+2026-10-19T02:18:51-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-8__mitigacao-prioridade/rep2 pid=24541
+2026-10-19T02:19:16-03:00 [info ] amostrador encerrado (120 amostras de sistema)
+2026-10-19T02:19:17-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:19:22-03:00 [info ] subindo 2 worker(s) de carga tipo=cpu motor=stress-ng perfil=afinidade
+2026-10-19T02:19:22-03:00 [info ] carga concorrente ativa em grupo unico com 2 worker(s)
+2026-10-19T02:19:22-03:00 [info ] conferencia: pid 25283 (carga) afinidade=0-3
+2026-10-19T02:19:22-03:00 [info ] [30] contencao-2__mitigacao-afinidade rep3  taskset -c 0,1
+2026-10-19T02:19:22-03:00 [info ] conferencia: pid 25327 (servidor) afinidade=0-1
+2026-10-19T02:19:22-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-2__mitigacao-afinidade/rep3 pid=25327
+2026-10-19T02:19:47-03:00 [info ] amostrador encerrado (120 amostras de sistema)
+2026-10-19T02:19:47-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:19:52-03:00 [info ] subindo 2 worker(s) de carga tipo=cpu motor=stress-ng perfil=cpu_weight
+2026-10-19T02:19:53-03:00 [info ] carga concorrente ativa em grupo unico com 2 worker(s)
+2026-10-19T02:19:53-03:00 [info ] conferencia: pid 26095 (carga) afinidade=0-3;cpu.weight=1
+2026-10-19T02:19:53-03:00 [info ] [31] contencao-2__mitigacao-cpu_weight rep1  systemd-run --user --scope --quiet --collect --expand-environment=no -p CPUWeight=10000 -- taskset -c 0,1,2,3
+2026-10-19T02:19:53-03:00 [info ] conferencia: pid 26156 (servidor) afinidade=0-3;cpu.weight=10000
+2026-10-19T02:19:54-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-2__mitigacao-cpu_weight/rep1 pid=26156 cgroup=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p26095-i39030.scope
+2026-10-19T02:20:18-03:00 [info ] amostrador encerrado (119 amostras de sistema)
+2026-10-19T02:20:19-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:20:24-03:00 [info ] subindo 4 worker(s) de carga tipo=cpu motor=stress-ng perfil=isolamento
+2026-10-19T02:20:24-03:00 [info ] carga concorrente ativa em grupo unico com 4 worker(s)
+2026-10-19T02:20:24-03:00 [info ] conferencia: pid 27019 (carga) afinidade=2-3
+2026-10-19T02:20:24-03:00 [info ] [32] contencao-4__mitigacao-isolamento rep3  taskset -c 0,1
+2026-10-19T02:20:24-03:00 [info ] conferencia: pid 27072 (servidor) afinidade=0-1
+2026-10-19T02:20:24-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-4__mitigacao-isolamento/rep3 pid=27072
+2026-10-19T02:20:49-03:00 [info ] amostrador encerrado (120 amostras de sistema)
+2026-10-19T02:20:50-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:20:55-03:00 [info ] subindo 2 worker(s) de carga tipo=cpu motor=stress-ng perfil=isolamento
+2026-10-19T02:20:55-03:00 [info ] carga concorrente ativa em grupo unico com 2 worker(s)
+2026-10-19T02:20:55-03:00 [info ] conferencia: pid 27806 (carga) afinidade=2-3
+2026-10-19T02:20:55-03:00 [info ] [33] contencao-2__mitigacao-isolamento rep2  taskset -c 0,1
+2026-10-19T02:20:55-03:00 [info ] conferencia: pid 27850 (servidor) afinidade=0-1
+2026-10-19T02:20:55-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-2__mitigacao-isolamento/rep2 pid=27850
+2026-10-19T02:21:20-03:00 [info ] amostrador encerrado (120 amostras de sistema)
+2026-10-19T02:21:20-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:21:25-03:00 [info ] subindo 8 worker(s) de carga tipo=cpu motor=stress-ng perfil=cpu_weight
+2026-10-19T02:21:26-03:00 [info ] carga concorrente ativa em grupo unico com 8 worker(s)
+2026-10-19T02:21:26-03:00 [info ] conferencia: pid 28583 (carga) afinidade=0-3;cpu.weight=1
+2026-10-19T02:21:26-03:00 [info ] [34] contencao-8__mitigacao-cpu_weight rep1  systemd-run --user --scope --quiet --collect --expand-environment=no -p CPUWeight=10000 -- taskset -c 0,1,2,3
+2026-10-19T02:21:26-03:00 [info ] conferencia: pid 28656 (servidor) afinidade=0-3;cpu.weight=10000
+2026-10-19T02:21:26-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-8__mitigacao-cpu_weight/rep1 pid=28656 cgroup=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p28583-i44356.scope
+2026-10-19T02:21:51-03:00 [info ] amostrador encerrado (119 amostras de sistema)
+2026-10-19T02:21:52-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:21:57-03:00 [info ] subindo 2 worker(s) de carga tipo=cpu motor=stress-ng perfil=prioridade
+2026-10-19T02:21:57-03:00 [info ] carga concorrente ativa em grupo unico com 2 worker(s)
+2026-10-19T02:21:57-03:00 [info ] conferencia: pid 29516 (carga) afinidade=0-3;nice=19
+2026-10-19T02:21:57-03:00 [info ] [35] contencao-2__mitigacao-prioridade rep2  chrt -f 20 taskset -c 0,1,2,3
+2026-10-19T02:21:57-03:00 [info ] conferencia: pid 29563 (servidor) afinidade=0-3;politica=SCHED_FIFO;prioridade=20
+2026-10-19T02:21:57-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-2__mitigacao-prioridade/rep2 pid=29563
+2026-10-19T02:22:22-03:00 [info ] amostrador encerrado (120 amostras de sistema)
+2026-10-19T02:22:22-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:22:27-03:00 [info ] subindo 8 worker(s) de carga tipo=cpu motor=stress-ng perfil=prioridade
+2026-10-19T02:22:28-03:00 [info ] carga concorrente ativa em grupo unico com 8 worker(s)
+2026-10-19T02:22:28-03:00 [info ] conferencia: pid 30307 (carga) afinidade=0-3;nice=19
+2026-10-19T02:22:28-03:00 [info ] [36] contencao-8__mitigacao-prioridade rep1  chrt -f 20 taskset -c 0,1,2,3
+2026-10-19T02:22:28-03:00 [info ] conferencia: pid 30371 (servidor) afinidade=0-3;politica=SCHED_FIFO;prioridade=20
+2026-10-19T02:22:28-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-8__mitigacao-prioridade/rep1 pid=30371
+2026-10-19T02:22:53-03:00 [info ] amostrador encerrado (120 amostras de sistema)
+2026-10-19T02:22:53-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:22:59-03:00 [info ] subindo 4 worker(s) de carga tipo=cpu motor=stress-ng perfil=nenhuma
+2026-10-19T02:22:59-03:00 [info ] carga concorrente ativa em grupo unico com 4 worker(s)
+2026-10-19T02:22:59-03:00 [info ] conferencia: pid 31146 (carga) afinidade=0-3
+2026-10-19T02:22:59-03:00 [info ] [37] contencao-4__mitigacao-nenhuma rep2  taskset -c 0,1,2,3
+2026-10-19T02:22:59-03:00 [info ] conferencia: pid 31194 (servidor) afinidade=0-3
+2026-10-19T02:22:59-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-4__mitigacao-nenhuma/rep2 pid=31194
+2026-10-19T02:23:24-03:00 [info ] amostrador encerrado (121 amostras de sistema)
+2026-10-19T02:23:24-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:23:29-03:00 [info ] subindo 4 worker(s) de carga tipo=cpu motor=stress-ng perfil=prioridade
+2026-10-19T02:23:30-03:00 [info ] carga concorrente ativa em grupo unico com 4 worker(s)
+2026-10-19T02:23:30-03:00 [info ] conferencia: pid 31934 (carga) afinidade=0-3;nice=19
+2026-10-19T02:23:30-03:00 [info ] [38] contencao-4__mitigacao-prioridade rep1  chrt -f 20 taskset -c 0,1,2,3
+2026-10-19T02:23:30-03:00 [info ] conferencia: pid 31990 (servidor) afinidade=0-3;politica=SCHED_FIFO;prioridade=20
+2026-10-19T02:23:30-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-4__mitigacao-prioridade/rep1 pid=31990
+2026-10-19T02:23:55-03:00 [info ] amostrador encerrado (120 amostras de sistema)
+2026-10-19T02:23:55-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:24:01-03:00 [info ] subindo 8 worker(s) de carga tipo=cpu motor=stress-ng perfil=isolamento
+2026-10-19T02:24:01-03:00 [info ] carga concorrente ativa em grupo unico com 8 worker(s)
+2026-10-19T02:24:01-03:00 [info ] conferencia: pid 32735 (carga) afinidade=2-3
+2026-10-19T02:24:01-03:00 [info ] [39] contencao-8__mitigacao-isolamento rep1  taskset -c 0,1
+2026-10-19T02:24:01-03:00 [info ] conferencia: pid 32796 (servidor) afinidade=0-1
+2026-10-19T02:24:01-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-8__mitigacao-isolamento/rep1 pid=32796
+2026-10-19T02:24:26-03:00 [info ] amostrador encerrado (120 amostras de sistema)
+2026-10-19T02:24:26-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:24:32-03:00 [info ] subindo 4 worker(s) de carga tipo=cpu motor=stress-ng perfil=cpu_max
+2026-10-19T02:24:32-03:00 [info ] carga concorrente ativa em grupo unico com 4 worker(s)
+2026-10-19T02:24:32-03:00 [info ] conferencia: pid 33529 (carga) afinidade=0-3;cpu.max=200000 100000
+2026-10-19T02:24:32-03:00 [info ] [40] contencao-4__mitigacao-cpu_max rep3  taskset -c 0,1,2,3
+2026-10-19T02:24:32-03:00 [info ] conferencia: pid 33592 (servidor) afinidade=0-3
+2026-10-19T02:24:32-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-4__mitigacao-cpu_max/rep3 pid=33592 cgroup=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p33529-i46624.scope
+2026-10-19T02:24:57-03:00 [info ] amostrador encerrado (120 amostras de sistema)
+2026-10-19T02:24:58-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:25:03-03:00 [info ] subindo 8 worker(s) de carga tipo=cpu motor=stress-ng perfil=cpu_max
+2026-10-19T02:25:03-03:00 [info ] carga concorrente ativa em grupo unico com 8 worker(s)
+2026-10-19T02:25:03-03:00 [info ] conferencia: pid 34446 (carga) afinidade=0-3;cpu.max=200000 100000
+2026-10-19T02:25:03-03:00 [info ] [41] contencao-8__mitigacao-cpu_max rep2  taskset -c 0,1,2,3
+2026-10-19T02:25:03-03:00 [info ] conferencia: pid 34517 (servidor) afinidade=0-3
+2026-10-19T02:25:03-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-8__mitigacao-cpu_max/rep2 pid=34517 cgroup=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p34446-i51639.scope
+2026-10-19T02:25:29-03:00 [info ] amostrador encerrado (119 amostras de sistema)
+2026-10-19T02:25:29-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:25:34-03:00 [info ] subindo 4 worker(s) de carga tipo=cpu motor=stress-ng perfil=isolamento
+2026-10-19T02:25:34-03:00 [info ] carga concorrente ativa em grupo unico com 4 worker(s)
+2026-10-19T02:25:34-03:00 [info ] conferencia: pid 35365 (carga) afinidade=2-3
+2026-10-19T02:25:34-03:00 [info ] [42] contencao-4__mitigacao-isolamento rep2  taskset -c 0,1
+2026-10-19T02:25:34-03:00 [info ] conferencia: pid 35418 (servidor) afinidade=0-1
+2026-10-19T02:25:34-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-4__mitigacao-isolamento/rep2 pid=35418
+2026-10-19T02:25:59-03:00 [info ] amostrador encerrado (121 amostras de sistema)
+2026-10-19T02:26:00-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:26:05-03:00 [info ] subindo 2 worker(s) de carga tipo=cpu motor=stress-ng perfil=cpu_weight
+2026-10-19T02:26:05-03:00 [info ] carga concorrente ativa em grupo unico com 2 worker(s)
+2026-10-19T02:26:05-03:00 [info ] conferencia: pid 36191 (carga) afinidade=0-3;cpu.weight=1
+2026-10-19T02:26:05-03:00 [info ] [43] contencao-2__mitigacao-cpu_weight rep3  systemd-run --user --scope --quiet --collect --expand-environment=no -p CPUWeight=10000 -- taskset -c 0,1,2,3
+2026-10-19T02:26:06-03:00 [info ] conferencia: pid 36252 (servidor) afinidade=0-3;cpu.weight=10000
+2026-10-19T02:26:06-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-2__mitigacao-cpu_weight/rep3 pid=36252 cgroup=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p36191-i47539.scope
+2026-10-19T02:26:31-03:00 [info ] amostrador encerrado (118 amostras de sistema)
+2026-10-19T02:26:31-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:26:36-03:00 [info ] subindo 4 worker(s) de carga tipo=cpu motor=stress-ng perfil=nenhuma
+2026-10-19T02:26:36-03:00 [info ] carga concorrente ativa em grupo unico com 4 worker(s)
+2026-10-19T02:26:36-03:00 [info ] conferencia: pid 37106 (carga) afinidade=0-3
+2026-10-19T02:26:36-03:00 [info ] [44] contencao-4__mitigacao-nenhuma rep3  taskset -c 0,1,2,3
+2026-10-19T02:26:37-03:00 [info ] conferencia: pid 37154 (servidor) afinidade=0-3
+2026-10-19T02:26:37-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-4__mitigacao-nenhuma/rep3 pid=37154
+2026-10-19T02:27:01-03:00 [info ] amostrador encerrado (119 amostras de sistema)
+2026-10-19T02:27:02-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:27:07-03:00 [info ] subindo 8 worker(s) de carga tipo=cpu motor=stress-ng perfil=cpu_max
+2026-10-19T02:27:07-03:00 [info ] carga concorrente ativa em grupo unico com 8 worker(s)
+2026-10-19T02:27:07-03:00 [info ] conferencia: pid 37886 (carga) afinidade=0-3;cpu.max=200000 100000
+2026-10-19T02:27:07-03:00 [info ] [45] contencao-8__mitigacao-cpu_max rep3  taskset -c 0,1,2,3
+2026-10-19T02:27:07-03:00 [info ] conferencia: pid 37957 (servidor) afinidade=0-3
+2026-10-19T02:27:07-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-8__mitigacao-cpu_max/rep3 pid=37957 cgroup=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p37886-i48468.scope
+2026-10-19T02:27:33-03:00 [info ] amostrador encerrado (119 amostras de sistema)
+2026-10-19T02:27:33-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:27:38-03:00 [info ] subindo 8 worker(s) de carga tipo=cpu motor=stress-ng perfil=prioridade
+2026-10-19T02:27:38-03:00 [info ] carga concorrente ativa em grupo unico com 8 worker(s)
+2026-10-19T02:27:38-03:00 [info ] conferencia: pid 38806 (carga) afinidade=0-3;nice=19
+2026-10-19T02:27:39-03:00 [info ] [46] contencao-8__mitigacao-prioridade rep3  chrt -f 20 taskset -c 0,1,2,3
+2026-10-19T02:27:39-03:00 [info ] conferencia: pid 38870 (servidor) afinidade=0-3;politica=SCHED_FIFO;prioridade=20
+2026-10-19T02:27:39-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-8__mitigacao-prioridade/rep3 pid=38870
+2026-10-19T02:28:04-03:00 [info ] amostrador encerrado (119 amostras de sistema)
+2026-10-19T02:28:04-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:28:09-03:00 [info ] subindo 4 worker(s) de carga tipo=cpu motor=stress-ng perfil=afinidade
+2026-10-19T02:28:09-03:00 [info ] carga concorrente ativa em grupo unico com 4 worker(s)
+2026-10-19T02:28:09-03:00 [info ] conferencia: pid 39609 (carga) afinidade=0-3
+2026-10-19T02:28:09-03:00 [info ] [47] contencao-4__mitigacao-afinidade rep1  taskset -c 0,1
+2026-10-19T02:28:10-03:00 [info ] conferencia: pid 39657 (servidor) afinidade=0-1
+2026-10-19T02:28:10-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-4__mitigacao-afinidade/rep1 pid=39657
+2026-10-19T02:28:34-03:00 [info ] amostrador encerrado (118 amostras de sistema)
+2026-10-19T02:28:35-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:28:40-03:00 [info ] subindo 2 worker(s) de carga tipo=cpu motor=stress-ng perfil=nenhuma
+2026-10-19T02:28:40-03:00 [info ] carga concorrente ativa em grupo unico com 2 worker(s)
+2026-10-19T02:28:40-03:00 [info ] conferencia: pid 40385 (carga) afinidade=0-3
+2026-10-19T02:28:40-03:00 [info ] [48] contencao-2__mitigacao-nenhuma rep2  taskset -c 0,1,2,3
+2026-10-19T02:28:40-03:00 [info ] conferencia: pid 40429 (servidor) afinidade=0-3
+2026-10-19T02:28:40-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-2__mitigacao-nenhuma/rep2 pid=40429
+2026-10-19T02:29:05-03:00 [info ] amostrador encerrado (119 amostras de sistema)
+2026-10-19T02:29:05-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:29:10-03:00 [info ] subindo 4 worker(s) de carga tipo=cpu motor=stress-ng perfil=cpu_weight
+2026-10-19T02:29:11-03:00 [info ] carga concorrente ativa em grupo unico com 4 worker(s)
+2026-10-19T02:29:11-03:00 [info ] conferencia: pid 41193 (carga) afinidade=0-3;cpu.weight=1
+2026-10-19T02:29:11-03:00 [info ] [49] contencao-4__mitigacao-cpu_weight rep2  systemd-run --user --scope --quiet --collect --expand-environment=no -p CPUWeight=10000 -- taskset -c 0,1,2,3
+2026-10-19T02:29:11-03:00 [info ] conferencia: pid 41258 (servidor) afinidade=0-3;cpu.weight=10000
+2026-10-19T02:29:12-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-4__mitigacao-cpu_weight/rep2 pid=41258 cgroup=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p41193-i54796.scope
+2026-10-19T02:29:36-03:00 [info ] amostrador encerrado (118 amostras de sistema)
+2026-10-19T02:29:37-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:29:42-03:00 [info ] subindo 8 worker(s) de carga tipo=cpu motor=stress-ng perfil=cpu_weight
+2026-10-19T02:29:42-03:00 [info ] carga concorrente ativa em grupo unico com 8 worker(s)
+2026-10-19T02:29:42-03:00 [info ] conferencia: pid 42112 (carga) afinidade=0-3;cpu.weight=1
+2026-10-19T02:29:42-03:00 [info ] [50] contencao-8__mitigacao-cpu_weight rep3  systemd-run --user --scope --quiet --collect --expand-environment=no -p CPUWeight=10000 -- taskset -c 0,1,2,3
+2026-10-19T02:29:43-03:00 [info ] conferencia: pid 42185 (servidor) afinidade=0-3;cpu.weight=10000
+2026-10-19T02:29:43-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-8__mitigacao-cpu_weight/rep3 pid=42185 cgroup=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p42112-i59109.scope
+2026-10-19T02:30:07-03:00 [info ] amostrador encerrado (117 amostras de sistema)
+2026-10-19T02:30:08-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:30:13-03:00 [info ] subindo 2 worker(s) de carga tipo=cpu motor=stress-ng perfil=nenhuma
+2026-10-19T02:30:13-03:00 [info ] carga concorrente ativa em grupo unico com 2 worker(s)
+2026-10-19T02:30:13-03:00 [info ] conferencia: pid 43036 (carga) afinidade=0-3
+2026-10-19T02:30:13-03:00 [info ] [51] contencao-2__mitigacao-nenhuma rep1  taskset -c 0,1,2,3
+2026-10-19T02:30:13-03:00 [info ] conferencia: pid 43080 (servidor) afinidade=0-3
+2026-10-19T02:30:13-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-2__mitigacao-nenhuma/rep1 pid=43080
+2026-10-19T02:30:38-03:00 [info ] amostrador encerrado (121 amostras de sistema)
+2026-10-19T02:30:39-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:30:44-03:00 [info ] subindo 8 worker(s) de carga tipo=cpu motor=stress-ng perfil=isolamento
+2026-10-19T02:30:44-03:00 [info ] carga concorrente ativa em grupo unico com 8 worker(s)
+2026-10-19T02:30:44-03:00 [info ] conferencia: pid 43818 (carga) afinidade=2-3
+2026-10-19T02:30:44-03:00 [info ] [52] contencao-8__mitigacao-isolamento rep2  taskset -c 0,1
+2026-10-19T02:30:44-03:00 [info ] conferencia: pid 43881 (servidor) afinidade=0-1
+2026-10-19T02:30:44-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-8__mitigacao-isolamento/rep2 pid=43881
+2026-10-19T02:31:10-03:00 [info ] amostrador encerrado (120 amostras de sistema)
+2026-10-19T02:31:10-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:31:15-03:00 [info ] subindo 2 worker(s) de carga tipo=cpu motor=stress-ng perfil=cpu_max
+2026-10-19T02:31:15-03:00 [info ] carga concorrente ativa em grupo unico com 2 worker(s)
+2026-10-19T02:31:15-03:00 [info ] conferencia: pid 44612 (carga) afinidade=0-3;cpu.max=200000 100000
+2026-10-19T02:31:15-03:00 [info ] [53] contencao-2__mitigacao-cpu_max rep1  taskset -c 0,1,2,3
+2026-10-19T02:31:15-03:00 [info ] conferencia: pid 44673 (servidor) afinidade=0-3
+2026-10-19T02:31:16-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-2__mitigacao-cpu_max/rep1 pid=44673 cgroup=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p44612-i60433.scope
+2026-10-19T02:31:41-03:00 [info ] amostrador encerrado (120 amostras de sistema)
+2026-10-19T02:31:41-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:31:46-03:00 [info ] [54] contencao-0__mitigacao-nenhuma rep2  taskset -c 0,1,2,3
+2026-10-19T02:31:46-03:00 [info ] conferencia: pid 45508 (servidor) afinidade=0-3
+2026-10-19T02:31:46-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-0__mitigacao-nenhuma/rep2 pid=45508
+2026-10-19T02:32:11-03:00 [info ] amostrador encerrado (120 amostras de sistema)
+2026-10-19T02:32:16-03:00 [info ] subindo 2 worker(s) de carga tipo=cpu motor=stress-ng perfil=cpu_max
+2026-10-19T02:32:17-03:00 [info ] carga concorrente ativa em grupo unico com 2 worker(s)
+2026-10-19T02:32:17-03:00 [info ] conferencia: pid 46250 (carga) afinidade=0-3;cpu.max=200000 100000
+2026-10-19T02:32:17-03:00 [info ] [55] contencao-2__mitigacao-cpu_max rep2  taskset -c 0,1,2,3
+2026-10-19T02:32:17-03:00 [info ] conferencia: pid 46311 (servidor) afinidade=0-3
+2026-10-19T02:32:17-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-2__mitigacao-cpu_max/rep2 pid=46311 cgroup=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p46250-i57028.scope
+2026-10-19T02:32:42-03:00 [info ] amostrador encerrado (119 amostras de sistema)
+2026-10-19T02:32:42-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:32:47-03:00 [info ] subindo 8 worker(s) de carga tipo=cpu motor=stress-ng perfil=afinidade
+2026-10-19T02:32:48-03:00 [info ] carga concorrente ativa em grupo unico com 8 worker(s)
+2026-10-19T02:32:48-03:00 [info ] conferencia: pid 47160 (carga) afinidade=0-3
+2026-10-19T02:32:48-03:00 [info ] [56] contencao-8__mitigacao-afinidade rep2  taskset -c 0,1
+2026-10-19T02:32:48-03:00 [info ] conferencia: pid 47216 (servidor) afinidade=0-1
+2026-10-19T02:32:48-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-8__mitigacao-afinidade/rep2 pid=47216
+2026-10-19T02:33:13-03:00 [info ] amostrador encerrado (119 amostras de sistema)
+2026-10-19T02:33:13-03:00 [info ] carga concorrente encerrada
+2026-10-19T02:33:18-03:00 [info ] subindo 4 worker(s) de carga tipo=cpu motor=stress-ng perfil=cpu_max
+2026-10-19T02:33:19-03:00 [info ] carga concorrente ativa em grupo unico com 4 worker(s)
+2026-10-19T02:33:19-03:00 [info ] conferencia: pid 47948 (carga) afinidade=0-3;cpu.max=200000 100000
+2026-10-19T02:33:19-03:00 [info ] [57] contencao-4__mitigacao-cpu_max rep2  taskset -c 0,1,2,3
+2026-10-19T02:33:19-03:00 [info ] conferencia: pid 48011 (servidor) afinidade=0-3
+2026-10-19T02:33:19-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/contencao-4__mitigacao-cpu_max/rep2 pid=48011 cgroup=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p47948-i62288.scope
+2026-10-19T02:33:44-03:00 [info ] amostrador encerrado (120 amostras de sistema)
+2026-10-19T02:33:44-03:00 [info ] carga concorrente encerrada
+
+== Rodada concluida
+2026-10-19T02:33:44-03:00 [info ] execucoes no plano : 57
+2026-10-19T02:33:44-03:00 [info ] executadas         : 57
+2026-10-19T02:33:44-03:00 [info ] tempo total        : 29m19s
+2026-10-19T02:33:44-03:00 [info ] dados em /home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7
+2026-10-19T02:33:44-03:00 [aviso] o ambiente mudou durante a rodada; compare os manifestos:
+2026-10-19T02:33:44-03:00 [aviso]   diff <(jq -S . '/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/manifesto-inicial.json') <(jq -S . '/home/so/projeto-so/data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7/manifesto-final.json')
+2026-10-19T02:33:44-03:00 [info ] analise: make analisar

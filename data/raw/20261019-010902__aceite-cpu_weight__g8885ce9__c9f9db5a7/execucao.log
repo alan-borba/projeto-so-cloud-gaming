@@ -1,0 +1,45 @@
+
+== Rodada 20261019-010902__aceite-cpu_weight__g8885ce9__c9f9db5a7
+2026-10-19T01:09:02-03:00 [info ] projeto        : Contencao de CPU em servidor de Cloud Gaming (piloto) (desenho v2)
+2026-10-19T01:09:02-03:00 [info ] configuracao   : config/piloto.yaml
+2026-10-19T01:09:02-03:00 [info ] particao       : CPUs 0,1,2,3
+2026-10-19T01:09:02-03:00 [info ] servidor       : CPUs 0,1
+2026-10-19T01:09:02-03:00 [info ] carga isolada  : CPUs 2,3
+2026-10-19T01:09:02-03:00 [info ] instrumentacao : CPUs 4,5
+2026-10-19T01:09:02-03:00 [info ] workload       : 60 fps, 10.0 ms de trabalho, 20s + 5s de aquecimento
+2026-10-19T01:09:02-03:00 [aviso] a arvore do git tem mudancas nao comitadas; o run_id nao identifica o codigo com precisao
+2026-10-19T01:09:02-03:00 [info ] calibracao unica: render=32, encode=4 iteracoes
+2026-10-19T01:09:02-03:00 [info ] subindo 4 worker(s) de carga tipo=cpu motor=stress-ng perfil=cpu_weight
+2026-10-19T01:09:03-03:00 [info ] carga concorrente ativa em grupo unico com 4 worker(s)
+2026-10-19T01:09:03-03:00 [info ] conferencia: pid 14503 (carga) afinidade=0-3;cpu.weight=1
+2026-10-19T01:09:03-03:00 [info ] [25] contencao-4__mitigacao-cpu_weight rep3  systemd-run --user --scope --quiet --collect --expand-environment=no -p CPUWeight=10000 -- taskset -c 0,1,2,3
+2026-10-19T01:09:03-03:00 [info ] conferencia: pid 14579 (servidor) afinidade=0-3;cpu.weight=10000
+2026-10-19T01:09:03-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-010902__aceite-cpu_weight__g8885ce9__c9f9db5a7/contencao-4__mitigacao-cpu_weight/rep3 pid=14579 cgroup=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p14503-i29684.scope
+2026-10-19T01:09:28-03:00 [info ] amostrador encerrado (95 amostras de sistema)
+2026-10-19T01:09:28-03:00 [info ] carga concorrente encerrada
+2026-10-19T01:09:33-03:00 [info ] subindo 4 worker(s) de carga tipo=cpu motor=stress-ng perfil=cpu_weight
+2026-10-19T01:09:34-03:00 [info ] carga concorrente ativa em grupo unico com 4 worker(s)
+2026-10-19T01:09:34-03:00 [info ] conferencia: pid 15493 (carga) afinidade=0-3;cpu.weight=1
+2026-10-19T01:09:34-03:00 [info ] [28] contencao-4__mitigacao-cpu_weight rep1  systemd-run --user --scope --quiet --collect --expand-environment=no -p CPUWeight=10000 -- taskset -c 0,1,2,3
+2026-10-19T01:09:35-03:00 [info ] conferencia: pid 15560 (servidor) afinidade=0-3;cpu.weight=10000
+2026-10-19T01:09:35-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-010902__aceite-cpu_weight__g8885ce9__c9f9db5a7/contencao-4__mitigacao-cpu_weight/rep1 pid=15560 cgroup=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p15493-i30152.scope
+2026-10-19T01:09:59-03:00 [info ] amostrador encerrado (95 amostras de sistema)
+2026-10-19T01:09:59-03:00 [info ] carga concorrente encerrada
+2026-10-19T01:10:04-03:00 [info ] subindo 4 worker(s) de carga tipo=cpu motor=stress-ng perfil=cpu_weight
+2026-10-19T01:10:05-03:00 [info ] carga concorrente ativa em grupo unico com 4 worker(s)
+2026-10-19T01:10:05-03:00 [info ] conferencia: pid 16278 (carga) afinidade=0-3;cpu.weight=1
+2026-10-19T01:10:05-03:00 [info ] [49] contencao-4__mitigacao-cpu_weight rep2  systemd-run --user --scope --quiet --collect --expand-environment=no -p CPUWeight=10000 -- taskset -c 0,1,2,3
+2026-10-19T01:10:05-03:00 [info ] conferencia: pid 16343 (servidor) afinidade=0-3;cpu.weight=10000
+2026-10-19T01:10:05-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261019-010902__aceite-cpu_weight__g8885ce9__c9f9db5a7/contencao-4__mitigacao-cpu_weight/rep2 pid=16343 cgroup=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p16278-i30631.scope
+2026-10-19T01:10:30-03:00 [info ] amostrador encerrado (101 amostras de sistema)
+2026-10-19T01:10:31-03:00 [info ] carga concorrente encerrada
+
+== Rodada concluida
+2026-10-19T01:10:31-03:00 [info ] execucoes no plano : 57
+2026-10-19T01:10:31-03:00 [info ] executadas         : 3
+2026-10-19T01:10:31-03:00 [info ] puladas pelo filtro: 54
+2026-10-19T01:10:31-03:00 [info ] tempo total        : 1m28s
+2026-10-19T01:10:31-03:00 [info ] dados em /home/so/projeto-so/data/raw/20261019-010902__aceite-cpu_weight__g8885ce9__c9f9db5a7
+2026-10-19T01:10:31-03:00 [aviso] o ambiente mudou durante a rodada; compare os manifestos:
+2026-10-19T01:10:31-03:00 [aviso]   diff <(jq -S . '/home/so/projeto-so/data/raw/20261019-010902__aceite-cpu_weight__g8885ce9__c9f9db5a7/manifesto-inicial.json') <(jq -S . '/home/so/projeto-so/data/raw/20261019-010902__aceite-cpu_weight__g8885ce9__c9f9db5a7/manifesto-final.json')
+2026-10-19T01:10:31-03:00 [info ] analise: make analisar

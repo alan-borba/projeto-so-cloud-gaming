@@ -1,0 +1,12 @@
+$
+7769
+7770
+7772
+7773
+# tipo=cpu
+# workers=4
+# motor=stress-ng
+# perfil=cpu_weight
+# cpus=todas
+# comando=stress-ng --cpu 1 --cpu-method matrixprod --timeout 0 --quiet
+# prefixo=systemd-run --user --scope --quiet --collect -p CPUWeight=1 -- taskset -c 0,1,2,3

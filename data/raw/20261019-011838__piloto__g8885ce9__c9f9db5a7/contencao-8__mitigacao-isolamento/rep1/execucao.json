@@ -1,0 +1,37 @@
+{
+  "ordem": 39,
+  "config_id": "contencao-8__mitigacao-isolamento",
+  "repeticao": 1,
+  "fatores": {
+    "contencao": 8,
+    "mitigacao": "isolamento"
+  },
+  "cpus": {
+    "particao": "0,1,2,3",
+    "servidor": "0,1",
+    "carga": "2,3"
+  },
+  "lancador": "taskset -c 0,1",
+  "calibracao": {
+    "iteracoes_render": 31,
+    "iteracoes_encode": 4
+  },
+  "mitigacao_conferida": {
+    "servidor": "afinidade=0-1",
+    "carga": "afinidade=2-3"
+  },
+  "perfil": {
+    "cota_carga_pct": "",
+    "peso_servidor": "",
+    "peso_carga": ""
+  },
+  "resultado": {
+    "estado": "ok",
+    "duracao": "26.3s",
+    "quadros": 1333,
+    "prazos_perdidos_pct": "5.06",
+    "temperatura_inicial_c": 0,
+    "temperatura_final_c": 0,
+    "observacao": ""
+  }
+}
