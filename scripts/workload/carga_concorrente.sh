@@ -132,7 +132,7 @@ iniciar_carga() {
 
   # Espera o coordenador e todos os workers aparecerem antes de seguir.
   local esperados=$(( workers + 1 ))
-  esperar_por 5 "[[ \$(grep -cE '^[0-9]+\$' '$pidfile' || echo 0) -ge $esperados ]]" \
+  esperar_por 5 "[[ \$(grep -cE '^[0-9]+\$' '$pidfile' || true) -ge $esperados ]]" \
     || log_aviso "nem todos os workers registraram pid a tempo"
 
   # Metadados da carga viajam junto com o pidfile para entrar nos dados brutos.
