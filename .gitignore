@@ -49,3 +49,6 @@ overleaf-entrega-completa.zip
 *~
 .idea/
 .vscode/
+
+# ---- Estado do hospedeiro salvo por fixar_host.sh (root, local) ---------
+config/host/
