@@ -1,0 +1,51 @@
+% Gerado por analysis/src/analise/tabelas.py. Nao editar a mao.
+\begin{table}[htb]
+\scriptsize
+\begin{minipage}[t]{0.485\textwidth}
+\centering
+\caption{Ambiente da coleta definitiva. Os valores observados em cada rodada ficam nos manifestos e nos registros do hospedeiro.}
+\label{tab:ambiente}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{4.3cm}}
+\toprule
+Item & Valor \\
+\midrule
+Hospedeiro & Intel Core i5-13450HX, 10 núcleos e 16 threads \\
+Memória do hospedeiro & 16 GiB \\
+Sistema do hospedeiro & Fedora 43 Workstation, kernel 7.2.15-100.fc43 \\
+Hipervisor & VirtualBox 7.2.14 \\
+CPUs do hospedeiro usadas pela VM & 0, 2, 4, 6, 8, 10 (um irmão SMT por núcleo de desempenho; SMT ligado) \\
+Sistema convidado & Fedora 43 Cloud Base, imagem oficial sem interface gráfica, kernel 7.2.11-100.fc43 \\
+Recursos da VM & 6 vCPUs, 4 GiB de memória, 20 GiB de disco \\
+Partição experimental & 0,1,2,3 \\
+Instrumentação & vCPUs 4,5, fora da partição \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.485\textwidth}
+\centering
+\caption{Desenho experimental. A ordem de execução é sorteada com semente fixa para que a deriva térmica do hospedeiro não se confunda com o efeito do tratamento.}
+\label{tab:desenho}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{4.3cm}}
+\toprule
+Item & Valor \\
+\midrule
+Fator: Contenção & 0, 2, 4, 8 \\
+Fator: Mitigação & sem mitigação, afinidade de CPU, isolamento de CPU, cota (cpu.max), peso (cpu.weight), prioridade (nice/RT) \\
+Configurações & 19 \\
+Repetições por configuração & 10 \\
+Execuções totais & 190 \\
+Ordem de execução & aleatorizada \\
+Semente da aleatorização & 20262 \\
+Janela medida & 60 s \\
+Aquecimento descartado & 10 s \\
+Resfriamento entre execuções & 20 s \\
+Taxa de quadros & 60 fps \\
+Custo alvo de CPU por quadro & 10,0 ms \\
+Iterações por quadro (renderização/codificação) & 32/4 \\
+Partição experimental & 0,1,2,3 \\
+Duração estimada & 294,5 min \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{table}

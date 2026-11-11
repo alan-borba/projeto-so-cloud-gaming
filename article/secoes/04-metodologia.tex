@@ -39,7 +39,7 @@ virtualização, controladores e versões dos programas.
   \label{fig:arquitetura}
 \end{figure}
 
-\input{tabelas/ambiente}
+\input{tabelas/ambiente-desenho}
 
 \subsection{Fatores, configurações e cargas}
 
@@ -55,8 +55,6 @@ impedir a carga de usá-las; o isolamento dá à carga as CPUs 2 e 3;
 período de 100~ms; \texttt{cpu.weight} põe servidor e carga em grupos com pesos
 10\,000 e 1; e o perfil de prioridade rebaixa a carga a \textit{nice} 19 e
 promove o servidor a \texttt{SCHED\_FIFO} com prioridade 20.
-
-\input{tabelas/desenho}
 
 O servidor, escrito em C, reproduz um laço temporal de jogo: a cada período,
 executa núcleos determinísticos de renderização e codificação, envia um pacote

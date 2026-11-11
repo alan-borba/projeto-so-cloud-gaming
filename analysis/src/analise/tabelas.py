@@ -168,8 +168,25 @@ def tabela_ambiente(manifesto: dict, destino: Path) -> Path:
     )
 
 
+LEGENDA_DESENHO = ("Desenho experimental. A ordem de execução é sorteada com semente fixa "
+                   "para que a deriva térmica do hospedeiro não se confunda com o efeito "
+                   "do tratamento.")
+LEGENDA_AMBIENTE = ("Ambiente da coleta definitiva. Os valores observados em cada rodada "
+                    "ficam nos manifestos e nos registros do hospedeiro.")
+
+
 def tabela_desenho(desenho: dict, destino: Path) -> Path:
     """Resumo do desenho experimental: fatores, níveis e repetições."""
+    return escrever_tabela(
+        _df_desenho(desenho), destino,
+        legenda=LEGENDA_DESENHO,
+        rotulo_ref="tab:desenho",
+        alinhamento=r">{\raggedright\arraybackslash}p{4.1cm}"
+                    r">{\raggedright\arraybackslash}p{8.1cm}",
+    )
+
+
+def _df_desenho(desenho: dict) -> pd.DataFrame:
     fatores = desenho.get("fatores", {})
     rotulos_fatores = {"contencao": "Contenção", "mitigacao": "Mitigação"}
     itens = [
@@ -201,20 +218,21 @@ def tabela_desenho(desenho: dict, destino: Path) -> Path:
             f"{str(desenho.get('duracao_estimada_min', '?')).replace('.', ',')} min",
         ),
     ]
-    df = pd.DataFrame(itens, columns=["Item", "Valor"])
-    return escrever_tabela(
-        df, destino,
-        legenda="Desenho experimental. A ordem de execução é sorteada com semente fixa "
-                "para que a deriva térmica do hospedeiro não se confunda com o efeito "
-                "do tratamento.",
-        rotulo_ref="tab:desenho",
-        alinhamento=r">{\raggedright\arraybackslash}p{4.1cm}"
-                    r">{\raggedright\arraybackslash}p{8.1cm}",
-    )
+    return pd.DataFrame(itens, columns=["Item", "Valor"])
 
 
 def tabela_ambiente_planejado(vm: dict, destino: Path) -> Path:
-    """Ambiente confirmado e VM planejada antes da coleta."""
+    """Ambiente da coleta definitiva."""
+    return escrever_tabela(
+        _df_ambiente(vm), destino,
+        legenda=LEGENDA_AMBIENTE,
+        rotulo_ref="tab:ambiente",
+        alinhamento=r">{\raggedright\arraybackslash}p{3.5cm}"
+                    r">{\raggedright\arraybackslash}p{8.7cm}",
+    )
+
+
+def _df_ambiente(vm: dict) -> pd.DataFrame:
     host = vm["hospedeiro"]
     convidado = vm["vm"]
     experimento = vm["experimento"]
@@ -231,15 +249,31 @@ def tabela_ambiente_planejado(vm: dict, destino: Path) -> Path:
         ("Partição experimental", experimento["particao_cpus"]),
         ("Instrumentação", f"vCPUs {experimento['cpus_instrumentacao']}, fora da partição"),
     ]
-    return escrever_tabela(
-        pd.DataFrame(itens, columns=["Item", "Valor"]),
-        destino,
-        legenda=("Ambiente da coleta definitiva. Os valores observados em cada rodada "
-                 "ficam nos manifestos e nos registros do hospedeiro."),
-        rotulo_ref="tab:ambiente",
-        alinhamento=r">{\raggedright\arraybackslash}p{3.5cm}"
-                    r">{\raggedright\arraybackslash}p{8.7cm}",
-    )
+    return pd.DataFrame(itens, columns=["Item", "Valor"])
+
+
+def tabela_ambiente_e_desenho(vm: dict, desenho: dict, destino: Path) -> Path:
+    """Ambiente e desenho lado a lado, num único float, para economizar página."""
+    def bloco(df: pd.DataFrame, legenda: str, rotulo: str, colunas: str) -> list[str]:
+        li = [r"\begin{minipage}[t]{0.485\textwidth}", r"\centering",
+              rf"\caption{{{legenda}}}", rf"\label{{{rotulo}}}",
+              rf"\begin{{tabular}}{{{colunas}}}", r"\toprule",
+              " & ".join(_escapar(c) for c in df.columns) + r" \\", r"\midrule"]
+        for _, linha in df.iterrows():
+            li.append(" & ".join(_escapar(v) for v in linha.tolist()) + r" \\")
+        li += [r"\bottomrule", r"\end{tabular}", r"\end{minipage}"]
+        return li
+
+    col = r">{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{4.3cm}"
+    linhas = [r"% Gerado por analysis/src/analise/tabelas.py. Nao editar a mao.",
+              r"\begin{table}[htb]", r"\scriptsize"]
+    linhas += bloco(_df_ambiente(vm), LEGENDA_AMBIENTE, "tab:ambiente", col)
+    linhas.append(r"\hfill")
+    linhas += bloco(_df_desenho(desenho), LEGENDA_DESENHO, "tab:desenho", col)
+    linhas.append(r"\end{table}")
+    destino = Path(destino)
+    destino.write_text("\n".join(linhas) + "\n", encoding="utf-8")
+    return destino
 
 
 def tabela_metricas(destino: Path) -> Path:

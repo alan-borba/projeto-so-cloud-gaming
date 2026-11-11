@@ -160,6 +160,7 @@ def main() -> int:
         gerar_parametros(config, vm, desenho, dir_tabelas / "parametros.tex"),
         tabelas.tabela_desenho(desenho, dir_tabelas / "desenho.tex"),
         tabelas.tabela_ambiente_planejado(vm, dir_tabelas / "ambiente.tex"),
+        tabelas.tabela_ambiente_e_desenho(vm, desenho, dir_tabelas / "ambiente-desenho.tex"),
         tabelas.tabela_metricas(dir_tabelas / "metricas.tex"),
         gerar_arquitetura(vm, RAIZ / "article" / "figuras" / "arquitetura.pdf"),
     ]
