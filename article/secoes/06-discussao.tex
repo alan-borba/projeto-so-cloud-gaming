@@ -1,45 +1,116 @@
 \section{Discussão}
 \label{sec:discussao}
 
-% Esta secao responde as RQ, uma subsecao por questao, e explica o MECANISMO.
-% O criterio central de avaliacao da disciplina esta aqui: nao basta dizer qual
-% configuracao foi mais rapida.
+\subsection{RQ1: a contenção desloca a distribuição inteira}
 
-\subsection{RQ1: efeito da contenção sobre a latência de quadro}
+O efeito da contenção é explicado pela divisão justa da CPU. O servidor
+precisa de cerca de \ResCpuQuadroContencao{}~ms de CPU por quadro. Quando $k$
+processos da carga estão prontos na mesma fila que ele, o escalonador justo
+reparte a CPU em partes iguais, e o servidor avança a $1/(k+1)$ da velocidade:
+um quadro passa a levar cerca de $W(k+1)$ de tempo de parede, dos quais $Wk$ são
+espera na fila. Com \NivelSaturado{} processos, um por CPU da partição, $k = 1$
+e o quadro leva cerca de \ResPrevKUm{}~ms, mais que o período de
+\PeriodoQuadroMs{}~ms. Por isso quase todos os quadros perdem o prazo, e o
+descarte do período seguinte reduz pela metade os quadros produzidos. O
+\textit{baseline} e o nível \NivelControle{} não mostram nada disso porque
+sobra CPU na partição: o balanceamento de carga distribui os processos pelas
+CPUs livres e o servidor não chega a dividir a sua.
 
-% TODO(grupo): preencher com os numeros da coleta definitiva.
-% O achado esperado, ja observado no piloto: a media praticamente nao se move
-% enquanto o p99 e a taxa de prazos perdidos disparam.
+Como a espera atinge todo quadro e não uma fração rara deles, a contenção
+desloca a distribuição inteira, e média e p99 sobem quase na mesma proporção
+(Figura~\ref{fig:resultados-ecdf}). A razão entre as degradações foi de
+\ResHUmQuatroRazao{} no nível \NivelSaturado{} e \ResHUmOitoRazao{} no nível
+\NivelSobrecarga{}. % VEREDITO H1
 
-\subsection{RQ2: eficácia dos mecanismos de mitigação}
+O nível \NivelSobrecarga{} mostra o mesmo mecanismo com mais de um valor de
+$k$. Com oito processos em quatro CPUs, a fila do servidor pode ter um ou dois
+competidores, conforme a distribuição feita pelo balanceamento de carga, e a
+latência se divide em dois patamares, próximos de $2W$ e $3W$
+(Figura~\ref{fig:resultados-mecanismo}b). A troca de patamar dentro de uma
+mesma execução e a diferença entre repetições não são ruído de medição: são
+decisões do balanceador, e por isso o IC do p99 nesse nível é largo. A média
+entre repetições esconde esses regimes; a análise por janelas os revela.
 
-% TODO(grupo): comparar particionamento, cota, peso, afinidade e prioridade.
-% Discutir o custo de cada um: o particionamento reserva capacidade que fica
-% ociosa quando nao ha jogo em execucao; a cota exige calibrar um valor; o peso
-% nao reserva nada mas nao impede preempcao.
+\subsection{RQ2: o que cada mecanismo faz no escalonador}
 
-\subsection{RQ3: o mecanismo que explica o resultado}
+As mitigações eficazes atuam no primeiro elo dessa cadeia: tiram os
+competidores da fila do servidor ou dão a ele precedência sobre eles. As
+ineficazes não alteram a composição da fila.
 
-A cadeia causal que os dados sustentam é a seguinte:
+\textbf{Isolamento.} Com conjuntos disjuntos, a carga nunca entra na fila das
+CPUs do servidor, a espera cai a praticamente zero e a latência volta ao
+\textit{baseline}. O custo é capacidade reservada: duas das quatro CPUs ficam
+com o servidor, que usa pouco mais de meia CPU, e a carga perde metade da
+partição.
 
-\begin{center}
-\begin{tabular}{c}
-  aplicações concorrentes ocupam as CPUs da partição \\
-  $\downarrow$ \\
-  o servidor passa a esperar na fila de execução para receber CPU \\
-  $\downarrow$ \\
-  o trabalho de um quadro estoura o orçamento de tempo do período \\
-  $\downarrow$ \\
-  o tempo de quadro cresce na cauda e o prazo é perdido \\
-  $\downarrow$ \\
-  o p99 se degrada muito mais do que a média
-\end{tabular}
-\end{center}
+\textbf{Prioridade.} Com \texttt{SCHED\_FIFO}, o servidor pertence à classe de
+tempo real e, ao acordar, toma a CPU de qualquer tarefa da classe justa
+\cite{man-sched}. A espera desaparece sem reservar CPU, mas o mecanismo exige
+privilégio e transfere o risco: uma tarefa de tempo real com defeito pode
+monopolizar a CPU, e várias sessões na mesma prioridade não se protegeriam
+entre si.
 
-% TODO(grupo): sustentar cada elo com o numero correspondente da Secao 5.
+\textbf{Peso.} Com pesos 10\,000 e 1, o servidor recebe quase toda a CPU
+quando disputa, mas a precedência não é estrita: ao acordar, ele pode esperar o
+fim da fatia da tarefa em execução. Sobra uma espera residual de
+\ResQuatroPesoEspera{}~ms por quadro e um p99 um pouco acima do
+\textit{baseline}. Em troca, o mecanismo conserva trabalho: a carga recebeu
+\ResQuatroPesoCargacpus{} CPUs, toda a capacidade que o servidor não usou.
+% VEREDITO H2
+
+\textbf{Afinidade.} Fixar o servidor em duas CPUs impede migrações, mas não
+impede que a carga use as mesmas CPUs. A fila continua com os mesmos
+competidores e o resultado não muda. A comparação com o isolamento separa os
+dois efeitos: o problema não era o servidor migrar, e sim dividir a CPU.
+
+\textbf{Cota.} O \texttt{cpu.max} limita o consumo médio da carga a duas CPUs
+por período de 100~ms, mas não o consumo instantâneo
+\cite{turner2010cpu,ugedal2022mitigating}. Com quatro CPUs disponíveis, o grupo
+gasta a cota usando a partição inteira no começo de cada período e só então é
+estrangulado. Durante esse trecho, o servidor divide a CPU e perde prazos;
+depois, executa sozinho. A concentração das perdas em poucas posições do
+período de 100~ms confirma essa explicação: a proteção é parcial porque o
+período da cota é seis vezes maior que o prazo do quadro.
+
+\subsection{A cadeia causal}
+
+Os resultados sustentam a cadeia esperada no roteiro, com um número em cada
+elo. Aplicações concorrentes ocupam as CPUs da partição e entram na fila do
+servidor; a espera na fila sobe de \ResZeroNenhumaEspera{} para
+\ResQuatroNenhumaEspera{}~ms por quadro, com \ResQuatroNenhumaPreempcoes{}
+preempções involuntárias por quadro; cada quadro passa a levar
+\ResQuatroNenhumaMedia{}~ms, mais que o período, e perde o prazo; o período
+seguinte é descartado e a entrega no prazo cai de \ResZeroNenhumaEntrega{}\%
+para \ResQuatroNenhumaEntrega{}\%. A Figura~\ref{fig:resultados-mecanismo}(a)
+mostra que, em todas as execuções, a latência média é a CPU por quadro mais a
+espera na fila: a contenção não torna o quadro mais caro, só o faz esperar.
 
 \subsection{Quando cada solução é vantajosa}
 
-% TODO(grupo): esta subsecao responde diretamente a pergunta do roteiro sobre em
-% quais condicoes cada solucao e realmente vantajosa. Considerar: densidade de
-% consolidacao desejada, previsibilidade exigida, e custo de capacidade ociosa.
+Nenhum mecanismo cria capacidade. Quando a demanda excede a partição, proteger
+o servidor transfere a perda para a carga; a escolha depende do que se aceita
+perder.
+
+\begin{itemize}
+  \item \textbf{Isolamento} é a opção mais previsível e não exige privilégio
+    especial, mas reserva CPU que fica ociosa quando o jogo não a usa. Compensa
+    quando a previsibilidade vale mais que a densidade de consolidação.
+  \item \textbf{Prioridade de tempo real} dá a menor latência sem reservar CPU,
+    mas exige privilégio e confiança no servidor, e não separa sessões de
+    mesma prioridade. Compensa para uma sessão crítica num hospedeiro
+    controlado.
+  \item \textbf{Peso} preserva quase toda a proteção e conserva trabalho,
+    deixando a carga usar a CPU que sobra. Compensa quando a densidade importa
+    e uma espera residual de fração de milissegundo é aceitável; pesos menos
+    extremos devem proteger menos.
+  \item \textbf{Cota} serve para limitar o consumo de um vizinho, não para
+    proteger a latência de quadro, a menos que o período seja comparável ao
+    prazo.
+  \item \textbf{Afinidade} sozinha não protege; só tem efeito combinada com
+    particionamento.
+\end{itemize}
+
+Com várias sessões de jogo no mesmo hospedeiro, proteger uma sessão por
+prioridade ou peso penalizaria as outras; acima da capacidade, a solução deixa
+de ser de escalonamento e passa a ser de admissão de sessões ou de redução de
+qualidade, como discute a extensão proposta na Seção~\ref{sec:conclusoes}.

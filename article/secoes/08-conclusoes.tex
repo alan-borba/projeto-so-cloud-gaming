@@ -1,16 +1,29 @@
 \section{Conclusões}
 \label{sec:conclusoes}
 
-% Estrutura: retomar a pergunta, dar a resposta com numero, dizer qual mecanismo
-% explica, apontar a implicacao pratica e indicar trabalhos futuros.
-% Nao introduzir resultado novo aqui.
+Este trabalho mediu, num servidor instrumentado de \textit{Cloud Gaming}
+executado numa máquina virtual Linux, o efeito da contenção de CPU sobre a
+latência de quadro e a eficácia de cinco mecanismos do Linux para recuperá-la.
 
-% TODO(grupo): escrever apos a Discussao estar fechada.
+% RESPOSTA RQ1
+
+% RESPOSTA RQ2
+
+A implicação prática é que, para uma carga periódica com prazo, o que importa
+é quem está na fila de execução do servidor no instante em que ele acorda.
+Mecanismos que retiram os competidores dessa fila, ou que dão ao servidor
+precedência sobre eles, protegem o prazo; mecanismos que só limitam o consumo
+médio da carga, ou que fixam o servidor sem afastar a carga, não protegem.
 
 \subsection*{Trabalhos futuros}
 
-% Sugestoes que decorrem naturalmente deste desenho:
-%   - cargas concorrentes intensivas em memoria e em E/S;
-%   - comparacao entre containers e maquinas virtuais como unidade de isolamento;
-%   - efeito da politica SCHED_DEADLINE, adequada a tarefas periodicas;
-%   - varias sessoes de jogo simultaneas, em vez de uma unica.
+O experimento usou uma carga sintética e controlada de propósito, para isolar o
+mecanismo do sistema operacional. A extensão natural segue três etapas, da mais
+controlada à mais realista: (i) substituir os processos do \texttt{stress-ng}
+por várias sessões sintéticas do próprio servidor, medindo cada sessão, a
+capacidade do hospedeiro e a justiça entre sessões; (ii) validar a mitigação
+mais promissora com codificação H.264 real; e (iii) testá-la com um jogo e uma
+pilha de \textit{streaming} reais, com uma cena reproduzível. Também ficam para
+trabalho futuro a cota com período comparável ao prazo do quadro, pesos menos
+extremos, a política \texttt{SCHED\_DEADLINE}, voltada a tarefas periódicas
+\cite{kernel-deadline}, e cargas concorrentes intensivas em memória e E/S.
