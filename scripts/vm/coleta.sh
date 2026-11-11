@@ -54,7 +54,9 @@ done
 
 VM="$RAIZ_PROJETO/scripts/vm/vm.sh"
 VM_NOME="${VM_NOME:-projeto-so-fedora43}"
-no_vm() { "$VM" ssh "$@"; }
+# Sem ARQUIVO_LOG: as sondagens (test -f, cat) falham de proposito enquanto a
+# rodada nao termina, e o trap de erro do vm.sh encheria o log com isso.
+no_vm() { ARQUIVO_LOG='' "$VM" ssh "$@"; }
 # Captura a saida inteira antes de procurar: com pipefail, um `| grep -q`
 # fecha o pipe cedo e o SIGPIPE do VBoxManage vira falso negativo.
 vm_ligada_agora() {
