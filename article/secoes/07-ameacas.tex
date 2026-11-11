@@ -3,83 +3,77 @@
 
 \subsection{Validade interna}
 
-\textbf{Interferência do hospedeiro invisível no convidado.} A validação da VM
-mostrou que o VirtualBox não informa tempo roubado ao Linux convidado: com o
-hospedeiro ocupado, o tempo que a vCPU deixou de executar aparece, de dentro,
-como CPU consumida pelo próprio quadro. O piloto mostrou ainda que algumas
-sessões do VirtualBox atrasam os \textit{timers} do convidado em dezenas a
-centenas de milissegundos, sem tempo roubado, espera na fila ou PSI que
-acusem. Para que esses efeitos não fossem atribuídos às configurações, o
-hospedeiro ficou com governador e turbo fixos e sem outras tarefas, a sessão
-passou pelo porteiro de temporização e o hospedeiro foi monitorado durante
-toda a rodada. A temperatura do pacote ficou entre \ResHospTempMin{} e
-\ResHospTempMax{}~°C; o relógio VirtualSync ficou no máximo
-\ResHospVsMaxMs{}~ms atrás em \ResHospVsAmostras{} amostras; e o sentinela
-sinalizou \ResSinalizadas{} das \ResExecucoesOk{} execuções. Repetidos sem as
-execuções sinalizadas, os testes mudaram de conclusão em \ResSensMudancas{}
-comparações.
+\textbf{Interferência do hospedeiro invisível no convidado.} O VirtualBox não
+informa tempo roubado ao Linux convidado: com o hospedeiro ocupado, o tempo em
+que a CPU virtual deixou de executar aparece, de dentro, como CPU consumida
+pelo próprio quadro. O piloto mostrou ainda que algumas sessões do VirtualBox
+atrasam os \textit{timers} do convidado em dezenas a centenas de
+milissegundos, sem que tempo roubado, espera na fila ou PSI acusem. Por isso o
+hospedeiro ficou com frequência fixa e sem outras tarefas, a sessão passou pelo
+porteiro de temporização e o hospedeiro foi monitorado durante toda a rodada.
+Ao longo das \ResDuracaoH{}~h, a ordem sorteada distribuiu a deriva térmica
+entre as configurações, e a temperatura do pacote ficou entre
+\ResHospTempMin{} e \ResHospTempMax{}~°C;
+o relógio VirtualSync ficou no máximo \ResHospVsMaxMs{}~ms atrás em
+\ResHospVsAmostras{} amostras, e o sentinela não sinalizou nenhuma das
+\ResExecucoesOk{} execuções. O sentinela, porém, só detecta interferências
+grandes o bastante para atrasar o despertar ou alterar a CPU por quadro;
+efeitos menores se confundiriam com a variação entre repetições.
 
-\textbf{SMT do hospedeiro.} O processo da VM foi restrito a um irmão SMT de
-cada núcleo de desempenho, com o SMT ligado. Na validação, carga nos irmãos
-SMT aumentou a CPU consumida por quadro, porque o irmão ocupado divide as
-unidades de execução do núcleo. Durante a coleta, a ocupação média dos irmãos
-foi de \ResHospOcupIrmaosMedia{}\%. A única atividade interativa no
-hospedeiro foi a edição de texto e de scripts leves de análise, restrita aos
-núcleos de eficiência, cuja ocupação média foi de \ResHospOcupEcoresMedia{}\%;
-ela é um desvio em relação ao procedimento, que previa o hospedeiro parado, e
-por isso foi medida.
+\textbf{SMT e uso do hospedeiro.} O processo da VM foi restrito a um irmão SMT
+de cada núcleo de desempenho, com o SMT ligado; na validação, carga nos irmãos
+aumentou a CPU consumida por quadro. Durante a coleta, a ocupação média dos
+irmãos foi de \ResHospOcupIrmaosMedia{}\%. A única atividade no hospedeiro foi
+a edição de texto e de scripts leves de análise, restrita aos núcleos de
+eficiência, com ocupação média de \ResHospOcupEcoresMedia{}\%; é um desvio do
+procedimento, que previa o hospedeiro parado, e por isso foi medida.
 
-\textbf{Trabalho por quadro.} O trabalho é fixado em iterações, não em tempo.
-A CPU consumida por quadro variou de \ResCpuQuadroMin{} a
-\ResCpuQuadroMax{}~ms entre execuções e foi menor sob contenção do que no
-\textit{baseline}; uma explicação provável é o custo de retomar uma vCPU
-ociosa, que só existe quando sobra CPU na partição. A variação ficou dentro da
-tolerância do sentinela.
-
-\textbf{Deriva temporal.} Uma rodada de cerca de \ResDuracaoH{}~h em um
-notebook está sujeita a deriva térmica. A ordem sorteada distribui essa deriva
-entre as configurações, e a temperatura registrada no hospedeiro permite
-verificá-la.
+\textbf{Trabalho por quadro.} Com o trabalho fixado em iterações, a CPU por
+quadro variou de \ResCpuQuadroMin{} a \ResCpuQuadroMax{}~ms e foi
+\ResCpuQuadroReducao{}\% menor quando a carga mantinha ocupada a CPU do
+servidor (Seção~\ref{sec:discussao}). A variação ficou dentro da tolerância do
+sentinela, mas entra em toda comparação entre configurações em que a CPU do
+servidor fica ociosa e em que não fica.
 
 \subsection{Validade de construção}
 
-\textbf{O servidor é um modelo.} O custo de CPU por quadro é sintético e não
-resulta de renderização em GPU nem de um codificador real. A escolha compra
-controle experimental ao preço de realismo: os resultados descrevem a parcela
-de CPU de um servidor de \textit{Cloud Gaming}, não a latência percebida pelo
-jogador, que inclui rede, decodificação e exibição.
+\textbf{O servidor é um modelo.} O custo por quadro é sintético e não resulta
+de renderização em GPU nem de um codificador real. A escolha compra controle
+ao preço de realismo: os resultados descrevem a parcela de CPU de um servidor
+de \textit{Cloud Gaming}, não a latência percebida pelo jogador, que inclui
+rede, decodificação e exibição. E, com o descarte, os percentis descrevem só os
+quadros produzidos, por isso a entrega no prazo é reportada junto.
 
-\textbf{Uma sessão e uma carga.} Há uma única sessão de jogo e a carga
-concorrente é intensiva em CPU. Cargas intensivas em memória ou E/S, ou outras
-sessões de jogo como vizinhas, disputariam recursos diferentes e poderiam
-produzir outro padrão de degradação.
-
-\textbf{Métrica sob descarte.} Com o descarte de períodos vencidos, os
-percentis de latência descrevem só os quadros produzidos. A entrega no prazo
-complementa essa visão, mas as duas métricas podem ordenar as mitigações de
-forma diferente; por isso ambas são reportadas.
+\textbf{Uma sessão e uma carga.} Há uma única sessão de jogo, e a carga é
+intensiva em CPU e está sempre pronta. Cargas intensivas em memória ou E/S, ou
+outras sessões de jogo, que dormem entre quadros, disputariam a CPU de outra
+forma e poderiam produzir outro padrão de degradação.
 
 \textbf{Parâmetros dos perfis.} Cada mecanismo foi avaliado em um único ponto:
 cota de 200\% com período de 100~ms, pesos 10\,000 contra 1 e
-\texttt{SCHED\_FIFO} com prioridade 20. O peso extremo se comporta quase como
-prioridade estrita, e pesos moderados ou outra combinação de cota e período
-podem levar a outro resultado.
+\texttt{SCHED\_FIFO} com prioridade 20. Pesos moderados ou outra combinação de
+cota e período podem levar a outro resultado.
 
 \subsection{Validade externa}
 
-Os resultados foram obtidos em uma única máquina, um único processador, uma
-única versão de kernel e um hipervisor do tipo 2 em um notebook. O
-comportamento qualitativo, que decorre da divisão justa do escalonador, da
-classe de tempo real e dos \textit{cgroups}, deve se manter em outros
-hospedeiros Linux; as magnitudes não são transferíveis, em especial para
-servidores com hipervisores do tipo 1 e CPUs dedicadas.
+Os resultados vêm de uma única máquina, um único processador, uma única versão
+de kernel e um hipervisor do tipo 2 em um notebook. O comportamento
+qualitativo, que decorre da divisão justa do escalonador, da classe de tempo
+real e dos \textit{cgroups}, deve se manter em outros hospedeiros Linux; as
+magnitudes não são transferíveis, em especial para servidores com hipervisores
+do tipo 1 e CPUs dedicadas, onde o efeito de retomar uma CPU ociosa deve ser
+menor.
 
 \subsection{Validade de conclusão}
 
 Cada configuração tem \ResRepMin{} repetições, e a unidade de análise é a
-repetição, o que evita pseudorreplicação e mantém os intervalos de confiança
-honestos. Os testes são não paramétricos, com tamanho de efeito e correção de
-Holm. Várias configurações ficam no limite das escalas, com 0\% ou 100\% de
-entrega no prazo em todas as repetições; nesses casos, o delta de Cliff atinge
-$\pm 1$ e o p-valor fica no menor valor possível para 10 contra 10
-repetições, o que limita a resolução dos testes, mas não a direção do efeito.
+repetição, o que evita pseudorreplicação. Várias configurações ficam no limite
+das escalas, com 0\% ou 100\% de entrega no prazo em todas as repetições; nesses
+casos, o delta de Cliff atinge $\pm 1$ e o p-valor fica no menor valor possível
+para 10 contra 10 repetições, o que limita a resolução dos testes, mas não a
+direção do efeito. O critério de H1 exige só que o IC da razão fique acima de
+um, sem magnitude mínima; no nível \NivelSaturado{}, a razão de
+\ResHUmQuatroRazao{} o satisfaz com uma diferença pequena, e o texto a
+interpreta como tal. No nível \NivelSobrecarga{}, a proporção de tempo em cada
+regime depende do balanceador, e dez repetições a estimam com incerteza,
+visível no IC largo da média.

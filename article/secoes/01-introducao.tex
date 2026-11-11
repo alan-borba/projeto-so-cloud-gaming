@@ -23,11 +23,9 @@ experiência entregue \cite{hong2015placing}.
 O efeito relevante não se resume à média. Serviços interativos podem manter o
 caso típico e, ao mesmo tempo, apresentar atrasos severos em uma fração pequena
 das requisições; por isso, percentis altos são essenciais para caracterizar a
-latência de cauda \cite{dean2013tail}. Além disso, a cauda pode surgir em
-hardware, no sistema operacional ou na própria aplicação
-\cite{li2014tales}. Comparar configurações sem observar o mecanismo responsável
-pela espera indicaria qual foi mais rápida, mas não explicaria por que ela foi
-mais rápida nem em quais condições a diferença se repetiria.
+latência de cauda \cite{dean2013tail}, que pode surgir no hardware, no sistema
+operacional ou na aplicação \cite{li2014tales}. Comparar configurações sem
+observar o mecanismo da espera diria qual foi mais rápida, mas não por quê.
 
 Este trabalho investiga a contenção de CPU em um servidor instrumentado de
 \textit{Cloud Gaming}. A questão de pesquisa aprovada é dividida apenas para
@@ -51,17 +49,16 @@ A hipótese aprovada também é apresentada em duas partes:
     a espera do servidor na fila de execução.
 \end{description}
 
-Para responder às questões, o experimento percorre o encadeamento servidor
-sozinho, servidor sob perturbação e servidor protegido por uma mitigação. O
-servidor registra a latência de cada quadro, prazos perdidos, espera na fila de
-execução e preempções. São comparados afinidade, particionamento, cota de CPU,
-peso proporcional e prioridade de escalonamento sob o mesmo desenho.
-
-As contribuições previstas são: (i) um ambiente reproduzível que relaciona a
-latência de cada quadro às métricas do escalonador; (ii) a quantificação do
-efeito da contenção sobre a média e a cauda; e (iii) a comparação controlada de
-cinco mecanismos do Linux. Esta versão documenta o planejamento anterior à
-coleta definitiva, sem empregar como resultado os dados do piloto de validação.
+Para responder às questões, um servidor instrumentado é medido sozinho, sob
+perturbação e protegido por cinco mecanismos do Linux, registrando a latência
+de cada quadro e a espera na fila de execução.
+As contribuições são: (i) um ambiente reproduzível, com dados e scripts
+versionados, que relaciona a latência de cada quadro às métricas do
+escalonador; (ii) a quantificação do efeito da contenção sobre a média e a
+cauda, explicada por um modelo simples de divisão justa da CPU que prevê os
+patamares de latência observados; e (iii) a comparação controlada de cinco
+mecanismos do Linux, que mostra que só protegem o prazo os mecanismos que
+mudam a composição da fila de execução do servidor ou lhe dão precedência.
 
 O restante do artigo está organizado da seguinte forma. A
 Seção~\ref{sec:fundamentacao} apresenta a base teórica; a

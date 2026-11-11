@@ -1,7 +1,12 @@
-Cloud gaming servers must produce and deliver every frame under a short
-deadline while sharing the host with other workloads. CPU contention may
-degrade the latency tail even when the mean changes little. This version
-presents the prototype and pilot run of a controlled experiment with an
-instrumented server, four contention levels, and five Linux mitigation
-mechanisms, measuring frame latency and run-queue waiting time. The design will quantify the lost
-performance and determine to what extent CPU isolation recovers it.
+Cloud gaming servers must produce every frame under a short deadline while
+sharing the host with other workloads. This paper measures, in a Linux virtual
+machine and over \ResExecucoes{} runs, how CPU contention affects the frame
+latency of an instrumented server running at \TaxaQuadros{} frames per second,
+and how well five Linux mechanisms recover it. Once the demand reaches the
+capacity of the CPU partition, the server starts sharing its CPU with the
+load, the p99 frame latency nearly doubles, and almost no period receives an
+on-time frame; the increase follows a simple fair-share model. CPU isolation
+and real-time priority restore the baseline; proportional weights restore
+on-time delivery, with a residual wait of up to one scheduler slice; the
+\texttt{cpu.max} quota recovers only part of the loss, and CPU affinity alone
+recovers nothing.

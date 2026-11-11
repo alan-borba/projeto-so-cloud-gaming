@@ -1,8 +1,13 @@
-Servidores de \textit{Cloud Gaming} precisam produzir e entregar cada quadro
-dentro de um prazo curto enquanto compartilham o hospedeiro com outras cargas.
-A contenção de CPU pode degradar principalmente a cauda da latência, ainda que
-a média varie pouco. Esta versão apresenta o protótipo e o piloto de
-um experimento controlado com servidor instrumentado, quatro níveis de
-contenção e cinco mecanismos de mitigação do Linux, medindo latência de quadro e
-espera na fila de execução. O desenho permitirá quantificar o desempenho perdido e verificar em
-que medida o isolamento de CPU o recupera.
+Servidores de \textit{Cloud Gaming} precisam produzir cada quadro dentro de um
+prazo curto enquanto compartilham o hospedeiro com outras cargas. Este artigo
+mede, em uma máquina virtual Linux e em \ResExecucoes{} execuções, o efeito da
+contenção de CPU sobre a latência de quadro de um servidor instrumentado a
+\TaxaQuadros{} quadros por segundo e a eficácia de cinco mecanismos do Linux
+para recuperá-la. Quando a demanda alcança a capacidade da partição, o servidor
+passa a dividir a CPU com a carga, o p99 da latência sobe
+\ResHUmQuatroDegPnovnove{}\% e só \ResQuatroNenhumaEntrega{}\% dos períodos
+recebem um quadro no prazo; o aumento segue um modelo simples de divisão justa
+da CPU. Isolamento de CPU e prioridade de tempo real restauram o
+\textit{baseline}; o peso proporcional restaura a entrega no prazo, com espera
+residual de até uma fatia do escalonador; a cota do \texttt{cpu.max} recupera
+só parte da perda, e a afinidade sozinha não recupera nada.

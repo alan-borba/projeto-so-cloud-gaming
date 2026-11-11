@@ -3,17 +3,14 @@
 
 \subsection{Visão geral e variáveis}
 
-O experimento segue o encadeamento \textit{baseline}, perturbação e mitigação:
-mede-se o servidor sozinho, depois disputando CPU com aplicações concorrentes e,
-por fim, sob a mesma perturbação com cada mecanismo de proteção. As variáveis
-independentes são o nível de contenção, expresso pela quantidade de processos
-concorrentes, e a estratégia de mitigação. A variável dependente principal é a
-latência de quadro; prazos perdidos, entrega no prazo e FPS efetivo são
-sintomas complementares, e espera na fila, preempções involuntárias e
-estrangulamento explicam o mecanismo. Mantêm-se constantes a partição de CPU,
-o trabalho por quadro, a taxa de quadros, a duração, o aquecimento e, no
-hospedeiro, o estado de frequência. A partição é controle comum a todas as
-configurações, não uma mitigação.
+O experimento segue o encadeamento \textit{baseline}, perturbação e
+mitigação. As variáveis independentes são o nível de contenção, expresso pela
+quantidade de processos concorrentes, e a estratégia de mitigação. A variável dependente principal é a
+latência de quadro; prazos perdidos e entrega no prazo são sintomas
+complementares, e espera na fila, preempções involuntárias e estrangulamento
+explicam o mecanismo. Mantêm-se constantes a partição de CPU, o trabalho por
+quadro, a taxa de quadros, a duração, o aquecimento e o estado de frequência
+do hospedeiro.
 
 \subsection{Ambiente}
 
@@ -22,19 +19,19 @@ A coleta ocorreu em uma máquina virtual no VirtualBox
 convidado, \NCPUsParticao{} CPUs virtuais formam a partição experimental, onde
 servidor e carga competem, exceto no perfil de isolamento, que lhes atribui
 metades disjuntas; cliente UDP, driver e coletores ficam nas
-\NCPUsInstrumentacao{} CPUs restantes, para reduzir o efeito do observador. No
+\NCPUsInstrumentacao{} CPUs restantes, para reduzir o efeito do observador. A
+partição é controle comum a todas as configurações, não uma mitigação. No
 hospedeiro, o processo da VM é restrito a um irmão SMT de cada núcleo de
-desempenho; o VirtualBox não fixa cada CPU virtual individualmente, e a
-restrição não isola a VM da atividade nos irmãos SMT, por isso o hospedeiro
-ficou sem outras tarefas e foi monitorado. A VM usa o Fedora 43 Cloud Base,
-imagem oficial sem interface gráfica, criada e provisionada por scripts a
-partir da imagem conferida por soma SHA-256 e assinatura do projeto Fedora. No
-início e no fim da rodada, um manifesto registra processador, memória, kernel,
-virtualização, controladores e versões dos programas.
+desempenho; como isso não isola a VM da atividade nos outros irmãos, o
+hospedeiro ficou sem outras tarefas e foi monitorado. A VM usa a imagem oficial
+do Fedora 43 Cloud Base, conferida por soma e assinatura, e é criada e
+provisionada por scripts. No início e no fim da rodada, um manifesto registra
+processador, memória, kernel, virtualização, controladores e versões dos
+programas.
 
 \begin{figure}[htb]
   \centering
-  \includegraphics[width=0.78\textwidth]{arquitetura.pdf}
+  \includegraphics[width=0.55\textwidth]{arquitetura.pdf}
   \caption{Arquitetura do ambiente experimental.}
   \label{fig:arquitetura}
 \end{figure}
@@ -61,12 +58,11 @@ executa núcleos determinísticos de renderização e codificação, envia um pa
 UDP e aguarda o próximo prazo absoluto. O trabalho por quadro é fixado em
 \ResIterRender{} iterações de renderização e \ResIterEncode{} de codificação,
 cerca de \ResTrabalhoBase{}~ms sem contenção; no piloto, a calibração
-automática produzia pares diferentes entre rodadas, e o par fixo garante o
-mesmo trabalho em toda execução. Quando um quadro termina após o prazo, o
-servidor avança até o próximo ponto da grade e contabiliza os períodos pulados
-como descartados, o que impede o atraso de crescer indefinidamente. Um servidor
-sintético foi escolhido para controlar o trabalho por quadro e não depender de
-uma GPU indisponível na VM.
+automática produzia pares diferentes entre rodadas. Quando um quadro termina
+após o prazo, o servidor avança até o próximo ponto da grade e contabiliza os
+períodos pulados como descartados, o que impede o atraso de se acumular. Um
+servidor sintético controla o trabalho por quadro e não depende de uma GPU,
+indisponível na VM.
 
 A perturbação usa o método \texttt{matrixprod} do \texttt{stress-ng}, um
 processo intensivo em CPU por unidade de contenção \cite{stressng}. Os
@@ -77,30 +73,22 @@ poderia nem chegar a executar.
 
 \subsection{Métricas e instrumentação}
 
-A Tabela~\ref{tab:metricas} resume as métricas. A latência de quadro vai da
-liberação do quadro ao fim da codificação e do envio, e um prazo é perdido
-quando ela supera o período de \PeriodoQuadroMs{}~ms. Percentis e prazos
-perdidos contam os quadros produzidos; como o descarte esconde parte da perda,
-a \textbf{entrega no prazo} divide os quadros produzidos no prazo pelo total de
-períodos da janela e representa o que o jogador recebe. O servidor usa
-\texttt{clock\_gettime(CLOCK\_MONOTONIC)} para os instantes, lê
-\texttt{/proc/self/schedstat} a cada quadro para a espera na fila e a CPU
-consumida, \texttt{getrusage} para as trocas de contexto e
-\texttt{sched\_getcpu} para a CPU de término. A cada \IntervaloAmostragemS{}~s,
-um amostrador lê \texttt{/proc/stat}, PSI, dados do processo e
-\texttt{cpu.stat} do grupo da carga. Antes de aceitar uma execução, o driver
-lê no processo ou no grupo os valores realmente aplicados; uma divergência
-marca falha e aciona nova tentativa, de modo que um mecanismo silenciosamente
-inerte não vire resultado.
-
-\input{tabelas/metricas}
-
-No hospedeiro, um amostrador próprio registrou durante a rodada a temperatura
-do pacote, a frequência e a ocupação de cada CPU, separando as CPUs da VM, os
-irmãos SMT delas e os núcleos de eficiência, e, a cada 15~s, o atraso do
-relógio VirtualSync, que entrega os \textit{timers} do convidado. Esse registro
-existe porque, no piloto, interferências do hospedeiro não apareceram dentro do
-convidado.
+O servidor registra, para cada quadro, os instantes de liberação, início e
+fim, por \texttt{clock\_gettime(CLOCK\_MONOTONIC)}; a espera na fila e a CPU
+consumida, por \texttt{/proc/self/schedstat}; e as preempções involuntárias,
+por \texttt{getrusage}. Percentis e prazos perdidos contam os quadros
+produzidos; como o descarte esconde parte da perda, a \textbf{entrega no
+prazo} divide os quadros produzidos no prazo pelo total de períodos da janela e
+representa o que o jogador recebe. A cada \IntervaloAmostragemS{}~s, um
+amostrador lê \texttt{/proc/stat}, a pressão de CPU no PSI, dados do processo
+e, do grupo da carga, a CPU consumida e os períodos estrangulados em
+\texttt{cpu.stat}. Antes de aceitar uma execução, o driver lê no processo ou no grupo os
+valores realmente aplicados; uma divergência marca falha e aciona nova
+tentativa, de modo que um mecanismo silenciosamente inerte não vire resultado.
+No hospedeiro, outro amostrador registrou a temperatura do pacote e a ocupação
+de cada CPU, separando as CPUs da VM, os irmãos SMT delas e os núcleos de
+eficiência, e, a cada 15~s, o atraso do relógio VirtualSync, que entrega os
+\textit{timers} do convidado.
 
 \subsection{Piloto, aceite e procedimento}
 
@@ -114,51 +102,47 @@ comparações. Imediatamente antes da coleta, a validação do convidado aprovou
 \ResValCriticosOk{} de \ResValCriticos{} itens críticos, e um teste de aceite
 com \ResAceiteExecucoes{} execuções curtas aprovou \ResAceiteAprovados{} de
 \ResAceiteCriterios{} critérios, entre eles trabalho fixo, mitigações
-conferidas, cota agregada e estrangulando a carga, pesos e política de tempo
-real aplicados e latência limitada sob sobrecarga.
+conferidas, cota estrangulando a carga e latência limitada sob sobrecarga.
 
 Cada configuração teve \NRepeticoes{} repetições de 60~s, após 10~s de
 aquecimento descartados e com 20~s de intervalo, num total de \NExecucoes{}
 execuções em ordem sorteada com semente fixa, para distribuir entre os
-tratamentos a deriva do hospedeiro. Antes da rodada, o hospedeiro teve o
-governador fixado em \textit{performance}, o turbo desligado e os serviços
-periódicos parados, e permaneceu na tomada e sem outras tarefas. A VM foi
-ligada com a afinidade já definida e passou por um porteiro de temporização:
-o atraso de despertar nas quatro CPUs da partição precisava ter p99 abaixo de
-\ResLimiteDespertar{}~ms, e a VM seria desligada e religada até isso ocorrer;
-a sessão da coleta foi aprovada na primeira tentativa, com p99 de
+tratamentos a deriva do hospedeiro. O hospedeiro teve o governador fixado em
+\textit{performance}, o turbo desligado e os serviços periódicos parados, e
+permaneceu na tomada. A VM passou por um porteiro de temporização: o atraso de
+despertar nas quatro CPUs da partição precisava ter p99 abaixo de
+\ResLimiteDespertar{}~ms, e a VM seria religada até isso ocorrer; a sessão da
+coleta foi aprovada na primeira tentativa, com p99 de
 \ResHospPorteiroPNoveNove{}~ms. Em cada execução, o driver iniciou a carga, o
-cliente, o servidor e o amostrador, conferiu a mitigação, mediu, encerrou todos
-os processos e gravou os metadados. O desenho, os scripts de coleta e análise
-e os dados brutos estão versionados no repositório do grupo, e todos os números
-deste texto são gerados a partir desses dados.
+cliente, o servidor e o amostrador, conferiu a mitigação, mediu, encerrou os
+processos e gravou os metadados. Scripts, desenho e dados brutos estão
+versionados no repositório do grupo, e todos os números deste texto são
+gerados a partir dos dados.
 
 \subsection{Plano de análise}
 
 O plano foi fixado antes da coleta. A unidade de análise é a repetição, não o
 quadro, porque os quadros de uma execução compartilham processo, temperatura e
-história de escalonamento, e tratá-los como independentes seria
-pseudorreplicação. Calculam-se média, mediana, p95, p99, prazos perdidos e
-entrega no prazo em cada execução e agregam-se esses resumos entre
+história de escalonamento; tratá-los como independentes seria
+pseudorreplicação. Os resumos de cada execução são agregados entre
 repetições, com IC de 95\% por \textit{bootstrap} percentil (10\,000
 reamostragens). As comparações usam o teste de Mann--Whitney bilateral, o
-delta de Cliff como tamanho de efeito, com os limiares usuais de magnitude, e a
-correção de Holm dentro de cada família
-\cite{mann1947test,cliff1993dominance,romano2006appropriate,holm1979simple}:
+delta de Cliff como tamanho de efeito e a correção de Holm dentro de cada
+família \cite{mann1947test,cliff1993dominance,romano2006appropriate,holm1979simple}:
 RQ1 compara cada nível sem mitigação com o \textit{baseline} (3 comparações) e
 RQ2, cada mitigação com a mesma contenção sem mitigação (15 comparações). A
 \textbf{recuperação} mede a fração da perda devolvida pela mitigação: 1 é
 voltar ao \textit{baseline} e 0, não mudar nada.
 
 H1 é sustentada se, nos níveis \NivelSaturado{} e \NivelSobrecarga{} sem
-mitigação, a degradação relativa do p99 superar a da média e o IC da razão
-entre as duas ficar acima de um. H2 é sustentada se, nos mesmos níveis, o p99
-sob particionamento for menor que sob \texttt{cpu.weight}, com efeito grande, e
-a espera na fila também for menor. Um sentinela sinaliza execuções com indício
-de interferência do hospedeiro: atraso de despertar com p99 acima de
-\ResLimiteDespertar{}~ms, medido só nos quadros em que o servidor de fato
-dormiu, ou CPU média por quadro fora de $\pm$\ResToleranciaCpu{}\% da mediana
-do \textit{baseline}. Todas as execuções válidas entram na análise principal, e
-os testes são repetidos sem as sinalizadas. A aleatorização, os manifestos e o
-registro da configuração reduzem o risco de atribuir ao tratamento uma mudança
-do ambiente \cite{mytkowicz2009producing}.
+mitigação, o IC da razão entre a degradação relativa do p99 e a da média ficar
+acima de um. H2 é sustentada se, nos mesmos níveis, o p99 sob isolamento for
+menor que sob \texttt{cpu.weight}, com efeito grande, e a espera na fila também
+for menor. Um sentinela sinaliza execuções com indício de interferência do
+hospedeiro: atraso de despertar com p99 acima de \ResLimiteDespertar{}~ms,
+medido só nos quadros em que o servidor de fato dormiu, ou CPU média por quadro
+fora de $\pm$\ResToleranciaCpu{}\% da mediana do \textit{baseline}. Todas as
+execuções válidas entram na análise principal, e os testes são repetidos sem as
+sinalizadas. A aleatorização, os manifestos e o registro da configuração
+reduzem o risco de atribuir ao tratamento uma mudança do ambiente
+\cite{mytkowicz2009producing}.
