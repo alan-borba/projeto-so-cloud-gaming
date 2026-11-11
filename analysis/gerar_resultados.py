@@ -73,14 +73,22 @@ def br(valor, casas: int = 2) -> str:
     texto = f"{float(valor):.{casas}f}"
     if texto.startswith("-") and float(texto) == 0:
         texto = texto[1:]
-    return texto.replace(".", ",")
+    # \ensuremath: o sinal de menos sai certo no texto e dentro de $...$.
+    return texto.replace(".", ",").replace("-", r"\ensuremath{-}")
 
 
 def br_p(p) -> str:
-    """P-valor com vírgula; abaixo de 0,001 vira '$<$0,001'."""
+    """P-valor com vírgula; abaixo de 0,001 vira '<0,001'."""
     if p is None or not np.isfinite(p):
         return "--"
-    return r"$<$0,001" if p < 0.001 else br(p, 3)
+    return r"\ensuremath{<}0,001" if p < 0.001 else br(p, 3)
+
+
+def rel_p(p) -> str:
+    """P-valor com o sinal da relação, para o texto: '= 0,212' ou '< 0,001'."""
+    if p is None or not np.isfinite(p):
+        return "--"
+    return r"\ensuremath{<}~0,001" if p < 0.001 else r"\ensuremath{=}~" + br(p, 3)
 
 
 def virgula_eixo(x, _pos=None) -> str:
@@ -226,19 +234,30 @@ def com_ic(r, met: str, casas: int = 2) -> str:
     return f"{br(r[met], casas)} [{br(r[met + '_inf'], casas)}; {br(r[met + '_sup'], casas)}]"
 
 
+ROTULO_CURTO = {"nenhuma": "sem mitigação", "afinidade": "afinidade", "isolamento": "isolamento",
+                "cpu_max": "cota", "cpu_weight": "peso", "prioridade": "prioridade"}
+
+
 def tabela_desempenho(agg: pd.DataFrame, destino: Path) -> None:
+    """Desempenho e mecanismo numa tabela só (média das repetições)."""
     li = [
         "% Gerado por analysis/gerar_resultados.py. Não editar à mão.",
         r"\begin{table}[htb]", r"\centering",
-        r"\caption{Desempenho do servidor por configuração: média das repetições, com IC de 95\% "
-        r"por \textit{bootstrap} entre colchetes. Os prazos perdidos contam só os quadros "
-        r"produzidos; a entrega no prazo divide os quadros produzidos no prazo pelo total de "
-        r"períodos da janela, incluindo os descartados. Prazo: \PeriodoQuadroMs{}~ms.}",
+        r"\caption{Desempenho e mecanismo por configuração: média das repetições, com o IC de "
+        r"95\% por \textit{bootstrap} do p99 entre colchetes. Os prazos perdidos contam só os "
+        r"quadros produzidos; a entrega no prazo divide os quadros produzidos no prazo pelo "
+        r"total de períodos, incluindo os descartados. Espera na fila, preempções "
+        r"involuntárias e CPU consumida são por quadro. Cota: \texttt{cpu.max}; peso: "
+        r"\texttt{cpu.weight}; prioridade: \texttt{SCHED\_FIFO} e \textit{nice}. Prazo: "
+        r"\PeriodoQuadroMs{}~ms.}",
         r"\label{tab:resultados-desempenho}",
-        r"\scriptsize", r"\setlength{\tabcolsep}{3.5pt}",
-        r"\begin{tabular}{llrrrr}", r"\toprule",
-        r"Contenção & Mitigação & Latência média (ms) & p99 (ms) & Perdidos (\%) & "
-        r"Entrega no prazo (\%) \\", r"\midrule",
+        r"\scriptsize", r"\setlength{\tabcolsep}{3.2pt}",
+        r"\begin{tabular}{llrrrrrrr}", r"\toprule",
+        r" & & \multicolumn{4}{c}{Desempenho} & \multicolumn{3}{c}{Mecanismo} \\",
+        r"\cmidrule(lr){3-6}\cmidrule(lr){7-9}",
+        r" & & Média & p99 & Perdidos & Entrega & Espera & Preemp- & CPU \\",
+        r"Contenção & Mitigação & (ms) & (ms) & (\%) & (\%) & (ms) & ções & (ms) \\",
+        r"\midrule",
     ]
     anterior = None
     for _, r in agg.iterrows():
@@ -247,40 +266,11 @@ def tabela_desempenho(agg: pd.DataFrame, destino: Path) -> None:
             li.append(r"\addlinespace")
         nivel = rotulo_nivel(c) if c != anterior else ""
         anterior = c
-        mit = "--" if c == 0 else escapar(estilo.rotulo(r["mitigacao"]))
-        li.append(f"{nivel} & {mit} & {com_ic(r, 'lat_media_ms')} & {com_ic(r, 'lat_p99_ms')} & "
-                  f"{br(r['perdidos_pct'], 1)} & {com_ic(r, 'entregues_no_prazo_pct', 1)} \\\\")
-    li += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
-    destino.write_text("\n".join(li) + "\n", encoding="utf-8")
-
-
-def tabela_mecanismo(agg: pd.DataFrame, destino: Path) -> None:
-    li = [
-        "% Gerado por analysis/gerar_resultados.py. Não editar à mão.",
-        r"\begin{table}[htb]", r"\centering",
-        r"\caption{Métricas de mecanismo por configuração (média das repetições): espera na "
-        r"fila de execução e preempções involuntárias por quadro, CPU consumida por quadro e, "
-        r"nos perfis de \textit{cgroup}, a CPU recebida pelo grupo da carga e a fração de "
-        r"períodos em que ele foi estrangulado.}",
-        r"\label{tab:resultados-mecanismo}",
-        r"\scriptsize", r"\setlength{\tabcolsep}{4pt}",
-        r"\begin{tabular}{llrrrrr}", r"\toprule",
-        r" & & Espera na fila & Preempções & CPU por quadro & CPU da carga & Estrangulados \\",
-        r"Contenção & Mitigação & (ms/quadro) & (por quadro) & (ms) & (CPUs) & (\%) \\",
-        r"\midrule",
-    ]
-    anterior = None
-    for _, r in agg[agg["contencao"].isin([0, 4, 8])].iterrows():
-        c = int(r["contencao"])
-        if anterior is not None and c != anterior:
-            li.append(r"\addlinespace")
-        nivel = rotulo_nivel(c) if c != anterior else ""
-        anterior = c
-        mit = "--" if c == 0 else escapar(estilo.rotulo(r["mitigacao"]))
-        carga = br(r.get("carga_cpus"), 2) if r["mitigacao"] in ("cpu_max", "cpu_weight") else "--"
-        estr = br(r.get("estrangulados_pct"), 1) if r["mitigacao"] == "cpu_max" else "--"
-        li.append(f"{nivel} & {mit} & {br(r['espera_ms'], 2)} & {br(r['preempcoes'], 2)} & "
-                  f"{br(r['cpu_quadro_ms'], 2)} & {carga} & {estr} \\\\")
+        mit = "--" if c == 0 else ROTULO_CURTO[r["mitigacao"]]
+        li.append(f"{nivel} & {mit} & {br(r['lat_media_ms'], 2)} & {com_ic(r, 'lat_p99_ms')} & "
+                  f"{br(r['perdidos_pct'], 1)} & {br(r['entregues_no_prazo_pct'], 1)} & "
+                  f"{br(r['espera_ms'], 2)} & {br(r['preempcoes'], 2)} & "
+                  f"{br(r['cpu_quadro_ms'], 2)} \\\\")
     li += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
     destino.write_text("\n".join(li) + "\n", encoding="utf-8")
 
@@ -293,7 +283,8 @@ def tabela_testes(testes: pd.DataFrame, rec: pd.DataFrame, destino: Path) -> Non
         r"Cliff (negativo quando a mitigação reduz o p99); $p_{H}$: p-valor do Mann--Whitney "
         r"corrigido por Holm na família de 15 comparações. Recuperação: fração da perda em "
         r"relação ao \textit{baseline} que a mitigação devolve (1 = volta ao "
-        r"\textit{baseline}; 0 = não muda), com IC de 95\%.}",
+        r"\textit{baseline}; 0 = não muda), com IC de 95\%. O nível 2, sem perda a "
+        r"recuperar e sem nenhuma diferença significativa, foi omitido.}",
         r"\label{tab:resultados-testes}",
         r"\scriptsize", r"\setlength{\tabcolsep}{4pt}",
         r"\begin{tabular}{llrrrr}", r"\toprule",
@@ -480,6 +471,8 @@ def main() -> int:
                     help="rodada dos testes de aceite (com aceite.txt de conferir_aceite.py)")
     ap.add_argument("--validacao", type=Path, default=None,
                     help="diretório da validação do convidado (validacao.json)")
+    ap.add_argument("--escalonador", type=Path, default=None,
+                    help="escalonador.txt com base_slice_ns lido no convidado")
     args = ap.parse_args()
 
     rodadas = []
@@ -533,7 +526,6 @@ def main() -> int:
     hosp = resumo_hospedeiro(rodadas)
 
     tabela_desempenho(agg, args.artigo / "tabelas" / "resultados-desempenho.tex")
-    tabela_mecanismo(agg, args.artigo / "tabelas" / "resultados-mecanismo.tex")
     tabela_testes(testes, rec, args.artigo / "tabelas" / "resultados-testes.tex")
     figura_p99(agg, prazo, args.artigo)
     figura_ecdf(quadros, prazo, args.artigo)
@@ -615,11 +607,13 @@ def main() -> int:
     for _, r in testes[testes["familia"] == "H2"].iterrows():
         p = f"ResHDois{NOME_NIVEL[int(r['contencao_a'])]}{NOME_METRICA.get(r['metrica'], 'X')}"
         m[p + "P"] = br_p(r.get("p_holm", np.nan))
+        m[p + "PRel"] = rel_p(r.get("p_holm", np.nan))
         m[p + "DeltaCliff"] = br(r.get("delta_cliff", np.nan), 2)
 
     for _, r in testes[testes["familia"] == "RQ1"].iterrows():
         p = f"ResRQUm{NOME_NIVEL[int(r['contencao_a'])]}{NOME_METRICA[r['metrica']]}"
         m[p + "P"] = br_p(r.get("p_holm", np.nan))
+        m[p + "PRel"] = rel_p(r.get("p_holm", np.nan))
         m[p + "Delta"] = br(r.get("delta_cliff", np.nan), 2)
 
     rq2 = testes[testes["familia"] == "RQ2"]
@@ -654,6 +648,24 @@ def main() -> int:
     m["ResPrevKUm"] = br(2 * trabalho, 1)
     m["ResPrevKDois"] = br(3 * trabalho, 1)
 
+    # Espera de cada quadro: p99 por repetição (média entre repetições) e fração
+    # de quadros que esperaram mais de 0,1 ms na fila.
+    for (c, mit), sub in quadros.groupby(["contencao", "mitigacao"]):
+        if c not in (4, 8) or mit not in ("cpu_weight", "prioridade", "isolamento"):
+            continue
+        esp = sub["espera_runqueue_us"] / 1000.0
+        p99 = esp.groupby(sub["repeticao"]).quantile(0.99).mean()
+        p = f"Res{NOME_NIVEL[c]}{NOME_MIT[mit]}EsperaQuadro"
+        m[p + "Pnovnove"] = br(p99, 2)
+        m[p + "Max"] = br(esp.max(), 2)
+        m[p + "Frac"] = br(100 * (esp > 0.1).mean(), 1)
+
+    # CPU por quadro quando a CPU do servidor fica ociosa entre quadros
+    # (baseline e isolamento) contra quando a carga a mantém ocupada.
+    ocioso = ok[(ok["contencao"] == 0) | (ok["mitigacao"] == "isolamento")]["cpu_quadro_ms"]
+    m["ResCpuQuadroOcioso"] = br(float(ocioso.mean()), 2)
+    m["ResCpuQuadroReducao"] = br(100 * (1 - trabalho / float(ocioso.mean())), 1)
+
     for c in (2, 4, 8):
         sub = fase[(fase["contencao"] == c)] if not fase.empty else pd.DataFrame()
         if not sub.empty and "maior_posicao_pct" in sub:
@@ -680,6 +692,11 @@ def main() -> int:
         val = json.loads((args.validacao / "validacao.json").read_text(encoding="utf-8"))
         m["ResValCriticos"] = str(val["resumo"]["criticos"])
         m["ResValCriticosOk"] = str(val["resumo"]["criticos_ok"])
+    if args.escalonador:
+        campos = dict(li.split("=", 1) for li in
+                      args.escalonador.read_text(encoding="utf-8").splitlines()
+                      if "=" in li and not li.startswith("#"))
+        m["ResFatiaBaseMs"] = br(int(campos["base_slice_ns"]) / 1e6, 1)
     macros(m, args.artigo / "tabelas" / "resultados-macros.tex")
     (proc / "macros.json").write_text(json.dumps(m, ensure_ascii=False, indent=1),
                                       encoding="utf-8")
