@@ -191,7 +191,10 @@ def tabela_desenho(desenho: dict, destino: Path) -> Path:
         ("Aquecimento descartado", f"{extras.get('aquecimento_s', '?')} s"),
         ("Resfriamento entre execuções", f"{extras.get('resfriamento_s', '?')} s"),
         ("Taxa de quadros", f"{extras.get('fps', '?')} fps"),
-        ("Custo de CPU por quadro", f"{str(extras.get('trabalho_ms', '?')).replace('.', ',')} ms"),
+        ("Custo alvo de CPU por quadro",
+         f"{str(extras.get('trabalho_ms', '?')).replace('.', ',')} ms"),
+        ("Iterações por quadro (renderização/codificação)",
+         str(extras.get("iteracoes", "?"))),
         ("Partição experimental", str(extras.get("particao_cpus", "?"))),
         (
             "Duração estimada",
@@ -220,7 +223,9 @@ def tabela_ambiente_planejado(vm: dict, destino: Path) -> Path:
         ("Memória do hospedeiro", f"{host['memoria_gib']} GiB"),
         ("Sistema do hospedeiro", f"{host['sistema']}, kernel {host['kernel_referencia']}"),
         ("Hipervisor", host["hipervisor"]),
-        ("Sistema convidado", convidado["sistema_convidado"]),
+        ("CPUs do hospedeiro usadas pela VM", host.get("cpus_vm", "--")),
+        ("Sistema convidado", f"{convidado['sistema_convidado']}"
+         + (f", kernel {convidado['kernel']}" if convidado.get("kernel") else "")),
         ("Recursos da VM", f"{convidado['cpus_virtuais']} vCPUs, "
          f"{convidado['memoria_gib']} GiB de memória, {convidado['disco_gib']} GiB de disco"),
         ("Partição experimental", experimento["particao_cpus"]),
@@ -229,8 +234,8 @@ def tabela_ambiente_planejado(vm: dict, destino: Path) -> Path:
     return escrever_tabela(
         pd.DataFrame(itens, columns=["Item", "Valor"]),
         destino,
-        legenda=("Ambiente planejado para a coleta definitiva. As versões observadas "
-                 "serão registradas automaticamente nos manifestos da rodada."),
+        legenda=("Ambiente da coleta definitiva. Os valores observados em cada rodada "
+                 "ficam nos manifestos e nos registros do hospedeiro."),
         rotulo_ref="tab:ambiente",
         alinhamento=r">{\raggedright\arraybackslash}p{3.5cm}"
                     r">{\raggedright\arraybackslash}p{8.7cm}",

@@ -46,6 +46,7 @@ def resumo_desenho(config: dict[str, Any], vm: dict[str, Any]) -> dict[str, Any]
             "resfriamento_s": config["execucao"]["resfriamento_s"],
             "fps": workload["fps"],
             "trabalho_ms": workload["trabalho_ms"],
+            "iteracoes": f"{workload['iteracoes_render']}/{workload['iteracoes_encode']}",
             "particao_cpus": vm["experimento"]["particao_cpus"],
         },
     }
@@ -119,9 +120,10 @@ def gerar_arquitetura(vm: dict[str, Any], destino: Path) -> Path:
     ax.add_patch(particao)
     ax.text(1.45, 4.08, "Partição experimental — vCPUs 0,1,2,3", fontsize=8, weight="bold")
 
-    _caixa(ax, 1.65, 2.55, 1.8, 0.9, "Servidor\nCloud Gaming\nvCPUs 0,1", "#e8f5ee")
+    _caixa(ax, 1.65, 2.55, 1.8, 0.9, "Servidor\nCloud Gaming\nvCPUs 0–3", "#e8f5ee")
     _caixa(ax, 4.15, 2.55, 1.8, 0.9, "Carga concorrente\nstress-ng\nvCPUs 0–3", "#fde8e8")
-    _caixa(ax, 4.15, 1.65, 1.8, 0.55, "Isolamento: vCPUs 2,3", "#ffffff", tamanho=7)
+    _caixa(ax, 1.65, 1.65, 4.3, 0.55, "Isolamento: servidor nas vCPUs 0,1; carga nas 2,3",
+           "#ffffff", tamanho=7)
 
     _caixa(ax, 6.9, 3.0, 1.65, 0.85, "Cliente UDP\nrecebe quadros\nfora da partição", "#eee9f8")
     _caixa(ax, 6.9, 1.65, 1.65, 0.85, "Driver e coletores\nmedem servidor/VM\nvCPUs 4,5", "#eee9f8")

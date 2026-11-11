@@ -1,18 +1,20 @@
-# Ambiente planejado para a coleta definitiva. Esta é a fonte das tabelas do
-# 2º Entregável; os valores observados serão substituídos pelos manifestos da
-# rodada definitiva.
+# Ambiente da coleta definitiva (10/11/2026). Fonte da tabela de ambiente do
+# artigo; os valores observados em cada rodada ficam nos manifestos e em
+# data/raw/<RUN>/hospedeiro/.
 hospedeiro:
   responsavel: "Alan Borba"
   processador: "Intel Core i5-13450HX, 10 núcleos e 16 threads"
   memoria_gib: 16
   sistema: "Fedora 43 Workstation"
-  kernel_referencia: "7.2.7-100.fc43"
+  kernel_referencia: "7.2.15-100.fc43"
   hipervisor: "VirtualBox 7.2.14"
   armazenamento: "NVMe de 512 GB, btrfs"
   restricao_cpu: "processo da VM restrito a núcleos de desempenho distintos"
+  cpus_vm: "0, 2, 4, 6, 8, 10 (um irmão SMT por núcleo de desempenho; SMT ligado)"
 
 vm:
   sistema_convidado: "Fedora 43 Cloud Base, imagem oficial sem interface gráfica"
+  kernel: "7.2.11-100.fc43"
   cpus_virtuais: 6
   memoria_gib: 4
   disco_gib: 20
