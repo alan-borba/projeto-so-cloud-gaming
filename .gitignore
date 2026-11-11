@@ -52,3 +52,6 @@ overleaf-entrega-completa.zip
 
 # ---- Estado do hospedeiro salvo por fixar_host.sh (root, local) ---------
 config/host/
+
+# ---- Ponteiro local para a rodada mais recente -------------------------
+data/raw/.ultima-rodada

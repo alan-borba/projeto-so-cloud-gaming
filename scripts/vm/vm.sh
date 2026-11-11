@@ -11,6 +11,7 @@
 #   vm.sh parar        desliga o convidado pelo ACPI
 #   vm.sh ssh [CMD]    abre um shell no convidado, ou executa CMD
 #   vm.sh enviar-repo  copia este repositorio para ~/projeto-so no convidado
+#   vm.sh sincronizar  leva os commits daqui ao ~/projeto-so do convidado (git)
 #   vm.sh trazer DIR   copia DIR do convidado para o mesmo caminho aqui
 #   vm.sh exportar ARQ limpa o convidado e exporta a VM em .ova
 #   vm.sh estado       resumo da VM e da afinidade atual
@@ -273,6 +274,28 @@ enviar_repo() {
   log_ok "repositorio enviado para ~/projeto-so no convidado"
 }
 
+# Leva os commits deste repositorio para ~/projeto-so no convidado, por
+# bundle e avanco rapido. Diferente de enviar-repo, preserva o .git do
+# convidado e recusa se ele tiver mudancas locais ou historico divergente.
+sincronizar() {
+  local bundle
+  bundle="$(mktemp -t sincronizar-XXXXXX.bundle)"
+  git -C "$RAIZ_PROJETO" bundle create -q "$bundle" main
+  scp "${SCP_OPCOES[@]}" -q "$bundle" "$VM_USUARIO@127.0.0.1:sincronizar.bundle"
+  rm -f "$bundle"
+  no_convidado 'set -e; cd ~/projeto-so
+    ultima="$(cat data/raw/.ultima-rodada 2>/dev/null || true)"
+    git checkout -q -- data/raw/.ultima-rodada 2>/dev/null || true
+    test -z "$(git status --porcelain --untracked-files=no)" || { echo "mudancas locais no convidado" >&2; exit 1; }
+    git fetch -q ~/sincronizar.bundle main
+    git merge -q --ff-only FETCH_HEAD
+    [ -n "$ultima" ] && echo "$ultima" > data/raw/.ultima-rodada
+    rm -f ~/sincronizar.bundle
+    make setup >/dev/null
+    git log --oneline -1'
+  log_ok "convidado sincronizado com $(git -C "$RAIZ_PROJETO" rev-parse --short HEAD)"
+}
+
 trazer() {
   local rel="${1:?informe o diretorio relativo a raiz do repositorio}"
   exigir_comando rsync
@@ -329,6 +352,7 @@ case "$acao" in
   parar)        parar ;;
   ssh)          no_convidado "$@" ;;
   enviar-repo)  enviar_repo ;;
+  sincronizar)  sincronizar ;;
   trazer)       trazer "$@" ;;
   exportar)     exportar "$@" ;;
   estado)       estado ;;
