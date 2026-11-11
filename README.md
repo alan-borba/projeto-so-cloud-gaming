@@ -47,7 +47,7 @@ projeto-so/
 │   ├── workload/   servidor e cliente de Cloud Gaming, carga concorrente
 │   └── collect/    amostrador de métricas de sistema, processo e cgroup
 ├── data/
-│   ├── raw/        saída bruta de cada execução (não versionada)
+│   ├── raw/        saída bruta de cada rodada (CSVs versionados com git add -f)
 │   └── processed/  tabelas tidy derivadas, pequenas e versionadas
 ├── analysis/       estatística, gráficos e tabelas em LaTeX
 ├── article/        artigo no formato SBC
@@ -58,7 +58,8 @@ projeto-so/
 ## Requisitos
 
 Linux com **cgroup v2**, **systemd** e kernel com **PSI** habilitado. O
-projeto foi desenvolvido em Fedora 43, kernel 7.1.
+projeto foi desenvolvido em Fedora 43; a coleta definitiva usou o kernel
+7.2.11 no convidado e 7.2.15 no hospedeiro.
 
 | Ferramenta | Papel | Obrigatória |
 |---|---|---|
@@ -132,6 +133,34 @@ scripts/executar_experimento.sh --config config/piloto.yaml \
                                 --apenas contencao=4,mitigacao=isolamento
 ```
 
+## Coleta na máquina virtual (como no 4º Entregável)
+
+A coleta definitiva rodou dentro da VM `projeto-so-fedora43` (VirtualBox), com
+o processo da VM restrito a um irmão SMT de cada núcleo de desempenho. Do
+hospedeiro, na raiz do repositório:
+
+```bash
+sudo -E scripts/env/fixar_host.sh             # governador performance, turbo desligado
+scripts/vm/vm.sh iniciar                      # liga a VM já com a afinidade definida
+scripts/vm/vm.sh sincronizar                  # leva os commits daqui ao repositório da VM
+
+# testes de aceite (rodada curta) e conferência dos critérios
+scripts/vm/coleta.sh --config config/piloto.yaml --rotulo aceite \
+  --apenas "contencao=0;contencao=4,mitigacao=cpu_max;contencao=4,mitigacao=cpu_weight;contencao=4,mitigacao=prioridade;contencao=4,mitigacao=isolamento;contencao=8,mitigacao=nenhuma"
+.venv/bin/python analysis/conferir_aceite.py data/raw/<RUN_ID_DO_ACEITE>
+
+# coleta definitiva: 190 execuções, cerca de 5 h
+scripts/vm/coleta.sh --config config/experimento.yaml --rotulo definitiva
+sudo -E scripts/env/restaurar_host.sh
+```
+
+`coleta.sh` aplica o porteiro de temporização (atraso de despertar com p99
+abaixo de 2 ms nas vCPUs da partição, religando a VM se preciso), confere que a
+VM está no mesmo commit, registra o hospedeiro durante a rodada
+(`scripts/vm/amostrar_hospedeiro.sh`), roda o driver num `tmux` da VM e traz a
+rodada para `data/raw/<RUN_ID>/`, com os registros do hospedeiro em
+`hospedeiro/`. O hospedeiro deve ficar sem outras tarefas durante a coleta.
+
 ## Análise e gráficos
 
 ```bash
@@ -147,8 +176,19 @@ Produz, em `analysis/figuras/` e `analysis/tabelas/`:
 - espera na runqueue e preempções involuntárias por configuração;
 - tabelas em LaTeX prontas para `\input{}` no artigo.
 
-As tabelas são copiadas para `article/tabelas/` e as figuras para
-`article/figuras/`, de modo que o artigo nunca contenha número digitado à mão.
+Esse relatório é exploratório. As tabelas, figuras e macros usadas no artigo
+vêm de `analysis/gerar_resultados.py`, que implementa o plano de análise
+fixado antes da coleta (IC por bootstrap, Mann–Whitney, delta de Cliff, Holm e
+os critérios das hipóteses):
+
+```bash
+.venv/bin/python analysis/gerar_resultados.py data/raw/<RUN_ID> \
+  --aceite data/raw/<RUN_ID_DO_ACEITE> --validacao data/validacao-vm/<VALIDACAO>
+```
+
+Ele grava `article/tabelas/resultados-*.tex`, `article/figuras/resultados-*.pdf`
+e os CSVs intermediários em `data/processed/<RUN_ID>/`, de modo que o artigo
+nunca contenha número digitado à mão.
 
 ## O artigo
 
@@ -162,7 +202,7 @@ arquivos de `article/`. Detalhes em `article/README.md`.
 
 Para validar localmente sem instalar o TeX Live completo, pode-se usar o
 Tectonic: `cd article && tectonic main.tex`. A conferência oficial de aparência
-continua sendo feita no Overleaf com pdfLaTeX. A coleta definitiva será feita
+continua sendo feita no Overleaf com pdfLaTeX. A coleta definitiva foi feita
 em uma VM VirtualBox recriável, descrita em `config/vm.yaml`.
 
 ## Reprodutibilidade
