@@ -1,29 +1,75 @@
 \section{Trabalhos Relacionados}
 \label{sec:relacionados}
 
-% Organizar em tres blocos, cada um terminando com uma frase que diz o que este
-% trabalho faz de diferente. Evitar lista de resumos sem sintese.
-%
-% Bloco 1 - Cloud Gaming e qualidade de experiencia:
-%   o que ja se sabe sobre latencia e percepcao do jogador.
-% Bloco 2 - interferencia de desempenho e vizinho barulhento:
-%   estudos de consolidacao, containers e isolamento de recursos.
-% Bloco 3 - mecanismos de isolamento no Linux:
-%   avaliacoes de cgroups, afinidade e escalonamento de tempo real.
-%
-% TODO(grupo): levantar de 8 a 12 referencias. Boas fontes de busca:
-%   - Google Scholar por "cloud gaming latency", "noisy neighbor cgroups",
-%     "tail latency scheduler interference"
-%   - Anais do SBRC, do WPerformance e do SBC OpenLib
-%   - ACM Digital Library e IEEE Xplore pelo acesso da instituicao
+Esta seção posiciona o trabalho em três linhas: a avaliação de latência e de
+qualidade de experiência em \textit{Cloud Gaming}, a interferência entre
+aplicações consolidadas no mesmo servidor e a avaliação dos mecanismos de
+isolamento do Linux e da virtualização.
 
-% TODO(grupo): substituir este paragrafo pelo texto real.
-Esta seção posiciona o trabalho em relação a três linhas de pesquisa: avaliação
-de qualidade de experiência em \textit{Cloud Gaming}, interferência de
-desempenho entre aplicações consolidadas, e avaliação de mecanismos de
-isolamento de recursos no Linux.
+\subsection{Cloud Gaming e qualidade de experiência}
 
-O que distingue este trabalho é o encadeamento entre as três linhas em um único
-desenho experimental: a mesma aplicação sensível a prazo é medida sem
-perturbação, sob perturbação controlada e sob cada mecanismo de mitigação, com
-instrumentação que liga o resultado observado ao estado do escalonador.
+Os primeiros estudos de \textit{Cloud Gaming} descrevem a arquitetura em que o
+servidor executa o jogo, codifica os quadros e os transmite ao cliente, e
+apontam a latência como o principal obstáculo
+\cite{shea2013cloud,cai2016survey}. O atraso de sistemas comerciais já foi
+decomposto em parcelas de rede, de processamento no servidor e de exibição
+\cite{chen2011measuring}, e o \textit{GamingAnywhere} oferece uma plataforma
+aberta para medições desse tipo \cite{huang2013gaminganywhere}. Do lado do
+jogador, a tolerância ao atraso depende do tipo de ação
+\cite{claypool2006latency}, e atraso e perda de pacotes reduzem a qualidade
+percebida em testes subjetivos \cite{jarschel2011evaluation}. No servidor, a
+alocação de máquinas virtuais já foi tratada como meio de maximizar a
+experiência entregue \cite{hong2015placing}, e o \textit{GAugur} prevê, por aprendizado de
+máquina, quanto um jogo se degrada quando divide o servidor com outros
+\cite{li2019gaugur}. Esses trabalhos medem o efeito de ponta a ponta ou estimam a
+degradação a partir de perfis de uso de recursos. Este trabalho isola a parcela
+de CPU do servidor e mede, quadro a quadro, a espera imposta pelo escalonador
+do sistema operacional.
+
+\subsection{Interferência entre aplicações consolidadas}
+
+A consolidação de cargas em centros de dados motivou várias técnicas para
+manter a qualidade de serviço de aplicações sensíveis a latência.
+O \textit{Bubble-Up} caracteriza a sensibilidade e a pressão de cada aplicação
+sobre o subsistema de memória para prever a degradação de uma combinação
+\cite{mars2011bubble}, e o CPI$^2$ usa ciclos por instrução para identificar o
+processo responsável pela interferência e limitar sua CPU
+\cite{zhang2013cpi2}. Com ajustes no escalonador e no posicionamento das
+tarefas, um serviço com requisito de submilissegundos pode conviver com cargas
+em lote sob alta utilização \cite{leverich2014reconciling}. O \textit{Heracles} coordena por realimentação o isolamento de
+núcleos, de \textit{cache}, de frequência e de rede \cite{lo2015heracles}; o
+\textit{PerfIso} reserva núcleos ociosos para o serviço principal e restringe
+as cargas em lote ao restante \cite{iorgulescu2018perfiso}; e o
+\textit{PARTIES} particiona recursos entre vários serviços interativos
+consolidados \cite{chen2019parties}. Em todos eles, a métrica de interesse é a
+cauda da latência, que pode ser dominada por uma fração pequena de requisições
+lentas \cite{dean2013tail} e tem origem em hardware, no sistema operacional ou
+na aplicação \cite{li2014tales}. Esses sistemas combinam mecanismos sob um
+controlador próprio e avaliam serviços de requisição e resposta. Aqui, cada
+mecanismo nativo do Linux é aplicado isoladamente a uma carga periódica com
+prazo, o que permite atribuir o efeito observado a um mecanismo específico.
+
+\subsection{Mecanismos de isolamento do Linux e virtualização}
+
+O controle de banda do escalonador justo, base do arquivo \texttt{cpu.max},
+foi proposto por \cite{turner2010cpu}, e a implementação da cota pode
+estrangular um grupo mais do que o necessário, aumentando a latência em vez de
+apenas limitar o consumo \cite{ugedal2022mitigating}. Na comparação entre
+máquinas virtuais e contêineres, ambos acrescentam pouca sobrecarga de CPU, mas
+diferem em E/S \cite{felter2015updated}. Em nuvens virtualizadas, o \textit{Bobtail} mostra que
+máquinas virtuais vizinhas intensivas em CPU alongam a cauda da latência de
+serviços interativos por causa do escalonador do hipervisor
+\cite{xu2013bobtail}. Esse resultado é próximo de uma das ameaças deste estudo:
+o hipervisor também escalona as CPUs virtuais da máquina em que o experimento
+roda. Este trabalho mede a espera dentro do convidado e trata a interferência
+do hospedeiro como variável controlada e monitorada, com registros do lado do
+hospedeiro.
+
+\subsection{Posicionamento}
+
+O que distingue este trabalho é o encadeamento das três linhas num único
+desenho experimental. A mesma aplicação sensível a prazo é medida sem
+perturbação, sob perturbação controlada e sob cada um de cinco mecanismos do
+Linux. A instrumentação liga o resultado de cada quadro ao estado do
+escalonador, de forma que a comparação responde não só qual configuração foi
+melhor, mas por qual mecanismo e em que condição.
