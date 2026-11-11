@@ -55,6 +55,13 @@ done
 VM="$RAIZ_PROJETO/scripts/vm/vm.sh"
 VM_NOME="${VM_NOME:-projeto-so-fedora43}"
 no_vm() { "$VM" ssh "$@"; }
+# Captura a saida inteira antes de procurar: com pipefail, um `| grep -q`
+# fecha o pipe cedo e o SIGPIPE do VBoxManage vira falso negativo.
+vm_ligada_agora() {
+  local info
+  info="$(VBoxManage showvminfo "$VM_NOME" --machinereadable 2>/dev/null || true)"
+  [[ "$info" == *'VMState="running"'* ]]
+}
 
 DIR_H="$RAIZ_PROJETO/data/hospedeiro/$(date +%Y%m%d-%H%M%S)__$rotulo"
 mkdir -p "$DIR_H"
@@ -110,7 +117,7 @@ melhor="inf"; aprovada=0; tentativa=0; sinalizada=0
 while :; do
   tentativa=$(( tentativa + 1 ))
   religou=0
-  if (( tentativa > 1 )) || ! "$VM" estado 2>/dev/null | grep -q 'VMState="running"'; then
+  if (( tentativa > 1 )) || ! vm_ligada_agora; then
     log_info "porteiro: tentativa $tentativa, religando a VM"
     "$VM" parar >/dev/null 2>&1 || true
     "$VM" iniciar >>"$ARQUIVO_LOG" 2>&1 || morrer "a VM nao subiu; veja $ARQUIVO_LOG"
@@ -179,7 +186,7 @@ log_ok "rodada $RUN_ID"
 
 t0="$(date +%s)"; ultimo_relato=0
 while ! no_vm "test -f ~/$sessao.rc" 2>/dev/null; do
-  if ! "$VM" estado 2>/dev/null | grep -q 'VMState="running"'; then
+  if ! vm_ligada_agora; then
     morrer "a VM desligou durante a rodada"
   fi
   agora="$(date +%s)"
