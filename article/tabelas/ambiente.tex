@@ -1,29 +1,21 @@
 % Gerado por analysis/src/analise/tabelas.py. Nao editar a mao.
 \begin{table}[H]
 \centering
-\caption{Ambiente de execução dos experimentos, extraído do manifesto gravado automaticamente no início de cada rodada.}
+\caption{Ambiente planejado para a coleta definitiva. As versões observadas serão registradas automaticamente nos manifestos da rodada.}
 \label{tab:ambiente}
 \small
-\begin{tabular}{ll}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{8.7cm}}
 \toprule
 Item & Valor \\
 \midrule
-Processador & 13th Gen Intel(R) Core(TM) i5-13450HX \\
-CPUs lógicas & 6 \\
-CPUs do experimento & 0,1,2,3 \\
-Governor de frequência & 
-indisponivel \\
-Turbo & ligado \\
-Memória & 3,8 GiB \\
-Swap & 3,8 GiB (zram) \\
-Transparent Huge Pages & madvise \\
-Sistema de arquivos & btrfs \\
-Distribuição & Fedora Linux 43 (Cloud Edition) \\
-Kernel & 7.2.11-100.fc43.x86\_64 \\
-Virtualização & oracle \\
-cgroup & cgroup2fs, controladores: cpuset cpu io memory pids \\
-Compilador & gcc (GCC) 15.3.1 20260722 (Red Hat 15.3.1-1) \\
-Gerador de carga & stress-ng, version 0.21.04 (gcc 15.2.1, x86\_64 Linux 7.2.11-100.fc43.x86\_64) \\
+Hospedeiro & Intel Core i5-13450HX, 10 núcleos e 16 threads \\
+Memória do hospedeiro & 16 GiB \\
+Sistema do hospedeiro & Fedora 43 Workstation, kernel 7.2.7-100.fc43 \\
+Hipervisor & VirtualBox 7.2.14 \\
+Sistema convidado & Fedora 43 Cloud Base, imagem oficial sem interface gráfica \\
+Recursos da VM & 6 vCPUs, 4 GiB de memória, 20 GiB de disco \\
+Partição experimental & 0,1,2,3 \\
+Instrumentação & vCPUs 4,5, fora da partição \\
 \bottomrule
 \end{tabular}
 \end{table}

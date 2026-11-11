@@ -191,8 +191,10 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("rodada", nargs="?", help="RUN_ID ou caminho; padrão: a mais recente")
     ap.add_argument("--saida", type=Path, default=RAIZ / "analysis")
-    ap.add_argument("--sem-copia", action="store_true",
-                    help="não copia figuras e tabelas para article/")
+    ap.add_argument("--copiar", action="store_true",
+                    help="copia figuras e tabelas para article/ (desligado por padrão: "
+                         "o artigo usa as saídas de gerar_resultados.py, e ambiente.tex e "
+                         "desenho.tex daqui sobrescreveriam as tabelas de planejamento)")
     args = ap.parse_args()
 
     dir_rodada = resolver_rodada(args.rodada)
@@ -208,7 +210,7 @@ def main() -> int:
 
     relatorio = escrever_relatorio(rodada, resultado, dir_rodada / "relatorio.md")
 
-    if not args.sem_copia:
+    if args.copiar:
         for origem, destino in ((dir_figuras, RAIZ / "article" / "figuras"),
                                 (dir_tabelas, RAIZ / "article" / "tabelas")):
             destino.mkdir(parents=True, exist_ok=True)

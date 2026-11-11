@@ -1,0 +1,306 @@
+\begin{center}
+  {\Large\bfseries Parte I -- Projeto Experimental}\par
+  \vspace{0.3cm}
+  {\small Planejamento completo anterior à coleta definitiva de dados}
+\end{center}
+
+Esta parte apresenta separadamente os oito tópicos solicitados no enunciado do
+2º Entregável. O objetivo é deixar explícitos o ambiente, as comparações, as
+cargas, as métricas e o procedimento antes de qualquer coleta definitiva. Os
+resultados do piloto de validação de setembro não são usados como evidência.
+
+\section*{1. Arquitetura do ambiente experimental}
+
+O ambiente possui duas camadas. A primeira é o hospedeiro físico, responsável
+por executar o VirtualBox e por controlar as condições que não são visíveis no
+convidado, como plano de energia, frequência, turbo, temperatura e afinidade do
+processo da máquina virtual. A segunda camada é uma VM Fedora Server, onde
+ficam o servidor sintético, a carga concorrente e toda a instrumentação do
+experimento.
+
+Das seis vCPUs da VM, quatro formam a partição experimental fixa. Em todas as
+configurações, servidor e carga permanecem dentro das vCPUs 0--3. Essa partição
+é uma variável de controle, e não uma mitigação: ela garante que o mesmo nível
+de contenção represente a mesma disputa em todas as comparações. No perfil de
+isolamento, a partição é subdividida em dois conjuntos disjuntos, com o servidor
+nas vCPUs 0--1 e a carga nas vCPUs 2--3. Nas demais configurações, ambos podem
+disputar a partição conforme o mecanismo avaliado.
+
+Driver, cliente UDP e coletores usam as vCPUs 4--5. Separar a instrumentação
+reduz a possibilidade de o próprio experimento alterar a fila de execução que
+pretende medir. A Figura~\ref{fig:arquitetura-sintese} resume as camadas e os
+fluxos.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth]{arquitetura.pdf}
+  \caption{Arquitetura planejada do ambiente experimental.}
+  \label{fig:arquitetura-sintese}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Responsabilidade de cada componente da arquitetura.}
+\label{tab:componentes-sintese}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{8.5cm}}
+\toprule
+Componente & Responsabilidade \\
+\midrule
+Hospedeiro & Executar e restringir a VM; controlar ou registrar energia, frequência, turbo e temperatura. \\
+VM convidada & Fornecer o Linux, o escalonador e o \textit{cgroup} v2 efetivamente estudados. \\
+Servidor & Produzir quadros periódicos, registrar latência e expor os efeitos da contenção. \\
+Carga concorrente & Produzir demanda de CPU controlada e reproduzível. \\
+Cliente UDP & Receber identificadores de quadro e registrar entregas e perdas. \\
+Driver e coletores & Aplicar as configurações, validar as mitigações e registrar o estado do sistema. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{2. Hardware e software}
+
+O hospedeiro planejado é o notebook do primeiro autor. A coleta ocorrerá em uma
+VM sem interface gráfica para reduzir processos alheios e permitir o uso
+controlado de recursos privilegiados. A Tabela~\ref{tab:hardware-sintese}
+registra os valores já definidos; versões e características observadas serão
+confirmadas pelos manifestos inicial e final de cada rodada.
+
+\begin{table}[H]
+\centering
+\caption{Hardware e software planejados para a coleta.}
+\label{tab:hardware-sintese}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{8.4cm}}
+\toprule
+Item & Planejamento \\
+\midrule
+Hospedeiro & Intel Core i5-13450HX, 10 núcleos e 16 threads; 16~GiB de memória; Fedora 43 Workstation. \\
+Hipervisor & VirtualBox 7.2.14, com o processo da VM restrito a núcleos de desempenho do hospedeiro. \\
+Máquina virtual & Fedora Server 43; 6 vCPUs; 4~GiB de memória; disco virtual de 20~GiB; rede NAT para acesso e cliente UDP. \\
+Partição experimental & vCPUs 0--3; servidor nas vCPUs 0--1 e carga nas vCPUs 2--3 quando houver isolamento. \\
+Instrumentação & Driver, cliente e coletores nas vCPUs 4--5. \\
+Software principal & Linux com \textit{cgroup} v2, GCC, Python, \texttt{stress-ng}, utilitários do sistema e scripts do projeto. \\
+Registro & Processador, memória, kernel, virtualização, controladores, versões e estado instantâneo gravados em JSON. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O VirtualBox acrescenta uma camada de escalonamento entre vCPUs e CPUs físicas.
+Por isso, o piloto dentro da VM verificará estabilidade do \textit{baseline},
+tempo roubado quando disponível e interferência causada por atividades no
+hospedeiro. Essa limitação será registrada como ameaça à validade, e não
+ocultada na análise.
+
+\section*{3. Fatores e configurações que serão comparados}
+
+O desenho manipula dois fatores independentes. O primeiro é a intensidade da
+contenção, representada pela quantidade de processos intensivos em CPU. O
+segundo é o mecanismo usado para proteger o servidor. Os níveis aparecem na
+Tabela~\ref{tab:fatores-sintese}.
+
+\begin{table}[H]
+\centering
+\caption{Fatores independentes e níveis planejados.}
+\label{tab:fatores-sintese}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{8.9cm}}
+\toprule
+Fator & Níveis \\
+\midrule
+Contenção & 0, 2, 4 e 8 processos concorrentes. \\
+Mitigação & nenhuma; afinidade de CPU; isolamento por conjuntos disjuntos; cota por \texttt{cpu.max}; peso por \texttt{cpu.weight}; prioridade por \texttt{nice}/\texttt{SCHED\_FIFO}. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O nível zero é o \textit{baseline}: o servidor executa sozinho e, portanto,
+aparece apenas na condição sem mitigação. Os níveis 2, 4 e 8 representam,
+respectivamente, demanda abaixo da capacidade nominal da partição, uma carga
+concorrente por vCPU e sobrecarga de duas vezes. Para cada um desses três níveis
+são executadas as seis condições de mitigação. Assim, o desenho contém
+$1 + 3 \times 6 = 19$ configurações.
+
+Cada perfil responde a uma pergunta específica:
+
+\begin{table}[H]
+\centering
+\caption{Configuração e finalidade dos perfis de mitigação.}
+\label{tab:perfis-sintese}
+\scriptsize
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{5.0cm}}
+\toprule
+Perfil & Aplicação & Pergunta experimental \\
+\midrule
+Sem mitigação & Servidor e carga compartilham as vCPUs 0--3. & Quanto desempenho é perdido apenas pela contenção? \\
+Afinidade & Servidor fixado nas vCPUs 0--1; carga continua na partição. & Evitar migrações basta quando a disputa permanece? \\
+Isolamento & Servidor nas vCPUs 0--1 e carga nas vCPUs 2--3. & Remover a disputa na fila recupera a cauda da latência? \\
+\texttt{cpu.max} & Carga em um único grupo com cota total de 200\%. & Limitar a capacidade agregada da carga protege o servidor? \\
+\texttt{cpu.weight} & Servidor com peso 10000 e carga com peso 1. & Uma preferência proporcional extrema se aproxima do isolamento? \\
+Prioridade & Carga em \texttt{nice} 19; servidor em \texttt{SCHED\_FIFO} 20 quando permitido. & Prioridade reduz a espera sem separar CPUs fisicamente? \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Todas as mitigações são comparadas com a mesma intensidade de carga sem
+proteção e com o \textit{baseline}. Esse encadeamento distingue o efeito da
+perturbação do efeito produzido pela mitigação.
+
+\section*{4. Workloads (cargas de trabalho)}
+
+\paragraph{Servidor de Cloud Gaming.}
+O servidor sintético é implementado em C e reproduz a estrutura temporal do
+caminho crítico de uma sessão de \textit{Cloud Gaming}. A cada quadro ele
+executa uma etapa de renderização sobre um conjunto de trabalho de 4096~KiB,
+uma etapa de codificação e um envio UDP opcional. A taxa alvo é 60~fps, o que
+define um período de 16{,}7~ms, e o custo alvo de CPU é 10{,}0~ms por quadro,
+dividido em 60\% para renderização e 40\% para codificação.
+
+Antes da rodada, o servidor é executado uma única vez sem carga concorrente
+para descobrir quantas iterações produzem o custo alvo. As contagens são salvas
+em \texttt{calibracao.json} e reutilizadas nas 190 execuções. Com isso, a
+contenção pode aumentar a latência, mas não reduzir artificialmente a
+quantidade de trabalho por meio de uma nova calibração.
+
+O laço usa prazos absolutos. Se um quadro terminar depois do seu prazo, o
+servidor avança ao primeiro ponto futuro da grade, registra o prazo perdido e
+contabiliza os slots pulados como descartes. Isso evita uma rajada artificial
+de quadros tentando recuperar tempo já perdido.
+
+\paragraph{Carga concorrente.}
+A perturbação executa \texttt{stress-ng} com um trabalhador de CPU por unidade
+de contenção. Cada trabalhador usa o método \texttt{matrixprod}, selecionado
+pelas opções \texttt{-{}-cpu 1} e \texttt{-{}-cpu-method matrixprod}. Todos os
+trabalhadores pertencem a um único grupo da carga, o que faz com que
+\texttt{cpu.max} aplique uma cota agregada, e não uma cota independente para
+cada processo.
+
+O servidor sintético foi escolhido para manter constantes o custo de CPU, o
+período e a divisão entre etapas. Um jogo real introduziria variação de cena e
+dependência de GPU, acrescentando fatores que não fazem parte da questão de
+pesquisa desta etapa.
+
+\section*{5. Métricas}
+
+A variável dependente principal é a latência de quadro, medida entre a
+liberação nominal do quadro e o fim da codificação e do envio. Tempo entre
+quadros, FPS, descartes e prazos perdidos quantificam os sintomas percebidos na
+aplicação. Espera na fila, preempções e estatísticas do \textit{cgroup}
+explicam como o escalonador produziu esses sintomas.
+
+\begin{table}[H]
+\centering
+\caption{Métricas, definições e fontes de coleta.}
+\label{tab:metricas-sintese}
+\scriptsize
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{3.8cm}}
+\toprule
+Métrica & Definição & Fonte \\
+\midrule
+Latência de quadro & Liberação nominal até conclusão da codificação e do envio; principal resposta do experimento. & Relógio monotônico e folga do \texttt{cgserver}. \\
+Tempo de quadro & Intervalo entre inícios ou entregas consecutivas. & \texttt{cgserver}. \\
+Prazos e descartes & Fração de quadros que terminam após o período e quantidade de slots pulados. & \texttt{cgserver}. \\
+FPS efetivo & Quadros efetivamente entregues por segundo. & Servidor e cliente UDP. \\
+Espera na fila & Tempo em que o servidor estava pronto, mas aguardava CPU. & Segundo campo de \texttt{/proc/self/schedstat}. \\
+Preempções & Trocas de contexto involuntárias por quadro. & \texttt{getrusage}. \\
+Pressão de CPU & Tempo em que tarefas aguardaram capacidade de CPU. & PSI em \texttt{/proc/pressure/cpu}. \\
+Estrangulamento & Períodos e tempo em que a cota de CPU suspendeu a carga. & \texttt{cpu.stat} do \textit{cgroup}. \\
+Ambiente & Temperatura, frequência, carga do sistema e estado da VM. & Manifestos e amostrador periódico. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Para cada repetição serão calculados média, mediana, desvio padrão, p95 e p99
+da latência. Prazos perdidos e descartes serão apresentados como taxas ou
+contagens. As métricas de mecanismo serão relacionadas à cauda da latência para
+explicar, e não apenas descrever, as diferenças entre configurações.
+
+\section*{6. Ferramentas de medição}
+
+A instrumentação combina medições dentro do laço do servidor com amostragem do
+processo, do grupo e do sistema. Essa separação permite observar cada quadro
+sem abandonar indicadores mais amplos de saturação.
+
+\begin{table}[H]
+\centering
+\caption{Ferramentas e dados produzidos.}
+\label{tab:ferramentas-sintese}
+\scriptsize
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{3.9cm}}
+\toprule
+Ferramenta ou interface & Uso & Dados principais \\
+\midrule
+\texttt{clock\_gettime} com \texttt{CLOCK\_MONOTONIC} & Marcação temporal dentro do servidor. & Início, renderização, codificação, trabalho e folga. \\
+\path{/proc/self/schedstat} & Leitura antes e depois de cada quadro. & Tempo executando e espera na fila. \\
+\texttt{getrusage} e \texttt{sched\_getcpu} & Instrumentação do processo. & Trocas de contexto e CPU de término. \\
+Cliente UDP & Recepção dos identificadores enviados pelo servidor. & Entregas, perdas, latência e \textit{jitter}. \\
+Amostrador do projeto & Leitura a cada 0{,}2~s fora da partição. & \texttt{/proc/stat}, PSI, processo e \texttt{cpu.stat}. \\
+Manifesto JSON & Captura antes e depois da rodada. & Hardware, kernel, virtualização, partição, versões e estado. \\
+Driver experimental & Aplicação e conferência de cada perfil. & Plano, calibração, metadados e causa de falhas. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Antes de aceitar uma execução, o driver confere a afinidade real dos processos,
+o valor de \texttt{cpu.max}, os pesos de \texttt{cpu.weight} ou a política de
+prioridade, conforme o perfil. Uma divergência interrompe a configuração e
+gera nova tentativa; assim, uma mitigação silenciosamente inerte não pode ser
+tratada como resultado válido.
+
+\section*{7. Quantidade de repetições}
+
+Serão realizadas 10 repetições independentes de cada uma das 19 configurações,
+totalizando 190 execuções. Cada execução possui 10~s de aquecimento e 60~s de
+medição, seguidos por 20~s de resfriamento antes da próxima configuração. Com
+essas janelas e a sobrecarga operacional, a rodada completa é estimada em
+294{,}5 minutos.
+
+Uma única execução não permitiria distinguir o efeito do tratamento da
+variação térmica e temporal do hospedeiro. Dez repetições fornecem observações
+independentes suficientes para estimar a variabilidade e realizar comparações
+não paramétricas, mantendo a rodada executável em uma noite.
+
+A ordem das 190 execuções será sorteada com semente 20262. A aleatorização
+distribui a deriva do ambiente entre os tratamentos; a semente fixa permite
+reproduzir a mesma ordem. A unidade de análise é a repetição, e não cada quadro
+individual. Primeiro os quadros de uma execução são resumidos; depois esses
+resumos são comparados entre repetições, evitando pseudorreplicação.
+
+\section*{8. Procedimento experimental}
+
+O procedimento será executado na ordem abaixo:
+
+\begin{enumerate}
+  \item preparar o hospedeiro, selecionar o plano de energia, reduzir atividade
+    alheia e restringir o processo da VM aos núcleos escolhidos;
+  \item iniciar a VM e verificar Linux, \textit{cgroup} v2, PSI,
+    \texttt{schedstat}, afinidade, permissões, espaço em disco e estabilidade
+    do \textit{baseline};
+  \item registrar o manifesto inicial com hardware, software, virtualização,
+    partição, versões e estado do sistema;
+  \item calibrar o servidor uma vez, sem carga concorrente, e salvar as
+    iterações de renderização e codificação;
+  \item expandir as 19 configurações em 190 execuções, sortear a ordem com a
+    semente registrada e salvar o plano;
+  \item antes de cada execução, verificar a temperatura do hospedeiro e
+    aguardar os 20~s de resfriamento previstos;
+  \item iniciar carga, cliente, servidor e coletores; aplicar o perfil e
+    conferir no processo ou no \textit{cgroup} se ele realmente entrou em vigor;
+  \item descartar os 10~s iniciais, medir por 60~s, encerrar todos os processos
+    e registrar CSVs, metadados, temperaturas e estado final da execução;
+  \item repetir a execução quando um processo falhar, a mitigação divergir, não
+    houver quadros válidos ou algum arquivo obrigatório estiver ausente;
+  \item ao fim da rodada, registrar o manifesto final, comparar a estabilidade,
+    executar a análise e restaurar o estado do hospedeiro.
+\end{enumerate}
+
+Os resumos de cada repetição serão agregados com intervalos de confiança de
+95\% por \textit{bootstrap}. Configurações serão comparadas pelo teste de
+Mann--Whitney, acompanhadas pelo delta de Cliff e pela correção de Holm para
+comparações múltiplas. A hipótese sobre contenção será avaliada pela degradação
+relativa do p99 em relação à média; a hipótese sobre mitigação comparará
+isolamento e \texttt{cpu.weight}, acompanhados da espera na fila.
+
+A coleta definitiva somente começará depois de um novo piloto dentro da VM
+confirmar calibração, agrupamento em \textit{cgroup}, progressão do
+\texttt{schedstat}, estabilidade do \textit{baseline} e produção de todos os
+arquivos esperados.

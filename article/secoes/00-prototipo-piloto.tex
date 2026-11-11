@@ -1,0 +1,462 @@
+\begin{center}
+  {\Large\bfseries Parte I -- Protótipo e Experimento Piloto}\par
+  \vspace{0.3cm}
+  {\small Ambiente implementado, execução preliminar e problemas metodológicos
+  identificados antes da coleta definitiva}
+\end{center}
+
+Esta parte apresenta os seis itens pedidos no enunciado do 3º Entregável e,
+ao final, os problemas metodológicos que o piloto revelou, com o ajuste
+adotado ou proposto para cada um. O trabalho teve duas frentes. A primeira
+construiu e validou a máquina virtual (VM) no hospedeiro planejado no 2º
+Entregável e mediu quanto o hospedeiro interfere no servidor executado dentro
+dela. A segunda executou o piloto do desenho completo, em versão curta, com o
+código corrigido no 2º Entregável, na mesma VM e no mesmo hospedeiro da
+primeira frente, com as mesmas condições: processo da VM restrito às CPUs
+\VMCPUsHospedeiro{}, governador em \texttt{\VMGovernorHospedeiro}, turbo
+desligado e nenhum uso interativo durante as rodadas.
+Os dados desta parte servem para validar o instrumento e o procedimento; não
+são usados para responder às questões de pesquisa, o que cabe à coleta
+definitiva.
+
+\section*{1. Ambiente funcionando}
+
+O ambiente segue a arquitetura do 2º Entregável. Um hospedeiro físico executa
+o VirtualBox~\VMVirtualBox{} e, dentro dele, uma VM Linux com seis vCPUs: as
+vCPUs 0--3 formam a partição experimental, e as vCPUs 4--5 recebem driver,
+cliente UDP e coletores. A VM foi criada por script a partir da imagem oficial
+Fedora 43 Cloud Base, conferida pela soma SHA-256 e pela assinatura do projeto
+Fedora, e configurada no primeiro boot por \textit{cloud-init}. Essa imagem é
+o Fedora já instalado e sem interface gráfica, com o mesmo kernel e os mesmos
+pacotes da edição Server prevista no 2º Entregável; a troca permitiu criar a
+VM sem instalação manual e torna o ambiente recriável por um único comando.
+O provisionamento atualizou o sistema (\VMSistemaConvidado{}), instalou as
+ferramentas do experimento, delegou ao usuário os controladores de
+\textit{cgroup}, inclusive \texttt{cpuset}, e liberou \texttt{SCHED\_FIFO} e
+\texttt{nice} negativo.
+
+No hospedeiro planejado no 2º Entregável (Intel Core i5-13450HX, Fedora 43),
+o processo da VM foi restrito às CPUs \VMCPUsHospedeiro{}, um irmão SMT por
+núcleo de desempenho, e as medições ocorreram com o governador de frequência
+em \texttt{\VMGovernorHospedeiro} e o turbo desligado. Uma vez iniciado, o
+processo da VM não aceitou mudança de afinidade sem privilégio; por isso o
+script o lança já com a afinidade definida.
+
+A Tabela~\ref{tab:validacao-vm} resume a validação do convidado. Cada item
+exercita o mecanismo e lê de volta o efeito, em vez de apenas perguntar ao
+sistema se o recurso existe. Passaram \VMItensCriticosOk{} de
+\VMItensCriticos{} itens críticos. A espera na fila de execução é contabilizada
+em \path{/proc/<pid>/schedstat} mesmo com \texttt{kernel.sched\_schedstats} em
+zero; a cota de 200\% aplicada a um único grupo com quatro processos limitou o
+uso a \VMCotaUsoCPUs{} CPUs, com \VMCotaThrottled{} períodos de
+estrangulamento em 3~s; e o grupo de peso 10000 recebeu
+\VMParcelaPesoAltoPct{}\% da CPU que disputava com um grupo de peso 1.
+
+\input{tabelas/validacao-vm-mecanismos}
+
+Antes do piloto, já com o código usado nele, a validação foi repetida na
+mesma VM: passaram \PilValCriticosOk{} de \PilValCriticos{} itens críticos,
+a cota de 200\% entregou \PilValCotaCPUs{} CPUs ao grupo e o grupo de peso
+10000 recebeu \PilValPesoPct{}\% da CPU disputada. Em \texttt{make
+capacidades}, todos os mecanismos do desenho apareceram como disponíveis, e
+\texttt{make verificar} não apontou bloqueio; seus avisos se referem a
+interfaces que não existem dentro da VM, como governador de frequência, turbo
+e sensor de temperatura.
+
+\section*{2. Scripts iniciais}
+
+Todo o ambiente é criado, executado e analisado por scripts versionados no
+repositório do projeto. A Tabela~\ref{tab:scripts-e3} lista os principais e a
+etapa de que cada um cuida.
+
+\begin{table}[H]
+\centering
+\caption{Scripts do protótipo e etapa de que cada um cuida.}
+\label{tab:scripts-e3}
+\scriptsize
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{7.4cm}}
+\toprule
+Script & Função \\
+\midrule
+\path{scripts/vm/vm.sh} & Baixa e confere a imagem, cria a VM, aplica a afinidade no hospedeiro, copia o repositório e exporta a VM. \\
+\path{scripts/vm/provisionar_convidado.sh} & Instala as ferramentas, delega os controladores de \textit{cgroup} ao usuário e libera \texttt{SCHED\_FIFO}. \\
+\path{scripts/vm/validar_convidado.sh} & Exercita cada mecanismo dentro da VM e lê de volta o efeito. \\
+\path{scripts/vm/medir_ameacas.sh} e \path{validar_vm.sh} & Medem o \textit{baseline} sob condições controladas do hospedeiro. \\
+\path{scripts/executar_experimento.sh} & Driver da rodada: plano sorteado, calibração, execução, conferência da mitigação e novas tentativas. \\
+\path{scripts/workload/cgserver.c} e \path{cgclient.c} & Servidor sintético instrumentado por quadro e cliente UDP. \\
+\path{scripts/workload/carga_concorrente.sh} & Carga concorrente com \texttt{stress-ng}, num único grupo. \\
+\path{scripts/lib/isolamento.sh} & Aplica e confere cada perfil de mitigação. \\
+\path{scripts/collect/amostrador.sh} & Amostra sistema, processo e \textit{cgroup} a cada \IntervaloAmostragemS{}~s. \\
+\path{scripts/env/capturar_manifesto.sh} & Registra hardware, software e estado do ambiente. \\
+\path{analysis/gerar_relatorio.py} e \path{validacao_vm.py} & Estatística, figuras, tabelas e macros usadas neste texto. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Os scripts, os dados brutos e os registros de cada rodada citada nesta parte
+estão no repositório do grupo. O identificador de cada rodada inclui o commit
+do código que a executou e um \textit{hash} da configuração usada.
+
+\section*{3. Execução automatizada}
+
+Duas rodadas são disparadas por um único comando cada. A validação da VM roda
+de fora dela: \path{scripts/vm/validar_vm.sh} envia o repositório ao
+convidado, compila o servidor, executa a validação dos mecanismos e alterna,
+em ordem rotativa, três condições do hospedeiro enquanto o servidor roda
+sozinho na VM, trazendo os dados de volta ao final.
+
+O piloto roda dentro da VM com \texttt{make piloto}. O driver lê o desenho,
+sorteia a ordem das execuções com semente fixa, grava o manifesto inicial,
+calibra o servidor uma única vez sem carga e, para cada execução, sobe carga,
+cliente, servidor e amostrador, confere no processo ou no \textit{cgroup} se a
+mitigação entrou em vigor, mede, encerra tudo e registra os metadados. Uma
+execução com falha ou com mitigação divergente é repetida. O piloto usa o
+mesmo desenho da coleta definitiva, mais curto: as \PilConfiguracoes{}
+configurações, com \PilRepeticoes{} repetições cada, num total de
+\PilExecucoes{} execuções em ordem sorteada (semente \PilSemente{});
+\PilDuracaoS{}~s medidos por execução, depois de \PilAquecimentoS{}~s de
+aquecimento descartados; \PilResfriamentoS{}~s de intervalo entre execuções;
+e até \PilTentativas{} tentativas por execução. A rodada válida, iniciada às
+\PilInicio{} de 19/10/2026, durou \PilDuracaoReal{}, contra
+\PilDuracaoEstimadaMin{}~min estimados pelo driver, e nenhuma execução
+precisou ser repetida.
+
+\section*{4. Coleta de métricas}
+
+Cada execução grava, em um diretório próprio, os arquivos da
+Tabela~\ref{tab:arquivos-e3}. A latência de quadro, métrica principal, é
+derivada de \texttt{quadros.csv} como o período menos a folga de cada quadro.
+O piloto confirmou que todos os arquivos são produzidos e que as colunas de
+mecanismo variam como esperado. Nas \PilExecucoes{} execuções foram gravados
+\texttt{quadros.csv}, \texttt{entrega.csv}, \texttt{sistema.csv},
+\texttt{processo.csv} e \texttt{execucao.json}, e \texttt{cgroup.csv} nas
+execuções dos perfis de \textit{cgroup}. A espera na fila e as preempções
+ficaram perto de zero no \textit{baseline} e subiram sob contenção, e o
+\texttt{cpu.stat} registrou o estrangulamento do grupo da carga no perfil
+\texttt{cpu.max} (Seção~7).
+
+\begin{table}[H]
+\centering
+\caption{Arquivos gravados em cada execução.}
+\label{tab:arquivos-e3}
+\scriptsize
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{9.0cm}}
+\toprule
+Arquivo & Conteúdo \\
+\midrule
+\texttt{quadros.csv} & Uma linha por quadro: início, renderização, codificação, folga, espera na fila, tempo em CPU, trocas de contexto, CPU de término, prazo perdido e descarte; cabeçalho com parâmetros e calibração. \\
+\texttt{entrega.csv} & Chegada de cada quadro ao cliente UDP: entregas, perdas e \textit{jitter}. \\
+\texttt{sistema.csv} & A cada \IntervaloAmostragemS{}~s: uso de CPU por modo, tempo roubado, trocas de contexto e PSI. \\
+\texttt{processo.csv} & A cada \IntervaloAmostragemS{}~s: CPU e espera na fila do servidor. \\
+\texttt{cgroup.csv} & A cada \IntervaloAmostragemS{}~s: uso, períodos e estrangulamento do grupo. \\
+\texttt{execucao.json} & Parâmetros, mitigação conferida e estado final da execução. \\
+\texttt{manifesto-*.json} & Hardware, kernel, virtualização, partição e versões, no início e no fim da rodada. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{5. Conjunto preliminar de dados}
+
+Há dois conjuntos. O primeiro avalia o instrumento. O servidor executou
+sozinho na VM, sem carga concorrente no convidado, enquanto o hospedeiro
+alternava três condições: ocioso; ocupado apenas nas CPUs que a VM não usa
+(os irmãos SMT dos núcleos da VM e os núcleos de eficiência); e ocupado em
+todas as CPUs. Foram \VMRepeticoes{} repetições de \VMDuracaoS{}~s por
+condição, depois de \VMAquecimentoS{}~s de aquecimento, em ordem rotativa. A
+carga do hospedeiro só começava depois da calibração do servidor, para que o
+custo do quadro fosse sempre calibrado com o hospedeiro ocioso. A
+Tabela~\ref{tab:ameacas-vm} resume o resultado.
+
+\input{tabelas/validacao-vm-ameacas}
+
+O segundo conjunto é o piloto. Terminaram em \texttt{ok} \PilExecucoesOk{}
+de \PilExecucoes{} execuções, todas com a mitigação conferida, e a rodada
+ocupa \PilTamanhoMiB{}~MiB. A Tabela~\ref{tab:piloto-resultados} resume cada
+configuração. No \textit{baseline}, nenhum prazo foi perdido, e a latência
+média foi de \PilBaseMedia{}~ms. Com \NivelControle{} processos concorrentes
+ainda sobra CPU na partição, e todas as configurações ficaram junto do
+\textit{baseline}, com média entre \PilDoisMediaMin{} e \PilDoisMediaMax{}~ms;
+esse nível não distingue as mitigações. Com \NivelSaturado{} processos e sem
+mitigação, a média subiu para \PilQuatroMedia{}~ms e \PilQuatroPerdidos{}\%
+dos quadros produzidos perderam o prazo. Cada quadro esperou em média
+\PilQuatroEspera{}~ms na fila de execução e sofreu cerca de
+\PilQuatroPreempcoes{} preempções involuntárias, e só cerca de
+\PilQuatroProduzidosPct{}\% dos períodos chegaram a produzir quadro. Nos
+níveis \NivelSaturado{} e \NivelSobrecarga{}, isolamento, prioridade e peso
+mantiveram o servidor perto do \textit{baseline}; a afinidade sozinha não
+mudou o resultado, porque a carga continua livre na partição; e a cota de
+\texttt{cpu.max} protegeu o servidor apenas em parte.
+
+\input{tabelas/piloto-resultados}
+
+\section*{6. Gráfico inicial}
+
+A Figura~\ref{fig:validacao-vm-latencia} mostra a distribuição da latência de
+quadro no primeiro conjunto, com uma curva por repetição. Com o hospedeiro
+ocioso, as curvas ficam juntas e quase inteiramente abaixo do prazo. Com o hospedeiro ocupado
+fora da VM, elas se deslocam para a direita, e uma das repetições desenvolve
+cauda longa. Com o hospedeiro ocupado em todas as CPUs, a latência chega a
+segundos, porque o servidor não consegue mais recuperar o atraso.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{validacao-vm-latencia.pdf}
+  \caption{Latência de quadro do servidor sozinho na VM, sob três condições do
+  hospedeiro: (a) distribuição acumulada; (b) fração de quadros acima de cada
+  latência, em escala logarítmica. Uma curva por repetição; a linha
+  tracejada marca o prazo de \PeriodoQuadroMs{}~ms.}
+  \label{fig:validacao-vm-latencia}
+\end{figure}
+
+A Figura~\ref{fig:piloto-latencia} é o gráfico inicial do piloto: a
+distribuição da latência de quadro nos níveis \NivelSaturado{} e
+\NivelSobrecarga{}, por mitigação, com o \textit{baseline} como referência.
+Isolamento, prioridade e peso ficam sobre o \textit{baseline}; sem mitigação e
+com afinidade, a distribuição inteira passa do prazo; a cota fica entre os
+dois. No nível \NivelSobrecarga{}, as curvas sem mitigação e com afinidade
+formam dois degraus, porque as repetições se dividiram em dois regimes
+(Seção~7). A figura mostra só os quadros produzidos; os períodos descartados
+entram na coluna de entrega no prazo da Tabela~\ref{tab:piloto-resultados}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{piloto-latencia.pdf}
+  \caption{Latência de quadro no piloto sob (a) \NivelSaturado{} e (b)
+  \NivelSobrecarga{} processos concorrentes, por mitigação, com o
+  \textit{baseline} sem carga como referência: distribuição acumulada dos
+  quadros produzidos nas \PilRepeticoes{} repetições de cada configuração. A
+  linha pontilhada marca o prazo de \PeriodoQuadroMs{}~ms.}
+  \label{fig:piloto-latencia}
+\end{figure}
+
+\section*{7. Problemas metodológicos identificados e ajustes}
+
+O objetivo deste marco é encontrar problemas de método antes da coleta
+definitiva. A Tabela~\ref{tab:problemas-e3} reúne os encontrados, e os
+parágrafos seguintes detalham os principais.
+
+\paragraph{O hospedeiro interfere sem deixar rastro no convidado.} Com o
+hospedeiro ocupado em todas as CPUs, o tempo de CPU que o convidado atribuiu a
+cada quadro subiu de \VMCPUQuadroOcioso{} para \VMCPUQuadroTodas{}~ms e todos
+os prazos foram perdidos. Mesmo assim, o tempo roubado ficou em
+\VMRoubadoMaxPct{}\% e a espera média na fila do convidado foi de
+\VMEsperaTodas{}~ms por quadro. O VirtualBox não informa tempo roubado ao
+Linux convidado: o intervalo em que a vCPU deixou de executar aparece, de
+dentro, como se o próprio quadro tivesse custado mais CPU. Assim, as métricas
+de mecanismo do convidado não explicam um atraso causado pelo hospedeiro, e
+esse atraso seria atribuído à configuração em teste. Ajustes: o hospedeiro fica
+sem outras tarefas durante a coleta, com governador e turbo fixos; temperatura
+e frequência passam a ser registradas no hospedeiro; e o tempo de CPU por
+quadro, que deve permanecer próximo do custo calibrado em qualquer
+configuração, passa a servir de sentinela, sinalizando na análise as execuções
+em que se afasta dele.
+
+\paragraph{Restringir a VM a um irmão SMT por núcleo não a isola.} Com carga
+apenas nas CPUs que a VM não usa, o tempo de CPU por quadro subiu de
+\VMCPUQuadroOcioso{} para \VMCPUQuadroForaDaVM{}~ms, e o p99 médio foi de
+\VMPnoveOcioso{} para \VMPnoveForaDaVM{}~ms, com coeficiente de variação de
+\VMCVPnoveForaDaVM{}\% entre repetições. O irmão SMT ocupado divide as
+unidades de execução do núcleo físico com a vCPU. Ajuste proposto, a decidir
+antes do 4º Entregável: manter os irmãos SMT ociosos durante a coleta ou
+desligar o SMT do hospedeiro durante a rodada
+(\path{/sys/devices/system/cpu/smt/control}).
+
+\paragraph{O \textit{baseline} varia entre repetições.} Mesmo com o hospedeiro
+ocioso e a frequência fixa, o p99 do \textit{baseline} variou com coeficiente
+de variação de \VMCVPnoveOcioso{}\% em \VMRepeticoes{} repetições de
+\VMDuracaoS{}~s. Com variação desse porte, diferenças pequenas entre
+mitigações não aparecem com três repetições curtas; por isso o piloto não é
+usado para concluir sobre as hipóteses. A coleta definitiva mantém 10
+repetições de 60~s.
+No piloto, o p99 das \PilRepeticoes{} repetições do \textit{baseline} ficou
+entre \PilBasePnoveMin{} e \PilBasePnoveMax{}~ms, com coeficiente de variação
+de \PilBaseCVPnove{}\%. A diferença em relação à validação é compatível com a
+calibração única adotada no piloto, já que na validação o custo do quadro era
+recalibrado a cada execução (parágrafo seguinte). Com \PilRepeticoes{}
+repetições, porém,
+a estimativa do coeficiente é imprecisa, e o planejado não muda.
+
+\paragraph{Calibração a cada execução varia o trabalho.} O servidor desta
+validação ainda calibra o custo do quadro a cada execução. Mesmo sem
+contenção, as iterações de renderização variaram entre \VMIteracoesMin{} e
+\VMIteracoesMax{} e o tempo de CPU por quadro do \textit{baseline}, entre
+\VMCPUQuadroOciosoMin{} e \VMCPUQuadroOciosoMax{}~ms, o que confirma a
+necessidade da calibração única adotada no piloto.
+No piloto, a calibração rodou uma vez, sem carga, e fixou \PilIterRender{}
+iterações de renderização e \PilIterEncode{} de codificação. O mesmo par
+aparece no cabeçalho dos \PilExecucoes{} arquivos \texttt{quadros.csv} e nos
+metadados de cada execução, e o tempo médio de CPU por quadro ficou entre
+\PilCPUQuadroMin{} e \PilCPUQuadroMax{}~ms em todas as execuções. Entre
+rodadas, porém, a calibração ainda varia: as \PilRodadasCalibradas{} rodadas
+feitas com o mesmo código, entre testes de aceite e pilotos, produziram
+\PilParesEntreRodadas{} pares diferentes. Como cada iteração de codificação
+vale cerca de \PilMsPorIterEncode{}~ms, rodadas de dias diferentes podem ter
+custos de quadro distintos. Ajuste proposto, a decidir pelo grupo: fixar as
+iterações no desenho da coleta definitiva.
+
+\paragraph{Sem descarte, o atraso se acumula.} Sem política para quadro
+atrasado, o servidor tenta recuperar o atraso e a latência cresce com a
+duração da execução: com o hospedeiro ocupado em todas as CPUs, ele processou
+\VMQuadrosTodasPct{}\% dos quadros previstos e a latência média chegou a
+\VMMediaTodas{}~ms. A política de descarte adotada no piloto limita esse
+crescimento.
+No piloto, no nível \NivelSobrecarga{} sem mitigação, cada repetição teve de
+\PilOitoQuadrosMin{} a \PilOitoQuadrosMax{} quadros produzidos e de
+\PilOitoDescartadosMin{} a \PilOitoDescartadosMax{} períodos descartados, e a
+latência média da segunda metade da janela diferiu da primeira em no máximo
+\PilOitoDerivaMaxMs{}~ms: o atraso não se acumulou. O descarte, porém, esconde
+parte da perda. A porcentagem de prazos perdidos conta apenas os quadros
+produzidos, assim como os percentis de latência; por isso a
+Tabela~\ref{tab:piloto-resultados} traz também a entrega no prazo, que divide
+os quadros produzidos no prazo pelo total de períodos da janela. Ajuste
+proposto: reportar a entrega no prazo ao lado da latência na coleta
+definitiva.
+
+\paragraph{Peso extremo equivale a prioridade.} O peso 10000 contra 1
+comportou-se como prioridade estrita: na CPU disputada, o grupo de peso 1 não
+recebeu CPU em 3~s. Há duas consequências. A hipótese H2 tende a empatar com o
+isolamento enquanto houver CPU livre para a carga, e a comparação mais
+informativa fica no nível de sobrecarga. Além disso, um processo lançado por
+\texttt{systemd-run} num grupo de peso 1 entra no grupo antes de executar o
+comando; se a CPU já estiver ocupada pelo grupo de peso alto, ele pode não
+chegar a executar. A carga precisa subir antes do servidor, como o driver faz.
+A primeira versão do teste de peso desta validação caiu nessa armadilha e
+mediu os dois grupos em sequência.
+No piloto, a carga subiu antes do servidor nas \PilPesoExecucoes{} execuções
+do perfil, e seu grupo consumiu de \PilPesoCargaCPUsMin{} a
+\PilPesoCargaCPUsMax{} CPUs nos níveis \NivelSaturado{} e \NivelSobrecarga{},
+isto é, praticamente toda a CPU que o servidor deixou livre na partição. Ainda
+assim, o servidor perdeu no máximo \PilPesoPerdidosMax{}\% dos prazos, com p99
+entre \PilPesoPnoveMin{} e \PilPesoPnoveMax{}~ms e espera residual de
+\PilPesoEsperaMin{} a \PilPesoEsperaMax{}~ms por quadro.
+
+\paragraph{A cota de \texttt{cpu.max} nem sempre é entregue por inteiro.} Na
+VM original, com o hospedeiro parado, o grupo com cota de 200\% usou
+\VMCotaUsoCPUs{} CPUs. A mesma VM, importada do arquivo exportado e com o
+hospedeiro em uso leve, entregou ao grupo bem menos que a cota em parte das
+execuções seguidas, com ou sem a restrição de núcleos do processo da VM. A
+cota estava sempre aplicada; variou quanto dela o grupo conseguiu usar. No
+perfil \texttt{cpu.max}, a carga pode receber menos CPU do que o planejado, e
+a perturbação ficar menor que a nominal. Ajuste: registrar em cada execução o
+uso do grupo da carga e interpretar o perfil pela CPU que a carga efetivamente
+recebeu.
+No piloto, a cota foi entregue por inteiro: em todas as execuções dos níveis
+\NivelSaturado{} e \NivelSobrecarga{}, o grupo da carga usou
+\PilCotaCargaCPUsMax{} CPUs e foi estrangulado em
+\PilCotaEstranguladosMin{}\% dos períodos. Mesmo assim, \texttt{cpu.max} foi a
+mitigação mais fraca, com \PilCotaQuatroPerdidosMin{} a
+\PilCotaQuatroPerdidosMax{}\% de prazos perdidos por repetição no nível
+\NivelSaturado{} e \PilCotaOitoPerdidosMin{} a \PilCotaOitoPerdidosMax{}\% no
+nível \NivelSobrecarga{}. A explicação provável é que, com período de
+100~ms, a carga gaste a cota no início de cada período, ocupando a partição
+inteira, e só então seja estrangulada, de modo que a disputa com o servidor se
+concentra nesse trecho. Isso não explica por que o nível \NivelSobrecarga{}
+perdeu menos prazos que o \NivelSaturado{}. Ajuste proposto, a decidir pelo
+grupo: cruzar os prazos perdidos com a fase do período e testar um período
+menor, com a mesma cota proporcional.
+
+\paragraph{Temperatura e frequência são invisíveis no convidado.} A VM não
+tem zona térmica nem interface de frequência. A espera por resfriamento do
+driver, que lê a temperatura, retorna imediatamente; o resfriamento se reduz
+ao intervalo fixo entre execuções, e o controle térmico passa ao hospedeiro,
+onde a validação registrou temperatura e frequência a cada execução. Nas
+medições, o pacote não passou de \VMTempMaxC{}~\textdegree{}C.
+
+\paragraph{A sessão do VirtualBox pode atrasar os timers do convidado.} Este
+foi o principal problema encontrado no piloto. O primeiro piloto completo
+terminou com \PilUmExecucoesOk{} execuções em \texttt{ok}, mas até o
+\textit{baseline} sem carga perdeu cerca de \PilUmBasePerdidos{}\% dos prazos,
+e em \PilUmBaseDespertarPct{}\% dos quadros o servidor acordou mais de 2~ms
+depois do início do período, sem nenhuma espera na fila. O VirtualBox entrega
+os timers do convidado por um relógio interno, o VirtualSync, que nessa sessão
+chegou a ficar centenas de milissegundos atrás. Com o servidor sozinho na
+partição, a mesma sessão perdeu \PilDiagRuimPerdidos{}\% dos prazos, com p99
+do atraso de despertar de \PilDiagRuimDespertarPnove{}~ms; numa sessão nova,
+\PilDiagBoaPerdidos{}\% e \PilDiagBoaDespertarPnove{}~ms. O estado se fixa a
+cada inicialização do processo da VM: reiniciar só o convidado não o corrige,
+e nada dentro do convidado o acusa, pois tempo roubado, PSI e espera na fila
+não se alteram. O primeiro piloto foi preservado como evidência e não entra em
+nenhuma comparação; os números desta parte vêm do segundo, executado numa
+sessão nova. Ajustes: antes de cada rodada, medir o atraso de despertar nas
+vCPUs da partição e só prosseguir com p99 abaixo de 2~ms, desligando e
+religando a VM se necessário; durante a rodada, registrar o VirtualSync pelo
+hospedeiro; e reportar o atraso de despertar na análise. Na rodada válida, o
+VirtualSync ficou no máximo \PilVirtSyncMaxMs{}~ms atrás em
+\PilVirtSyncAmostras{} amostras, e no \textit{baseline} o servidor acordou mais
+de 2~ms atrasado em \PilBaseDespertarPct{}\% dos quadros.
+
+\paragraph{Defeitos que só apareciam em Linux.} A primeira execução real do
+código, nos testes de aceite, revelou três defeitos que a simulação do driver
+não detectava, porque ela monta os comandos sem executá-los. O
+\texttt{systemd-run} expandia variáveis dentro do comando, e por isso os
+perfis \texttt{cpu.max} e \texttt{cpu.weight} nunca chegavam a medir; uma
+carga que falhava ao subir deixava processos órfãos, que contaminavam as
+execuções e a calibração seguintes; e o manifesto gerava JSON inválido quando
+o sistema não informava a frequência da CPU, o que derrubava a rodada antes da
+primeira medição. Os três foram corrigidos, cada um num commit próprio, e os
+testes de aceite repetidos terminaram com \PilAceiteOk{} de
+\PilAceiteExecucoes{} execuções em \texttt{ok}, em \PilAceiteRodadas{}
+rodadas, uma por perfil testado. Ajuste: os testes de aceite passam a ser
+etapa obrigatória antes de qualquer coleta.
+
+\paragraph{O nível de sobrecarga teve dois regimes.} Sem mitigação, a
+latência média por repetição no nível \NivelSobrecarga{} variou de
+\PilOitoMediaRepMin{} a \PilOitoMediaRepMax{}~ms: uma das repetições se
+comportou como o nível \NivelSaturado{}, e a afinidade mostrou padrão
+semelhante, visível como degrau na Figura~\ref{fig:piloto-latencia}(b). A
+hipótese é que o balanceamento de carga do escalonador deixe o servidor numa
+fila com mais ou menos processos da carga. Ajuste: conferir a hipótese com a
+CPU do servidor, que \texttt{processo.csv} já registra a cada amostra, e
+apresentá-la junto com os resultados da coleta definitiva, que tem mais
+repetições.
+
+\paragraph{O manifesto descreve a VM, não o hospedeiro.} O manifesto da rodada
+é gravado dentro da VM, onde não há governador de frequência, controle de
+turbo nem sensores. Por isso ele registra o governador como indisponível e o
+turbo como ligado, embora no hospedeiro o governador estivesse fixo e o turbo
+desligado. Ajuste: gravar o estado do hospedeiro junto com cada rodada, como a
+validação da VM já faz.
+
+\begin{table}[H]
+\centering
+\caption{Problemas metodológicos identificados e ajustes para a coleta
+definitiva.}
+\label{tab:problemas-e3}
+\scriptsize
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{2.6cm}}
+\toprule
+Problema & Ajuste & Situação \\
+\midrule
+Interferência do hospedeiro invisível no convidado & hospedeiro sem outras tarefas; registro de temperatura e frequência no hospedeiro; CPU por quadro como sentinela & adotado; sentinela a implementar na análise \\
+SMT do hospedeiro & irmãos SMT ociosos ou SMT desligado durante a rodada & decisão do grupo \\
+Variação do \textit{baseline} & 10 repetições de 60~s na coleta definitiva & mantido do 2º Entregável \\
+Calibração a cada execução & calibração única por rodada; fixar as iterações entre rodadas & única: conferida no piloto; fixar: decisão do grupo \\
+Atraso acumulado sem descarte & descarte dos períodos vencidos & conferido no piloto \\
+\texttt{cpu.weight} 10000:1 como prioridade & carga sobe antes do servidor; interpretar H2 com isso & adotado \\
+Entrega variável da cota de \texttt{cpu.max} na VM & registrar o uso do grupo da carga e interpretar o perfil por ele & proposto \\
+Sensores ausentes na VM & resfriamento por intervalo fixo; controle no hospedeiro & adotado \\
+\texttt{cpuset} não delegado no Fedora padrão & delegação no provisionamento da VM & resolvido \\
+Afinidade da VM após o início & VM lançada já com afinidade & resolvido \\
+Timers do convidado atrasados em parte das sessões do VirtualBox & medir o atraso de despertar antes de cada rodada; registrar o VirtualSync; reportar o despertar na análise & medição implementada; integração ao driver a fazer \\
+Defeitos que só apareciam em Linux & testes de aceite obrigatórios antes da coleta & corrigidos \\
+Prazos perdidos ignoram os períodos descartados & reportar a entrega no prazo ao lado da latência & proposto \\
+Dois regimes no nível de sobrecarga & conferir a CPU do servidor; mais repetições na coleta definitiva & proposto \\
+\texttt{cpu.max} mais fraco que o esperado & cruzar as perdas com a fase do período; testar período menor & decisão do grupo \\
+Manifesto descreve a VM, não o hospedeiro & gravar o estado do hospedeiro em cada rodada & proposto \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Síntese.} O piloto mostrou que o experimento pode ser executado e
+medido de ponta a ponta: as \PilExecucoes{} execuções rodaram por um único
+comando, com calibração única, mitigação conferida e todos os arquivos de
+métricas, e a contenção produziu um efeito grande e mensurável, acompanhado
+pelo aumento da espera na fila de execução. Os números do piloto não
+respondem às questões de pesquisa, porque vêm de poucas repetições curtas, mas
+indicam o que a coleta definitiva vai testar: isolamento, prioridade e peso
+protegeram o servidor, a afinidade sozinha não, e a cota protegeu só em parte.
+Antes da coleta definitiva, o atraso de despertar da VM passa a ser conferido
+antes de cada rodada, a entrega no prazo entra ao lado da latência e o estado
+do hospedeiro passa a ser gravado com a rodada. Ficam para decisão do grupo o
+SMT do hospedeiro, a fixação das iterações de calibração e o período de
+\texttt{cpu.max}.

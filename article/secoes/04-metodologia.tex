@@ -29,7 +29,9 @@ perfil de isolamento, que lhes atribui metades disjuntas. Cliente UDP, driver e
 coletores ficam nas \NCPUsInstrumentacao{} CPUs virtuais restantes para reduzir o efeito do
 observador. No hospedeiro, o processo da VM é restringido a núcleos de
 desempenho; o VirtualBox, contudo, não oferece fixação individual de cada CPU
-virtual, limitação que será tratada como ameaça à validade.
+virtual, limitação que será tratada como ameaça à validade. A validação da VM
+mostrou que essa restrição também não a isola da atividade do hospedeiro nos
+irmãos SMT dos núcleos que ela usa (Parte I, seção 7).
 
 \begin{figure}[htb]
   \centering
@@ -40,9 +42,10 @@ virtual, limitação que será tratada como ameaça à validade.
 
 \subsection{Hardware e software}
 
-O hospedeiro confirmado é o notebook do primeiro autor. A VM usa Fedora Server
-sem interface gráfica, \textit{cgroup} v2 e ferramentas instaladas em versão
-registrada. A Tabela~\ref{tab:ambiente} é gerada de \texttt{config/vm.yaml}; no
+O hospedeiro confirmado é o notebook do primeiro autor. A VM usa o Fedora 43
+Cloud Base, imagem oficial do Fedora já instalada e sem interface gráfica, com
+o mesmo kernel e os mesmos pacotes da edição Server, além de \textit{cgroup} v2
+e ferramentas instaladas em versão registrada. A Tabela~\ref{tab:ambiente} é gerada de \texttt{config/vm.yaml}; no
 início e no fim de cada rodada, os valores observados substituem suposições por
 um manifesto com processador, memória, kernel, virtualização, controladores e
 versões dos programas.
@@ -114,7 +117,7 @@ O próprio servidor usa \texttt{clock\_gettime(CLOCK\_MONOTONIC)} para os
 instantes, lê \texttt{/proc/self/schedstat} antes e depois de cada quadro, usa
 \texttt{getrusage} para trocas de contexto e \texttt{sched\_getcpu} para a CPU
 de término. Um cliente UDP registra chegadas e perdas. A cada
-$\IntervaloAmostragemS$~s, um
+\IntervaloAmostragemS{}~s, um
 amostrador lê \texttt{/proc/stat}, \texttt{/proc/pressure/*}, dados do processo
 e \texttt{cpu.stat} do grupo. Driver, cliente e amostrador herdam afinidade fora
 da partição; servidor e carga recebem afinidades explícitas.
@@ -158,9 +161,15 @@ O procedimento planejado é:
 \end{enumerate}
 
 Temperatura e frequência não são visíveis de dentro da VM; portanto, são
-controladas ou registradas no hospedeiro. O piloto verificará também se o
-VirtualBox expõe tempo roubado e quanto uma carga externa ao convidado altera o
-\textit{baseline}.
+controladas ou registradas no hospedeiro. A validação da VM mostrou que o
+VirtualBox não expõe tempo roubado ao convidado e que carga no hospedeiro
+degrada o \textit{baseline} sem deixar rastro nas métricas do convidado (Parte
+I, seção 7). Por isso, durante a coleta, o hospedeiro não executa outras
+tarefas, e o tempo de CPU por quadro será usado para sinalizar as execuções
+afetadas. O piloto mostrou ainda que uma sessão do VirtualBox pode atrasar os
+timers do convidado sem que essas métricas acusem; por isso o atraso de
+despertar é conferido antes de cada rodada e reportado na análise de cada
+execução (Parte I, seção 7).
 
 \subsection{Plano de análise}
 
@@ -187,7 +196,9 @@ antes de observar os resultados.
 
 \subsection{Reprodutibilidade}
 
-O desenho, a VM e os perfis são arquivos versionados. O \textit{hash} da
+O desenho, a VM e os perfis são arquivos versionados. A VM é criada e
+provisionada por scripts do repositório, a partir da imagem oficial conferida
+por soma SHA-256 e assinatura do projeto Fedora. O \textit{hash} da
 configuração e o commit entram no identificador da rodada; plano sorteado,
 calibração, manifestos e metadados acompanham os dados. O endereço público ainda
 não existe e será acrescentado antes do 5º Entregável. Até lá, o ZIP do artigo e
