@@ -14,9 +14,9 @@ O período é o intervalo entre duas liberações sucessivas. A \TaxaQuadros{}~f
 ele vale aproximadamente \PeriodoQuadroMs{}~ms, e seu fim é o prazo do quadro. Define-se
 \textit{latência de quadro} como o tempo entre a liberação e o fim da
 codificação e do envio; um prazo é perdido quando essa latência supera o
-período. Já o \textit{tempo de quadro} descreve o intervalo entre entregas
-consecutivas e representa o ritmo percebido. A sensibilidade da experiência a
-atrasos justifica observar tanto perdas de prazo quanto percentis de latência
+período. Um quadro que não sai a tempo deixa o jogador sem imagem nova naquele
+período, e a sensibilidade da experiência a atrasos justifica observar tanto
+perdas de prazo quanto percentis de latência
 \cite{claypool2006latency,chen2011measuring,jarschel2011evaluation}.
 
 \subsection{Escalonamento de CPU no Linux}
@@ -42,7 +42,15 @@ tempo esperando na fila de execução e quantidade de fatias executadas
 utilização global: a espera é lida dentro do próprio laço de quadro e associada
 ao quadro correspondente.
 
-\subsection{Prioridade e classe de tempo real}
+Além do \texttt{schedstat}, o servidor usa \texttt{getrusage} para obter trocas
+de contexto voluntárias e involuntárias \cite{man-getrusage}. Um amostrador
+externo lê utilização de CPU, estatísticas de processo e de \textit{cgroup}. O
+\textit{Pressure Stall Information} (PSI) complementa essas medidas ao
+quantificar o tempo em que tarefas ficam paradas por falta de CPU, memória ou
+E/S \cite{kernel-psi}. A espera por processo liga o mecanismo ao quadro; o PSI
+confirma se há pressão no sistema ou no grupo.
+
+\subsection{Prioridade, afinidade e particionamento}
 
 O valor de \texttt{nice} muda o peso de uma tarefa dentro da classe justa. Ele
 altera a proporção de CPU recebida em situação de disputa, mas a tarefa continua
@@ -52,8 +60,6 @@ normais e mantém a CPU até bloquear, ceder ou ser preemptada por outra tarefa 
 maior prioridade \cite{man-sched}. O perfil de prioridade do experimento combina
 o rebaixamento da carga com a promoção controlada do servidor, e registra qual
 parte foi efetivamente aplicada.
-
-\subsection{Afinidade e particionamento}
 
 A afinidade restringe as CPUs nas quais uma tarefa pode executar. Fixar o
 servidor reduz migrações, mas não impede que a carga seja escalonada nas mesmas
@@ -79,16 +85,6 @@ uma cota mal dimensionada pode criar latência em vez de apenas proteger o
 servidor \cite{ugedal2022mitigating}. No experimento, todos os processos da
 carga pertencem ao mesmo grupo, para que a cota limite o conjunto e não cada
 processo isoladamente.
-
-\subsection{Observabilidade da contenção}
-
-Além do \texttt{schedstat}, o servidor usa \texttt{getrusage} para obter trocas
-de contexto voluntárias e involuntárias \cite{man-getrusage}. Um amostrador
-externo lê utilização de CPU, estatísticas de processo e de \textit{cgroup}. O
-\textit{Pressure Stall Information} (PSI) complementa essas medidas ao
-quantificar o tempo em que tarefas ficam paradas por falta de CPU, memória ou
-E/S \cite{kernel-psi}. A espera por processo liga o mecanismo ao quadro; o PSI
-confirma se há pressão no sistema ou no grupo.
 
 \subsection{Latência de cauda e percentis}
 
