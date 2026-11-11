@@ -1,0 +1,9 @@
+# Leitura do escalonador do convidado, logo depois da rodada definitiva
+# data: 2026-11-11T02:13:43-03:00
+# comando: scripts/vm/vm.sh ssh 'sudo cat /sys/kernel/debug/sched/{base_slice_ns,tunable_scaling,features}; nproc; uname -r; cat /sys/devices/system/cpu/cpuidle/current_driver'
+base_slice_ns=2100000
+tunable_scaling=1
+nproc=6
+kernel=7.2.11-100.fc43.x86_64
+cpuidle_driver=none
+features=PLACE_LAG PLACE_DEADLINE_INITIAL PLACE_REL_DEADLINE RUN_TO_PARITY PREEMPT_SHORT NO_NEXT_BUDDY PICK_BUDDY CACHE_HOT_BUDDY DELAY_DEQUEUE DELAY_ZERO NO_PARANOID_AVG WAKEUP_PREEMPTION HRTICK HRTICK_DL NONTASK_CAPACITY TTWU_QUEUE SIS_UTIL NO_WARN_DOUBLE_CLOCK NO_RT_PUSH_IPI NO_RT_RUNTIME_SHARE NO_LB_MIN ATTACH_AGE_LOAD WA_IDLE WA_WEIGHT WA_BIAS UTIL_EST NO_LATENCY_WARN NI_RANDOM NI_RATE 
