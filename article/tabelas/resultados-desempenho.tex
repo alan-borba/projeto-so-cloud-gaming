@@ -1,0 +1,39 @@
+% Gerado por analysis/gerar_resultados.py. Não editar à mão.
+\begin{table}[htb]
+\centering
+\caption{Desempenho e mecanismo por configuração: média das repetições, com o IC de 95\% por \textit{bootstrap} do p99 entre colchetes. Os prazos perdidos contam só os quadros produzidos; a entrega no prazo divide os quadros produzidos no prazo pelo total de períodos, incluindo os descartados. Espera na fila, preempções involuntárias e CPU consumida são por quadro. Cota: \texttt{cpu.max}; peso: \texttt{cpu.weight}; prioridade: \texttt{SCHED\_FIFO} e \textit{nice}. Prazo: \PeriodoQuadroMs{}~ms.}
+\label{tab:resultados-desempenho}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{llrrrrrrr}
+\toprule
+ & & \multicolumn{4}{c}{Desempenho} & \multicolumn{3}{c}{Mecanismo} \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-9}
+ & & Média & p99 & Perdidos & Entrega & Espera & Preemp- & CPU \\
+Contenção & Mitigação & (ms) & (ms) & (\%) & (\%) & (ms) & ções & (ms) \\
+\midrule
+0 (\textit{baseline}) & -- & 10,41 & 11,11 [11,02; 11,24] & 0,0 & 100,0 & 0,00 & 0,03 & 9,99 \\
+\addlinespace
+2 & sem mitigação & 10,35 & 11,14 [11,08; 11,19] & 0,0 & 100,0 & 0,00 & 0,04 & 9,90 \\
+ & afinidade & 10,36 & 11,15 [11,04; 11,26] & 0,0 & 100,0 & 0,00 & 0,04 & 9,91 \\
+ & isolamento & 10,35 & 11,12 [11,05; 11,19] & 0,0 & 100,0 & 0,00 & 0,05 & 9,90 \\
+ & cota & 10,35 & 11,13 [11,04; 11,22] & 0,0 & 100,0 & 0,00 & 0,04 & 9,90 \\
+ & peso & 10,34 & 11,14 [11,06; 11,22] & 0,0 & 100,0 & 0,00 & 0,03 & 9,91 \\
+ & prioridade & 10,33 & 11,07 [10,99; 11,15] & 0,0 & 100,0 & 0,00 & 0,00 & 9,91 \\
+\addlinespace
+4 & sem mitigação & 18,71 & 20,55 [20,37; 20,76] & 99,8 & 0,1 & 9,05 & 4,03 & 9,52 \\
+ & afinidade & 18,74 & 20,83 [20,43; 21,38] & 99,8 & 0,1 & 9,07 & 4,03 & 9,53 \\
+ & isolamento & 10,34 & 11,18 [11,12; 11,24] & 0,0 & 100,0 & 0,00 & 0,05 & 9,92 \\
+ & cota & 12,79 & 19,23 [18,80; 19,65] & 8,7 & 84,1 & 2,70 & 1,48 & 9,79 \\
+ & peso & 10,03 & 12,57 [12,54; 12,59] & 0,0 & 100,0 & 0,19 & 0,13 & 9,64 \\
+ & prioridade & 9,60 & 10,32 [10,30; 10,35] & 0,0 & 100,0 & 0,00 & 0,00 & 9,49 \\
+\addlinespace
+8 & sem mitigação & 22,12 & 31,19 [30,82; 31,57] & 99,8 & 0,1 & 12,42 & 4,08 & 9,58 \\
+ & afinidade & 23,72 & 31,33 [31,17; 31,48] & 99,9 & 0,1 & 14,01 & 4,06 & 9,57 \\
+ & isolamento & 10,35 & 11,15 [11,12; 11,17] & 0,0 & 100,0 & 0,00 & 0,05 & 9,93 \\
+ & cota & 12,16 & 19,18 [18,47; 19,72] & 5,7 & 89,3 & 2,09 & 1,22 & 9,80 \\
+ & peso & 9,91 & 12,41 [12,33; 12,49] & 0,0 & 100,0 & 0,10 & 0,08 & 9,61 \\
+ & prioridade & 9,69 & 10,47 [10,40; 10,55] & 0,0 & 100,0 & 0,00 & 0,00 & 9,54 \\
+\bottomrule
+\end{tabular}
+\end{table}

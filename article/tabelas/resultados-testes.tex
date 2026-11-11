@@ -1,0 +1,27 @@
+% Gerado por analysis/gerar_resultados.py. Não editar à mão.
+\begin{table}[htb]
+\centering
+\caption{Cada mitigação contra a mesma contenção sem mitigação. $\delta$: delta de Cliff (negativo quando a mitigação reduz o p99); $p_{H}$: p-valor do Mann--Whitney corrigido por Holm na família de 15 comparações. Recuperação: fração da perda em relação ao \textit{baseline} que a mitigação devolve (1 = volta ao \textit{baseline}; 0 = não muda), com IC de 95\%. O nível 2, sem perda a recuperar e sem nenhuma diferença significativa, foi omitido.}
+\label{tab:resultados-testes}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrr}
+\toprule
+ & & \multicolumn{3}{c}{p99 da latência} & Entrega no prazo \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-6}
+Contenção & Mitigação & $\delta$ & $p_{H}$ & Recuperação & Recuperação \\
+\midrule
+4 & afinidade de CPU & 0,16 & 1,000 & \ensuremath{-}0,03 [\ensuremath{-}0,09; 0,02] & 0,00 [0,00; 0,00] \\
+ & isolamento de CPU & \ensuremath{-}1,00 & 0,003 & 0,99 [0,98; 1,01] & 1,00 [1,00; 1,00] \\
+ & cota (cpu.max) & \ensuremath{-}0,98 & 0,003 & 0,14 [0,09; 0,19] & 0,84 [0,81; 0,87] \\
+ & peso (cpu.weight) & \ensuremath{-}1,00 & 0,003 & 0,85 [0,84; 0,86] & 1,00 [1,00; 1,00] \\
+ & prioridade (nice/RT) & \ensuremath{-}1,00 & 0,003 & 1,08 [1,07; 1,10] & 1,00 [1,00; 1,00] \\
+\addlinespace
+8 & afinidade de CPU & 0,18 & 1,000 & \ensuremath{-}0,01 [\ensuremath{-}0,03; 0,01] & 0,00 [0,00; 0,00] \\
+ & isolamento de CPU & \ensuremath{-}1,00 & 0,003 & 1,00 [0,99; 1,00] & 1,00 [1,00; 1,00] \\
+ & cota (cpu.max) & \ensuremath{-}1,00 & 0,003 & 0,60 [0,57; 0,63] & 0,89 [0,87; 0,92] \\
+ & peso (cpu.weight) & \ensuremath{-}1,00 & 0,003 & 0,94 [0,93; 0,94] & 1,00 [1,00; 1,00] \\
+ & prioridade (nice/RT) & \ensuremath{-}1,00 & 0,003 & 1,03 [1,03; 1,04] & 1,00 [1,00; 1,00] \\
+\bottomrule
+\end{tabular}
+\end{table}
