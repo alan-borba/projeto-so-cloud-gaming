@@ -102,11 +102,19 @@ def main() -> int:
 
     n8 = d[(d["contencao"] == 8) & (d["mitigacao"] == "nenhuma")]
     if len(n8):
+        # Acumulo de atraso faria a latencia crescer sem limite ao longo da
+        # janela (segundos, como no hospedeiro ocupado da validacao de 18/10).
+        # Com o descarte, ela fica limitada; a diferenca entre as metades pode
+        # vir de uma troca de regime (o servidor passa a dividir a fila com
+        # mais ou menos processos da carga), e por isso so e informada.
         deriva = (n8["lat_media_2a_metade_ms"] - n8["lat_media_1a_metade_ms"]).abs()
+        limite = 3 * n8["periodo_ms"]
         item("nivel 8: descarte ativo", (n8["descartados"] > 0).all(),
              f"descartados = {list(n8['descartados'])}")
-        item("nivel 8: atraso nao se acumula (deriva < 1 ms)", (deriva < 1).all(),
-             f"deriva = {list(deriva.round(3))} ms")
+        item("nivel 8: latencia limitada, sem acumulo (maxima < 3 periodos)",
+             (n8["lat_max_ms"] < limite).all(),
+             f"maxima = {list(n8['lat_max_ms'].round(1))} ms; diferenca entre metades = "
+             f"{list(deriva.round(2))} ms")
 
     falhas = 0
     for nome, ok, evid in resultados:

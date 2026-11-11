@@ -1,0 +1,2 @@
+t_epoch,hora,temp_pkg_c,freq_vm_mhz,ocupacao_vm_pct,ocupacao_irmaos_pct,ocupacao_ecores_pct,cpu0_pct,cpu1_pct,cpu2_pct,cpu3_pct,cpu4_pct,cpu5_pct,cpu6_pct,cpu7_pct,cpu8_pct,cpu9_pct,cpu10_pct,cpu11_pct,cpu12_pct,cpu13_pct,cpu14_pct,cpu15_pct
+1794355737,21:08:57,60.0,2070,31.0,0.9,7.6,25.6,0.8,22.9,1.2,26.7,0.2,32.1,0.4,34.2,1.4,44.4,1.2,8.1,7.2,6.4,8.8

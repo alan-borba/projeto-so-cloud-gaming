@@ -1,0 +1,36 @@
+
+== Coleta 'aceite-e4' (config/piloto.yaml)
+2026-11-10T21:07:51-03:00 [info ] hospedeiro: governador performance, turbo desligado, na tomada, 5668 MiB livres
+2026-11-10T21:07:51-03:00 [erro ] falha (codigo 141) em /home/alandev/Workspaces/Workspace - Projeto SO/projeto-so/scripts/vm/vm.sh:319 -> taskset -pc "$p"
+2026-11-10T21:07:51-03:00 [erro ]   chamado de estado() em /home/alandev/Workspaces/Workspace - Projeto SO/projeto-so/scripts/vm/vm.sh:334
+2026-11-10T21:07:51-03:00 [erro ]   chamado de main() em ?:0
+2026-11-10T21:07:51-03:00 [info ] porteiro: tentativa 1, religando a VM
+2026-11-10T21:07:53-03:00 [info ] VM desligada
+2026-11-10T21:07:54-03:00 [info ] VM projeto-so-fedora43 iniciada em modo headless
+2026-11-10T21:07:54-03:00 [info ] VM projeto-so-fedora43 iniciada em modo headless
+2026-11-10T21:07:54-03:00 [info ] processo da VM (pid 83755) restrito as CPUs 0,2,4,6,8,10 do hospedeiro
+2026-11-10T21:07:54-03:00 [info ] processo da VM (pid 83755) restrito as CPUs 0,2,4,6,8,10 do hospedeiro
+2026-11-10T21:07:54-03:00 [info ] aguardando o SSH do convidado (ate 300s)
+2026-11-10T21:07:54-03:00 [info ] aguardando o SSH do convidado (ate 300s)
+2026-11-10T21:08:10-03:00 [info ] SSH do convidado respondendo em 127.0.0.1:2222
+2026-11-10T21:08:10-03:00 [info ] SSH do convidado respondendo em 127.0.0.1:2222
+2026-11-10T21:08:50-03:00 [info ] porteiro aprovado na tentativa 1: p99 maximo de 1.092 ms
+2026-11-10T21:08:51-03:00 [info ] processo da VM (pid 83755) restrito as CPUs 0,2,4,6,8,10 do hospedeiro
+2026-11-10T21:08:51-03:00 [info ] processo da VM (pid 83755) restrito as CPUs 0,2,4,6,8,10 do hospedeiro
+2026-11-10T21:08:52-03:00 [info ] VM no commit e28b397
+2026-11-10T21:08:52-03:00 [info ] amostrador do hospedeiro ativo (pid 84463, CPUs 12-15)
+2026-11-10T21:08:52-03:00 [info ] rodada iniciada na VM (tmux coleta-aceite-e4, log ~/coleta-aceite-e4.log)
+2026-11-10T21:08:53-03:00 [erro ] falha (codigo 1) em /home/alandev/Workspaces/Workspace - Projeto SO/projeto-so/scripts/vm/vm.sh:92 -> ssh "${SSH_OPCOES[@]}" "$VM_USUARIO@127.0.0.1" "$@"
+2026-11-10T21:08:53-03:00 [erro ]   chamado de no_convidado() em /home/alandev/Workspaces/Workspace - Projeto SO/projeto-so/scripts/vm/vm.sh:330
+2026-11-10T21:08:53-03:00 [erro ]   chamado de main() em ?:0
+2026-11-10T21:08:56-03:00 [erro ] falha (codigo 1) em /home/alandev/Workspaces/Workspace - Projeto SO/projeto-so/scripts/vm/vm.sh:92 -> ssh "${SSH_OPCOES[@]}" "$VM_USUARIO@127.0.0.1" "$@"
+2026-11-10T21:08:56-03:00 [erro ]   chamado de no_convidado() em /home/alandev/Workspaces/Workspace - Projeto SO/projeto-so/scripts/vm/vm.sh:330
+2026-11-10T21:08:56-03:00 [erro ]   chamado de main() em ?:0
+2026-11-10T21:08:58-03:00 [info ] rodada 20261110-210856__aceite-e4__ge28b397__cca3190a3
+2026-11-10T21:08:59-03:00 [erro ] falha (codigo 1) em /home/alandev/Workspaces/Workspace - Projeto SO/projeto-so/scripts/vm/vm.sh:92 -> ssh "${SSH_OPCOES[@]}" "$VM_USUARIO@127.0.0.1" "$@"
+2026-11-10T21:08:59-03:00 [erro ]   chamado de no_convidado() em /home/alandev/Workspaces/Workspace - Projeto SO/projeto-so/scripts/vm/vm.sh:330
+2026-11-10T21:08:59-03:00 [erro ]   chamado de main() em ?:0
+2026-11-10T21:08:59-03:00 [erro ] falha (codigo 141) em /home/alandev/Workspaces/Workspace - Projeto SO/projeto-so/scripts/vm/vm.sh:319 -> taskset -pc "$p"
+2026-11-10T21:08:59-03:00 [erro ]   chamado de estado() em /home/alandev/Workspaces/Workspace - Projeto SO/projeto-so/scripts/vm/vm.sh:334
+2026-11-10T21:08:59-03:00 [erro ]   chamado de main() em ?:0
+2026-11-10T21:08:59-03:00 [erro ] a VM desligou durante a rodada

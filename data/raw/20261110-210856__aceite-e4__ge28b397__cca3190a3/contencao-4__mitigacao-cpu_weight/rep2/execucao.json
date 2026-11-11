@@ -1,0 +1,37 @@
+{
+  "ordem": 49,
+  "config_id": "contencao-4__mitigacao-cpu_weight",
+  "repeticao": 2,
+  "fatores": {
+    "contencao": 4,
+    "mitigacao": "cpu_weight"
+  },
+  "cpus": {
+    "particao": "0,1,2,3",
+    "servidor": "0,1",
+    "carga": "0,1,2,3"
+  },
+  "lancador": "systemd-run --user --scope --quiet --collect --expand-environment=no -p CPUWeight=10000 -- taskset -c 0,1,2,3",
+  "calibracao": {
+    "iteracoes_render": 32,
+    "iteracoes_encode": 4
+  },
+  "mitigacao_conferida": {
+    "servidor": "afinidade=0-3;cpu.weight=10000",
+    "carga": "afinidade=0-3;cpu.weight=1"
+  },
+  "perfil": {
+    "cota_carga_pct": "",
+    "peso_servidor": "10000",
+    "peso_carga": "1"
+  },
+  "resultado": {
+    "estado": "ok",
+    "duracao": "26.2s",
+    "quadros": 1499,
+    "prazos_perdidos_pct": "0.08",
+    "temperatura_inicial_c": 0,
+    "temperatura_final_c": 0,
+    "observacao": ""
+  }
+}

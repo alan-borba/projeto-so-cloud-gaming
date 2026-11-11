@@ -1,0 +1,2 @@
+t_epoch,hora,estado,offset_ns,catchup_pct
+1794355737,21:08:57,ticking,395800,5

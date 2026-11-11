@@ -1,0 +1,160 @@
+{
+  "meta": {
+    "data": "2026-11-10T21:07:39-03:00",
+    "rotulo": "vm-e4",
+    "convidado": "projeto-so-fedora43"
+  },
+  "resumo": {
+    "criticos": 10,
+    "criticos_ok": 10
+  },
+  "itens": [
+    {
+      "id": "sistema",
+      "critico": false,
+      "resultado": "info",
+      "descricao": "Sistema do convidado",
+      "evidencia": "Fedora Linux 43 (Cloud Edition), kernel 7.2.11-100.fc43.x86_64"
+    },
+    {
+      "id": "virtualizacao",
+      "critico": false,
+      "resultado": "info",
+      "descricao": "Hipervisor visto de dentro",
+      "evidencia": "oracle; KVM"
+    },
+    {
+      "id": "cpus",
+      "critico": false,
+      "resultado": "info",
+      "descricao": "CPUs visíveis e threads por núcleo",
+      "evidencia": "6 CPUs; 1 thread(s) por núcleo; 13th Gen Intel(R) Core(TM) i5-13450HX"
+    },
+    {
+      "id": "relogio",
+      "critico": false,
+      "resultado": "info",
+      "descricao": "Fonte de relógio",
+      "evidencia": "atual tsc; disponíveis tsc kvm-clock acpi_pm "
+    },
+    {
+      "id": "temperatura_freq",
+      "critico": false,
+      "resultado": "info",
+      "descricao": "Temperatura e frequência visíveis no convidado",
+      "evidencia": "0 zona(s) térmica(s), 0 arquivo(s) de cpufreq; sem eles, temperatura e frequência só podem ser lidas no hospedeiro"
+    },
+    {
+      "id": "cgroup_v2",
+      "critico": true,
+      "resultado": "sim",
+      "descricao": "cgroup v2 montado em /sys/fs/cgroup",
+      "evidencia": "tipo cgroup2fs"
+    },
+    {
+      "id": "controladores",
+      "critico": true,
+      "resultado": "sim",
+      "descricao": "Controladores cpu e cpuset delegados ao usuário",
+      "evidencia": "user@1000.service: cpuset cpu io memory pids"
+    },
+    {
+      "id": "psi",
+      "critico": true,
+      "resultado": "sim",
+      "descricao": "PSI de CPU disponível",
+      "evidencia": "some avg10=0.17 avg60=0.22 avg300=0.08 total=572583"
+    },
+    {
+      "id": "schedstat_espera",
+      "critico": true,
+      "resultado": "sim",
+      "descricao": "Espera na fila em /proc/<pid>/schedstat",
+      "evidencia": "kernel.sched_schedstats=0; dois laços na CPU 1 esperaram 514 e 514 ms"
+    },
+    {
+      "id": "sched_fifo",
+      "critico": true,
+      "resultado": "sim",
+      "descricao": "SCHED_FIFO para o servidor (perfil prioridade)",
+      "evidencia": "chrt -f 20 aceito (RLIMIT_RTPRIO=99)"
+    },
+    {
+      "id": "nice_negativo",
+      "critico": false,
+      "resultado": "sim",
+      "descricao": "nice negativo sem sudo",
+      "evidencia": "nice efetivo pedido -5, obtido -5"
+    },
+    {
+      "id": "afinidade_taskset",
+      "critico": true,
+      "resultado": "sim",
+      "descricao": "Afinidade por taskset (afinidade e isolamento)",
+      "evidencia": "pedido 2, obtido 2"
+    },
+    {
+      "id": "cpuset_systemd",
+      "critico": false,
+      "resultado": "sim",
+      "descricao": "AllowedCPUs do systemd aplicado de fato",
+      "evidencia": "pedido 3, obtido 3"
+    },
+    {
+      "id": "cpu_max_agregado",
+      "critico": true,
+      "resultado": "sim",
+      "descricao": "cpu.max de 200% num único grupo com 4 processos",
+      "evidencia": "cpu.max=200000 100000; 7 processos no grupo; nr_throttled=31; uso efetivo 2,01 CPUs de 4 disponíveis"
+    },
+    {
+      "id": "cpu_max_entrega",
+      "critico": false,
+      "resultado": "sim",
+      "descricao": "Cota de 200% entregue por inteiro (uso entre 1,7 e 2,3 CPUs)",
+      "evidencia": "uso efetivo 2,01 CPUs; abaixo de 1,7, o grupo usou menos que a cota (na VirtualBox isso oscila entre execuções seguidas)"
+    },
+    {
+      "id": "cpu_weight",
+      "critico": true,
+      "resultado": "sim",
+      "descricao": "cpu.weight 10000 e 1 aplicados nos grupos",
+      "evidencia": "lidos 10000 e 1"
+    },
+    {
+      "id": "cpu_weight_efeito",
+      "critico": false,
+      "resultado": "sim",
+      "descricao": "Parcela de CPU do grupo de peso 10000 contra o de peso 1 na mesma CPU",
+      "evidencia": "peso 10000 recebeu 99,93% da CPU 2 em 3 s (2887 ms contra 1 ms)"
+    },
+    {
+      "id": "stress_ng",
+      "critico": true,
+      "resultado": "sim",
+      "descricao": "Gerador de carga stress-ng",
+      "evidencia": "stress-ng, version 0.21.04 (gcc 15.2.1, x86_64 Linux 7.2.11-100.fc43.x86_64)"
+    },
+    {
+      "id": "ferramentas",
+      "critico": false,
+      "resultado": "info",
+      "descricao": "Versões das ferramentas de compilação e análise",
+      "evidencia": "gcc 15.3.1; make 4.4.1; python3 3.14.8; uv 0.12.19; jq 1.8.1"
+    },
+    {
+      "id": "tempo_roubado",
+      "critico": false,
+      "resultado": "info",
+      "descricao": "Tempo roubado acumulado desde o boot (/proc/stat)",
+      "evidencia": "0 ticks; o teste com o hospedeiro ocupado está em medir_ameacas.sh"
+    },
+    {
+      "id": "disco",
+      "critico": true,
+      "resultado": "sim",
+      "descricao": "Espaço livre para uma rodada completa (2 GiB ou mais)",
+      "evidencia": "16622 MiB livres em /home/so"
+    }
+  ]
+}

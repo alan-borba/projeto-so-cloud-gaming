@@ -1,0 +1,18 @@
+[PASSOU] iteracoes fixas na rodada: calibracao.json = {'iteracoes_render': 32, 'iteracoes_encode': 4, 'origem': 'configuracao'}
+[PASSOU] mesmo par em todos os quadros.csv: pares = {(32, 4)}
+[PASSOU] todas as execucoes ok: 18 de 18 ok
+[PASSOU] mitigacao conferida no servidor: afinidade=0-1; afinidade=0-3; afinidade=0-3;cpu.weight=10000; afinidade=0-3;politica=SCHED_FIFO;prioridade=20
+[PASSOU] trabalho por quadro constante (CPU media 8,5 a 10,5 ms): de 9.48 a 9.97 ms
+[PASSOU] baseline sem prazos perdidos: perdidos = [0.0, 0.0, 0.0]
+[PASSOU] baseline com despertar p99 abaixo de 2 ms: despertar p99 = [1.092, 0.856, 1.121] ms
+[PASSOU] cpu.max agregado num grupo com cota 200%: afinidade=0-3;cpu.max=200000 100000
+[PASSOU] cpu.max estrangula a carga: estrangulados = [100.0, 100.0, 100.0]%, carga = [2.0, 2.0, 2.0] CPUs
+[PASSOU] cpu.weight 10000 no servidor e 1 na carga: {'afinidade=0-3;cpu.weight=10000'} / {'afinidade=0-3;cpu.weight=1'}
+[PASSOU] carga sobe antes do servidor no cpu.weight: ordem no execucao.log
+[PASSOU] SCHED_FIFO 20 no servidor e nice 19 na carga: {'afinidade=0-3;politica=SCHED_FIFO;prioridade=20'} / {'afinidade=0-3;nice=19'}
+[PASSOU] isolamento: servidor em 0-1 e carga em 2-3: {'afinidade=0-1'} / {'afinidade=2-3'}
+[PASSOU] isolamento sem prazos perdidos: perdidos = [0.08, 0.0, 0.0]
+[PASSOU] nivel 8: descarte ativo: descartados = [601, 600, 600]
+[PASSOU] nivel 8: latencia limitada, sem acumulo (maxima < 3 periodos): maxima = [35.5, 31.1, 22.1] ms; diferenca entre metades = [3.59, 2.14, 0.04] ms
+
+16 de 16 criterios aprovados

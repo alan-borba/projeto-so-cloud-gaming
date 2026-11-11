@@ -55,3 +55,6 @@ config/host/
 
 # ---- Ponteiro local para a rodada mais recente -------------------------
 data/raw/.ultima-rodada
+
+# ---- Registros do orquestrador; a copia versionada fica em data/raw/<RUN>/hospedeiro/
+data/hospedeiro/
