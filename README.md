@@ -182,13 +182,20 @@ fixado antes da coleta (IC por bootstrap, Mann–Whitney, delta de Cliff, Holm e
 os critérios das hipóteses):
 
 ```bash
-.venv/bin/python analysis/gerar_resultados.py data/raw/<RUN_ID> \
-  --aceite data/raw/<RUN_ID_DO_ACEITE> --validacao data/validacao-vm/<VALIDACAO>
+.venv/bin/python analysis/gerar_resultados.py \
+  data/raw/20261110-212011__definitiva__g5661a1b__c2b626895 \
+  --aceite data/raw/20261110-210856__aceite-e4__ge28b397__cca3190a3 \
+  --validacao data/validacao-vm/20261110-210730__vm-e4 \
+  --escalonador data/validacao-vm/20261111-escalonador-pos-coleta/escalonador.txt
 ```
 
 Ele grava `article/tabelas/resultados-*.tex`, `article/figuras/resultados-*.pdf`
 e os CSVs intermediários em `data/processed/<RUN_ID>/`, de modo que o artigo
-nunca contenha número digitado à mão.
+nunca contenha número digitado à mão. Se a coleta for completada por uma
+segunda rodada, basta passar as duas: a análise fica com a execução válida mais
+recente de cada repetição. Para levar o artigo ao Overleaf,
+`python3 scripts/empacotar_overleaf.py` gera `article-overleaf.zip` com os
+arquivos que o `main.tex` usa.
 
 ## O artigo
 
