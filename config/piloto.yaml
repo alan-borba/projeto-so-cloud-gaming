@@ -34,8 +34,8 @@ workload:
   trabalho_ms: 10.0
   fracao_render: 0.6
   buffer_kib: 4096
-  iteracoes_render: auto
-  iteracoes_encode: auto
+  iteracoes_render: 32    # fixas, como no experimento definitivo
+  iteracoes_encode: 4
   duracao_s: 20
   aquecimento_s: 5
   udp: true

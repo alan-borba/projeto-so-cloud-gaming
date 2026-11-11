@@ -79,8 +79,13 @@ workload:
   trabalho_ms: 10.0       # custo de CPU por quadro, 60% do periodo de 16,7 ms
   fracao_render: 0.6      # divisao entre renderizacao e codificacao
   buffer_kib: 4096        # conjunto de trabalho da renderizacao
-  iteracoes_render: auto  # calibradas uma unica vez antes da rodada
-  iteracoes_encode: auto
+  # Iteracoes fixas desde o 4o Entregavel. A calibracao por rodada produziu
+  # pares diferentes entre rodadas (32/4 e 32/3), e cada iteracao de
+  # codificacao vale cerca de 0,9 ms; com o par fixo, rodadas de dias
+  # diferentes executam exatamente o mesmo trabalho por quadro. 32/4 e o par
+  # calibrado sem carga no piloto valido (20261019-020425), cerca de 9,5 ms.
+  iteracoes_render: 32
+  iteracoes_encode: 4
   duracao_s: 60           # janela de medicao por repeticao
   aquecimento_s: 10       # descartado na analise
   udp: true               # envia um pacote por quadro para o cgclient
