@@ -9,7 +9,8 @@
 #   --config    desenho experimental (padrao: config/experimento.yaml)
 #   --rotulo    rotulo que entra no run_id (padrao: derivado do config)
 #   --apenas    executa so as configuracoes que casam, ex.: contencao=4
-#               ou contencao=4,mitigacao=isolamento
+#               ou contencao=4,mitigacao=isolamento; alternativas separadas
+#               por ';', ex.: "contencao=0;contencao=4,mitigacao=cpu_max"
 #   --sem-verificacao  pula o porteiro de ambiente (so para depuracao)
 #   --simular   monta tudo e imprime os comandos, sem medir nada
 #
@@ -167,6 +168,11 @@ if (( verificar )); then
     || morrer "o ambiente nao esta apto para coleta; corrija os itens acima ou use --sem-verificacao"
 fi
 
+# Conferido antes de criar o diretorio da rodada: depois dele, a propria
+# rodada apareceria como mudanca e o aviso sairia sempre.
+ARVORE_SUJA=0
+repo_sujo && ARVORE_SUJA=1
+
 RUN_ID="$(gerar_run_id "$rotulo" "$config")"
 export RUN_ID
 # Em modo simulacao os artefatos vao para um diretorio temporario: uma corrida
@@ -180,6 +186,9 @@ fi
 mkdir -p "$DIR_RUN"
 ARQUIVO_LOG="$DIR_RUN/execucao.log"
 export ARQUIVO_LOG
+# Gravado ja no inicio: se a rodada cair no meio, a analise e o orquestrador
+# ainda sabem qual e o diretorio dela.
+(( simular )) || echo "$RUN_ID" > "$DIR_DADOS_BRUTOS/.ultima-rodada"
 
 # Estado da execucao corrente para a limpeza de emergencia em INT/TERM/erro.
 # As variaveis sao globais porque os locals de executar_uma deixam de existir
@@ -198,7 +207,7 @@ log_info "servidor       : CPUs $CPUS_SERVIDOR"
 log_info "carga isolada  : CPUs $CPUS_CARGA_ISOLADA"
 log_info "instrumentacao : CPUs $CPUS_INSTRUMENTACAO"
 log_info "workload       : ${W_FPS} fps, ${W_TRABALHO_MS} ms de trabalho, ${W_DURACAO}s + ${W_AQUECIMENTO}s de aquecimento"
-repo_sujo && log_aviso "a arvore do git tem mudancas nao comitadas; o run_id nao identifica o codigo com precisao"
+(( ARVORE_SUJA )) && log_aviso "a arvore do git tem mudancas nao comitadas; o run_id nao identifica o codigo com precisao"
 
 cp "$config" "$DIR_RUN/configuracao.yaml"
 
@@ -290,10 +299,12 @@ carregar_perfil() {
   done < "$arq"
 }
 
-casa_filtro() {
-  local contencao="$1" mitigacao="$2" par campo esperado
-  [[ -z "$filtro" ]] && return 0
-  IFS=',' read -ra pares <<< "$filtro"
+# Um filtro e uma lista de alternativas separadas por ';'. Cada alternativa e
+# uma lista de condicoes campo=valor separadas por ','; todas precisam casar.
+casa_alternativa() {
+  local contencao="$1" mitigacao="$2" alternativa="$3" par campo esperado
+  local -a pares
+  IFS=',' read -ra pares <<< "$alternativa"
   for par in "${pares[@]}"; do
     campo="${par%%=*}"; esperado="${par#*=}"
     case "$campo" in
@@ -305,12 +316,31 @@ casa_filtro() {
   return 0
 }
 
+casa_filtro() {
+  local contencao="$1" mitigacao="$2" alternativa
+  local -a alternativas
+  [[ -z "$filtro" ]] && return 0
+  IFS=';' read -ra alternativas <<< "$filtro"
+  for alternativa in "${alternativas[@]}"; do
+    [[ -n "$alternativa" ]] || continue
+    casa_alternativa "$contencao" "$mitigacao" "$alternativa" && return 0
+  done
+  return 1
+}
+
+# Limite de parede para uma execucao do servidor. Sem ele, um servidor
+# travado seguraria a rodada inteira, que roda sem ninguem olhando.
+LIMITE_SERVIDOR_S="$(awk -v a="$W_DURACAO" -v b="$W_AQUECIMENTO" 'BEGIN{printf "%d", a+b+60}')"
+
 # ---------------------------------------------------------------------------
 # Uma execucao
 # ---------------------------------------------------------------------------
 executar_uma() {
   local ordem="$1" config_id="$2" repeticao="$3" contencao="$4" mitigacao="$5"
   local dir="$DIR_RUN/$config_id/rep$repeticao"
+  # Uma nova tentativa comeca de um diretorio vazio: arquivos de uma tentativa
+  # anterior que falhou nao podem se misturar aos desta.
+  rm -rf "$dir"
   mkdir -p "$dir"
 
   local pidfile="$dir/carga.pid" pidfile_servidor="$dir/servidor.pid"
@@ -425,8 +455,28 @@ executar_uma() {
   fi
 
   # --- espera --------------------------------------------------------------
+  # Vigia: se o servidor passar do limite, encerra a arvore dele e marca a
+  # execucao como falha, para a rodada seguir com a proxima.
+  local marca_limite="$dir/.limite-excedido" pid_vigia=""
+  if [[ -n "$pid_lancador_servidor" ]]; then
+    ( sleep "$LIMITE_SERVIDOR_S"
+      if kill -0 "$pid_lancador_servidor" 2>/dev/null; then
+        : > "$marca_limite"
+        matar_arvore "$pid_lancador_servidor" || true
+      fi ) &
+    pid_vigia=$!
+  fi
   if wait "$pid_lancador_servidor"; then :; else
     [[ "$estado" == "falha" ]] || { estado="falha"; observacao="cgserver saiu com erro"; }
+  fi
+  if [[ -n "$pid_vigia" ]]; then
+    pkill -TERM -P "$pid_vigia" 2>/dev/null || true   # o sleep da vigia
+    kill -TERM "$pid_vigia" 2>/dev/null || true
+    wait "$pid_vigia" 2>/dev/null || true
+  fi
+  if [[ -f "$marca_limite" ]]; then
+    estado="falha"; observacao="cgserver excedeu ${LIMITE_SERVIDOR_S}s e foi encerrado"
+    rm -f "$marca_limite"
   fi
   pid_servidor=""; pid_lancador_servidor=""; PID_ATUAL_SERVIDOR=""
 
@@ -454,6 +504,11 @@ executar_uma() {
     ' "$dir/quadros.csv")"
   fi
   (( quadros == 0 )) && { estado="falha"; observacao="${observacao:-nenhum quadro gravado}"; }
+  # A entrega ao cliente e metrica complementar: sem ela a execucao continua
+  # valida, mas fica anotado.
+  if (( W_UDP )) && [[ "$estado" == "ok" && ! -s "$dir/entrega.csv" ]]; then
+    observacao="${observacao:+$observacao; }cliente UDP nao gravou entrega.csv"
+  fi
 
   jq -n \
     --argjson ordem "$ordem" --arg config_id "$config_id" --argjson repeticao "$repeticao" \
@@ -528,7 +583,8 @@ while IFS=$'\t' read -r ordem config_id repeticao contencao mitigacao; do
 done < "$PLANO"
 
 if (( simular == 0 )); then
-  ROTULO_MANIFESTO="final" "$DIR_SCRIPTS/env/capturar_manifesto.sh" "$DIR_RUN/manifesto-final.json"
+  ROTULO_MANIFESTO="final" "$DIR_SCRIPTS/env/capturar_manifesto.sh" "$DIR_RUN/manifesto-final.json" \
+    || log_aviso "manifesto final nao foi gravado"
 fi
 
 secao "Rodada concluida"
@@ -547,6 +603,8 @@ if (( simular == 0 )); then
     log_aviso "o ambiente mudou durante a rodada; compare os manifestos:"
     log_aviso "  diff <(jq -S . '$DIR_RUN/manifesto-inicial.json') <(jq -S . '$DIR_RUN/manifesto-final.json')"
   fi
-  echo "$RUN_ID" > "$DIR_DADOS_BRUTOS/.ultima-rodada"
+  # Marca de rodada concluida, lida pelo orquestrador do hospedeiro.
+  printf '{"total":%d,"executadas":%d,"falhas":%d,"puladas":%d}\n' \
+    "$total" "$feitas" "$falhas" "$puladas" > "$DIR_RUN/concluida.json"
   log_info "analise: make analisar"
 fi
