@@ -34,7 +34,13 @@ done
 echo "t_epoch,hora,estado,offset_ns,catchup_pct" > "$saida"
 while :; do
   linha="$(VBoxManage debugvm "$vm" info clocks 2>/dev/null | grep -A1 '^VirtSync:' | tr '\n' ' ' || true)"
-  [[ -n "$linha" ]] || break
+  if [[ -z "$linha" ]]; then
+    # Uma falha pontual do VBoxManage nao encerra a amostragem; so a VM
+    # desligada encerra.
+    VBoxManage showvminfo "$vm" --machinereadable 2>/dev/null | grep -q '^VMState="running"' || break
+    echo "$(date +%s),$(date +%T),falha_leitura,," >> "$saida"
+    sleep "$intervalo"; continue
+  fi
   estado="$(sed -nE 's/.*\) +([a-z -]+[a-z]) +offset.*/\1/p' <<< "$linha")"
   offset="$(sed -nE 's/.*offset +([0-9]+).*/\1/p' <<< "$linha")"
   taxa="$(sed -nE 's/.*catch-up rate +([0-9]+).*/\1/p' <<< "$linha")"
