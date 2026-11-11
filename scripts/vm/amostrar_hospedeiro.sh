@@ -15,7 +15,8 @@
 #   virtsync.csv    a cada 15 s: estado e atraso do relogio VirtualSync, que
 #                   entrega os timers do convidado;
 #   processos.txt   a cada 60 s: os 5 processos do hospedeiro que mais usaram
-#                   CPU no ultimo intervalo.
+#                   CPU no ultimo intervalo (fica so na maquina local, fora do
+#                   git, porque lista os programas abertos no hospedeiro).
 #
 # Por que isto existe. A validacao de 18/10 e o piloto de 19/10 mostraram que
 # o VirtualBox nao informa tempo roubado ao convidado e que um atraso do

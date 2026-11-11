@@ -36,3 +36,34 @@ coordenação e deixou de existir; o código dele é o mesmo de `a22d565`.
 | `e2f8387` | `0fae61e` | Adiciona ferramentas para diagnosticar os timers da VM |
 | `cc69992` | `e0d8258` | Grava os CSVs do atraso de despertar com fim de linha LF |
 | `e7b6e84` | `f1b0be5` | Executa piloto do 3o Entregavel na VM |
+
+## Segunda reescrita, em 11/11/2026
+
+A lista dos processos que mais usaram CPU no hospedeiro durante a coleta
+(`hospedeiro/processos.txt`) foi retirada de todas as versões, porque expõe os
+programas abertos na máquina pessoal usada na coleta. Ela não entra na análise,
+e nenhum outro arquivo mudou. Por isso, os commits a partir do aceite do 4º
+Entregável ganharam novos identificadores. A rodada definitiva,
+`20261110-212011__definitiva__g5661a1b__c2b626895`, foi executada com o commit
+`5661a1b`, hoje `c188948`. A rodada de aceite (`ge28b397`) e todas as
+anteriores citam commits que não mudaram.
+
+| Antigo | Atual | Assunto |
+|---|---|---|
+| `5661a1b` | `c188948` | Testes de aceite do 4o Entregavel: 16 de 16 criterios |
+| `16bf26f` | `6b1c54f` | Gera os resultados da coleta definitiva |
+| `4146e32` | `138920b` | Atualiza ambiente, desenho e arquitetura para a coleta definitiva |
+| `072122a` | `9053c69` | Monta o artigo completo para o 4o Entregavel |
+| `454e8b4` | `0b65cb9` | Documenta a coleta na VM e a geracao dos resultados |
+| `1507205` | `90464b8` | Rascunho da discussao e das conclusoes |
+| `c8f5eef` | `ff1b0e2` | Enxuga metodologia e fundamentacao e ajusta a posicao dos floats |
+| `b939743` | `e3d056b` | Junta as tabelas de ambiente e de desenho lado a lado |
+| `d9ebed7` | `7acb310` | Dados da rodada definitiva (190 execucoes) |
+| `c6eb258` | `2d187bd` | Registra a fatia do escalonador lida no convidado apos a coleta |
+| `a89745b` | `e8b8434` | Junta desempenho e mecanismo numa tabela e gera macros de espera por quadro |
+| `5fb98f2` | `339a7d1` | Resultados processados da rodada definitiva |
+| `b87d710` | `5aa55d3` | Escreve resultados, discussao e conclusoes com os dados definitivos |
+| `c63b731` | `a4005f2` | Tira do log da coleta as falhas esperadas das sondagens |
+| `c8150b2` | `1017408` | Empacota para o Overleaf os arquivos que o main.tex usa |
+| `e5e7697` | `e10946c` | Atualiza os READMEs com a rodada definitiva e o pacote do Overleaf |
+| `38419ce` | `b84a682` | Deixa a lista de processos do hospedeiro fora do repositorio |
