@@ -58,3 +58,6 @@ data/raw/.ultima-rodada
 
 # ---- Registros do orquestrador; a copia versionada fica em data/raw/<RUN>/hospedeiro/
 data/hospedeiro/
+
+# Processos do hospedeiro durante a coleta: ficam so na maquina local.
+data/raw/*/hospedeiro/processos.txt
