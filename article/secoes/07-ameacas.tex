@@ -3,56 +3,83 @@
 
 \subsection{Validade interna}
 
-\textbf{Deriva térmica e de frequência.} A máquina de medição é um computador
-portátil, sujeito a limitação térmica. A mitigação adotada foi fixar o governador
-de frequência, desligar o \textit{turbo}, inserir resfriamento entre repetições e
-aleatorizar a ordem de execução. O manifesto do ambiente, gravado no início e no
-fim de cada rodada, registra a temperatura e a frequência observadas, e a análise
-reporta a amplitude de ambas.
+\textbf{Interferência do hospedeiro invisível no convidado.} A validação da VM
+mostrou que o VirtualBox não informa tempo roubado ao Linux convidado: com o
+hospedeiro ocupado, o tempo que a vCPU deixou de executar aparece, de dentro,
+como CPU consumida pelo próprio quadro. O piloto mostrou ainda que algumas
+sessões do VirtualBox atrasam os \textit{timers} do convidado em dezenas a
+centenas de milissegundos, sem tempo roubado, espera na fila ou PSI que
+acusem. Para que esses efeitos não fossem atribuídos às configurações, o
+hospedeiro ficou com governador e turbo fixos e sem outras tarefas, a sessão
+passou pelo porteiro de temporização e o hospedeiro foi monitorado durante
+toda a rodada. A temperatura do pacote ficou entre \ResHospTempMin{} e
+\ResHospTempMax{}~°C; o relógio VirtualSync ficou no máximo
+\ResHospVsMaxMs{}~ms atrás em \ResHospVsAmostras{} amostras; e o sentinela
+sinalizou \ResSinalizadas{} das \ResExecucoesOk{} execuções. Repetidos sem as
+execuções sinalizadas, os testes mudaram de conclusão em \ResSensMudancas{}
+comparações.
 
-\textbf{Heterogeneidade de núcleos.} O processador combina núcleos de desempenho
-e de eficiência, com frequências máximas distintas. Todos os experimentos foram
-confinados a núcleos de desempenho, com um irmão lógico por núcleo físico, o que
-elimina tanto a variação de capacidade quanto a contenção entre irmãos SMT.
+\textbf{SMT do hospedeiro.} O processo da VM foi restrito a um irmão SMT de
+cada núcleo de desempenho, com o SMT ligado. Na validação, carga nos irmãos
+SMT aumentou a CPU consumida por quadro, porque o irmão ocupado divide as
+unidades de execução do núcleo. Durante a coleta, a ocupação média dos irmãos
+foi de \ResHospOcupIrmaosMedia{}\%. A única atividade interativa no
+hospedeiro foi a edição de texto e de scripts leves de análise, restrita aos
+núcleos de eficiência, cuja ocupação média foi de \ResHospOcupEcoresMedia{}\%;
+ela é um desvio em relação ao procedimento, que previa o hospedeiro parado, e
+por isso foi medida.
 
-\textbf{Ruído de fundo.} Outros processos do sistema competem por CPU. A
-verificação executada antes de cada rodada rejeita a coleta quando há consumo de
-CPU alheio acima de um limiar.
+\textbf{Trabalho por quadro.} O trabalho é fixado em iterações, não em tempo.
+A CPU consumida por quadro variou de \ResCpuQuadroMin{} a
+\ResCpuQuadroMax{}~ms entre execuções e foi menor sob contenção do que no
+\textit{baseline}; uma explicação provável é o custo de retomar uma vCPU
+ociosa, que só existe quando sobra CPU na partição. A variação ficou dentro da
+tolerância do sentinela.
+
+\textbf{Deriva temporal.} Uma rodada de cerca de \ResDuracaoH{}~h em um
+notebook está sujeita a deriva térmica. A ordem sorteada distribui essa deriva
+entre as configurações, e a temperatura registrada no hospedeiro permite
+verificá-la.
 
 \subsection{Validade de construção}
 
-\textbf{O servidor é um modelo.} O custo de CPU por quadro é sintético e
-calibrado, não resultado de renderização real em GPU. A escolha compra controle
-experimental ao preço de realismo. A variante com codificação H.264 real serve
-para verificar se a direção do efeito se mantém.
+\textbf{O servidor é um modelo.} O custo de CPU por quadro é sintético e não
+resulta de renderização em GPU nem de um codificador real. A escolha compra
+controle experimental ao preço de realismo: os resultados descrevem a parcela
+de CPU de um servidor de \textit{Cloud Gaming}, não a latência percebida pelo
+jogador, que inclui rede, decodificação e exibição.
 
-\textbf{Ausência de GPU.} O ambiente não realiza codificação por hardware, comum
-em servidores de \textit{Cloud Gaming} reais. Os resultados descrevem, portanto,
-um servidor com codificação por software, situação que ocorre em implantações de
-baixo custo mas não em todas.
+\textbf{Uma sessão e uma carga.} Há uma única sessão de jogo e a carga
+concorrente é intensiva em CPU. Cargas intensivas em memória ou E/S, ou outras
+sessões de jogo como vizinhas, disputariam recursos diferentes e poderiam
+produzir outro padrão de degradação.
 
-% TODO(grupo): remover se a coleta definitiva nao rodar em maquina virtual.
-\textbf{Camada de virtualização.} Se a coleta ocorrer em máquina virtual, o
-escalonador do hipervisor acrescenta uma camada de multiplexação que o
-experimento não observa diretamente. O manifesto registra a presença de
-virtualização e a coluna de tempo roubado é coletada.
+\textbf{Métrica sob descarte.} Com o descarte de períodos vencidos, os
+percentis de latência descrevem só os quadros produzidos. A entrega no prazo
+complementa essa visão, mas as duas métricas podem ordenar as mitigações de
+forma diferente; por isso ambas são reportadas.
+
+\textbf{Parâmetros dos perfis.} Cada mecanismo foi avaliado em um único ponto:
+cota de 200\% com período de 100~ms, pesos 10\,000 contra 1 e
+\texttt{SCHED\_FIFO} com prioridade 20. O peso extremo se comporta quase como
+prioridade estrita, e pesos moderados ou outra combinação de cota e período
+podem levar a outro resultado.
 
 \subsection{Validade externa}
 
-Os resultados foram obtidos em uma única máquina, com um único processador e uma
-única versão de kernel. O comportamento qualitativo, decorrente do funcionamento
-do escalonador e dos \textit{cgroups}, deve se manter em outros hospedeiros
-Linux, mas as magnitudes não são transferíveis.
-
-A carga concorrente é intensiva em CPU. Aplicações concorrentes intensivas em
-memória ou em entrada e saída disputariam recursos diferentes e poderiam produzir
-outro padrão de degradação.
+Os resultados foram obtidos em uma única máquina, um único processador, uma
+única versão de kernel e um hipervisor do tipo 2 em um notebook. O
+comportamento qualitativo, que decorre da divisão justa do escalonador, da
+classe de tempo real e dos \textit{cgroups}, deve se manter em outros
+hospedeiros Linux; as magnitudes não são transferíveis, em especial para
+servidores com hipervisores do tipo 1 e CPUs dedicadas.
 
 \subsection{Validade de conclusão}
 
-% TODO(grupo): ajustar ao numero final de repeticoes.
-O número de repetições por configuração limita a precisão das estimativas. A
-unidade de análise adotada é a repetição, e não o quadro, o que evita
-pseudo-replicamento e mantém os intervalos de confiança honestos. As comparações
-usam teste não paramétrico e reportam tamanho de efeito, para que significância
-estatística não seja confundida com relevância prática.
+Cada configuração tem \ResRepMin{} repetições, e a unidade de análise é a
+repetição, o que evita pseudorreplicação e mantém os intervalos de confiança
+honestos. Os testes são não paramétricos, com tamanho de efeito e correção de
+Holm. Várias configurações ficam no limite das escalas, com 0\% ou 100\% de
+entrega no prazo em todas as repetições; nesses casos, o delta de Cliff atinge
+$\pm 1$ e o p-valor fica no menor valor possível para 10 contra 10
+repetições, o que limita a resolução dos testes, mas não a direção do efeito.

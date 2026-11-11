@@ -476,6 +476,10 @@ def main() -> int:
     ap.add_argument("rodadas", nargs="+")
     ap.add_argument("--artigo", type=Path, default=RAIZ / "article")
     ap.add_argument("--processados", type=Path, default=None)
+    ap.add_argument("--aceite", type=Path, default=None,
+                    help="rodada dos testes de aceite (com aceite.txt de conferir_aceite.py)")
+    ap.add_argument("--validacao", type=Path, default=None,
+                    help="diretório da validação do convidado (validacao.json)")
     args = ap.parse_args()
 
     rodadas = []
@@ -667,6 +671,15 @@ def main() -> int:
         elif v is not None and np.isfinite(v):
             m["ResHosp" + k.title().replace("_", "")] = br(v, 1 if "temp" in k or "ocup" in k
                                                              else 2)
+    if args.aceite:
+        linhas = (args.aceite / "aceite.txt").read_text(encoding="utf-8").splitlines()
+        m["ResAceiteCriterios"] = str(sum(li.startswith("[") for li in linhas))
+        m["ResAceiteAprovados"] = str(sum(li.startswith("[PASSOU]") for li in linhas))
+        m["ResAceiteExecucoes"] = str(len(pd.read_csv(args.aceite / "resumo.csv")))
+    if args.validacao:
+        val = json.loads((args.validacao / "validacao.json").read_text(encoding="utf-8"))
+        m["ResValCriticos"] = str(val["resumo"]["criticos"])
+        m["ResValCriticosOk"] = str(val["resumo"]["criticos_ok"])
     macros(m, args.artigo / "tabelas" / "resultados-macros.tex")
     (proc / "macros.json").write_text(json.dumps(m, ensure_ascii=False, indent=1),
                                       encoding="utf-8")

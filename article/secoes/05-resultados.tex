@@ -1,75 +1,138 @@
 \section{Resultados}
 \label{sec:resultados}
 
-% Regra para esta secao: apresentar, nao interpretar. A interpretacao vai para a
-% Discussao. Cada figura precisa de um paragrafo que diz o que ela mostra, com
-% numeros, antes de qualquer conclusao.
-%
-% As figuras e tabelas abaixo sao geradas por `make analisar` e sobrescritas a
-% cada execucao. Nao editar os arquivos em figuras/ e tabelas/.
+A rodada definitiva começou às \ResInicio{} e durou \ResDuracaoMin{}~min. Das
+\ResExecucoes{} execuções planejadas, \ResExecucoesOk{} terminaram válidas, com
+a mitigação conferida no processo ou no grupo, e \ResNovasTentativas{}
+precisaram de nova tentativa. Todas usaram o mesmo trabalho por quadro
+(\ResIterRender{}/\ResIterEncode{} iterações), e a CPU média por quadro ficou
+entre \ResCpuQuadroMin{} e \ResCpuQuadroMax{}~ms. O sentinela de interferência
+do hospedeiro sinalizou \ResSinalizadas{} execuções. Esta seção apresenta os
+números; a interpretação fica para a Seção~\ref{sec:discussao}.
 
-\subsection{Efeito da contenção sobre a distribuição da latência de quadro}
+\subsection{Efeito da contenção (RQ1)}
 
-% TODO(grupo): substituir pelos numeros da coleta definitiva.
-A Figura~\ref{fig:ecdf} apresenta a distribuição acumulada da latência de quadro.
+A Tabela~\ref{tab:resultados-desempenho} e a Figura~\ref{fig:resultados-p99}
+resumem as 19 configurações. Sem carga, a latência média foi de
+\ResZeroNenhumaMedia{}~ms e o p99 de \ResZeroNenhumaPnovnove{}~ms
+[\ResZeroNenhumaPnovnoveInf{}; \ResZeroNenhumaPnovnoveSup{}], com
+\ResZeroNenhumaPerdidos{}\% de prazos perdidos e coeficiente de variação do p99
+de \ResBaseCVPnovnove{}\% entre as repetições. Com \NivelControle{} processos
+concorrentes, ainda sobra CPU na partição, e a latência ficou junto do
+\textit{baseline}: p99 de \ResDoisNenhumaPnovnove{}~ms sem mitigação.
+
+Com \NivelSaturado{} processos, um por CPU da partição, a latência média subiu
+para \ResQuatroNenhumaMedia{}~ms e o p99 para \ResQuatroNenhumaPnovnove{}~ms
+[\ResQuatroNenhumaPnovnoveInf{}; \ResQuatroNenhumaPnovnoveSup{}]. Como cada
+quadro passou a levar mais que o período, \ResQuatroNenhumaPerdidos{}\% dos
+quadros produzidos perderam o prazo e só \ResQuatroNenhumaEntrega{}\% dos
+períodos receberam um quadro no prazo. Com \NivelSobrecarga{} processos, a
+média foi de \ResOitoNenhumaMedia{}~ms e o p99 de
+\ResOitoNenhumaPnovnove{}~ms, com médias por repetição entre
+\ResOitoNenhumaMediaRepMin{} e \ResOitoNenhumaMediaRepMax{}~ms. Contra o
+\textit{baseline}, o p99 aumentou \ResHUmQuatroDegPnovnove{}\% no nível
+\NivelSaturado{} e \ResHUmOitoDegPnovnove{}\% no nível \NivelSobrecarga{}; a
+média aumentou \ResHUmQuatroDegMedia{}\% e \ResHUmOitoDegMedia{}\%. A razão
+entre as duas degradações foi de \ResHUmQuatroRazao{}
+[\ResHUmQuatroRazaoInf{}; \ResHUmQuatroRazaoSup{}] e \ResHUmOitoRazao{}
+[\ResHUmOitoRazaoInf{}; \ResHUmOitoRazaoSup{}]. As diferenças em relação ao
+\textit{baseline} nos níveis \NivelSaturado{} e \NivelSobrecarga{} tiveram
+$\delta = \ResRQUmQuatroPnovnoveDelta{}$ e $\ResRQUmOitoPnovnoveDelta{}$
+($p_H = \ResRQUmQuatroPnovnoveP{}$ e $\ResRQUmOitoPnovnoveP{}$).
+
+\input{tabelas/resultados-desempenho}
 
 \begin{figure}[htb]
   \centering
-  \includegraphics[width=\textwidth]{ecdf-latencia-contencao-4}
-  \caption{Distribuição acumulada da latência de quadro sob contenção. A linha
-    tracejada vertical marca o prazo de 16{,}7~ms correspondente a 60 quadros por
-    segundo. Cada curva agrega todas as repetições da configuração.}
-  \label{fig:ecdf}
+  \includegraphics[width=\textwidth]{resultados-p99}
+  \caption{(a) p99 da latência de quadro e (b) entrega no prazo, por nível de
+    contenção e mitigação. Cada ponto é a média das repetições; as barras são o
+    IC de 95\% por \textit{bootstrap}. A linha pontilhada marca o prazo de
+    \PeriodoQuadroMs{}~ms.}
+  \label{fig:resultados-p99}
 \end{figure}
 
-\input{tabelas/desempenho}
+\subsection{Efeito das mitigações (RQ2)}
 
-\subsection{Prazos perdidos}
+A Figura~\ref{fig:resultados-ecdf} mostra a distribuição completa da latência
+nos níveis \NivelSaturado{} e \NivelSobrecarga{}, e a
+Tabela~\ref{tab:resultados-testes} compara cada mitigação com a mesma
+contenção sem mitigação. Isolamento, prioridade e peso mantiveram o servidor
+junto do \textit{baseline}. No nível \NivelSaturado{}, o p99 foi de
+\ResQuatroIsolamentoPnovnove{}, \ResQuatroPrioridadePnovnove{} e
+\ResQuatroPesoPnovnove{}~ms, respectivamente, e no nível \NivelSobrecarga{}, de
+\ResOitoIsolamentoPnovnove{}, \ResOitoPrioridadePnovnove{} e
+\ResOitoPesoPnovnove{}~ms, com recuperação do p99 de
+\ResRecQuatroIsolamentoPnovnove{}, \ResRecQuatroPrioridadePnovnove{} e
+\ResRecQuatroPesoPnovnove{} no nível \NivelSaturado{}. A afinidade sozinha não
+mudou o resultado: p99 de \ResQuatroAfinidadePnovnove{}~ms no nível
+\NivelSaturado{} e entrega no prazo de \ResQuatroAfinidadeEntrega{}\%. A cota
+de \texttt{cpu.max} ficou entre os dois grupos: p99 de
+\ResQuatroCotaPnovnove{}~ms e entrega no prazo de \ResQuatroCotaEntrega{}\% no
+nível \NivelSaturado{}, e \ResOitoCotaPnovnove{}~ms e \ResOitoCotaEntrega{}\% no
+nível \NivelSobrecarga{}. No nível \NivelControle{}, nenhuma configuração se
+afastou do \textit{baseline}.
 
 \begin{figure}[htb]
   \centering
-  \includegraphics[width=\textwidth]{prazos-perdidos}
-  \caption{Percentual de quadros que estouraram o prazo de renderização, por
-    configuração. Barras de erro: desvio padrão entre repetições.}
-  \label{fig:prazos}
+  \includegraphics[width=\textwidth]{resultados-ecdf}
+  \caption{Distribuição acumulada da latência de quadro sob (a)
+    \NivelSaturado{} e (b) \NivelSobrecarga{} processos concorrentes, por
+    mitigação, com o \textit{baseline} como referência. Cada curva reúne os
+    quadros produzidos nas \ResRepMax{} repetições da configuração; a linha
+    pontilhada marca o prazo.}
+  \label{fig:resultados-ecdf}
 \end{figure}
 
-\subsection{Comportamento ao longo da execução}
-
-\begin{figure}[htb]
-  \centering
-  \includegraphics[width=\textwidth]{serie-temporal-latencia}
-  \caption{Latência de quadro ao longo de uma execução. A degradação é sustentada
-    durante toda a janela de medição, e não um transiente inicial.}
-  \label{fig:serie}
-\end{figure}
+\input{tabelas/resultados-testes}
 
 \subsection{Métricas de mecanismo}
 
+A Tabela~\ref{tab:resultados-mecanismo} traz as métricas do escalonador. No
+\textit{baseline}, a espera na fila foi de \ResZeroNenhumaEspera{}~ms por
+quadro. Sem mitigação, ela subiu para \ResQuatroNenhumaEspera{}~ms no nível
+\NivelSaturado{} e \ResOitoNenhumaEspera{}~ms no nível \NivelSobrecarga{}, com
+\ResQuatroNenhumaPreempcoes{} e \ResOitoNenhumaPreempcoes{} preempções
+involuntárias por quadro. Com isolamento e prioridade, a espera ficou em
+\ResQuatroIsolamentoEspera{} e \ResQuatroPrioridadeEspera{}~ms por quadro no
+nível \NivelSaturado{}; com peso, em \ResQuatroPesoEspera{}~ms; com a cota, em
+\ResQuatroCotaEspera{}~ms. No perfil \texttt{cpu.max}, o grupo da carga
+recebeu \ResQuatroCotaCargacpus{} CPUs e foi estrangulado em
+\ResQuatroCotaEstrangulados{}\% dos períodos; no perfil \texttt{cpu.weight},
+recebeu \ResQuatroPesoCargacpus{} CPUs, praticamente toda a CPU que o servidor
+deixou livre.
+
+\input{tabelas/resultados-mecanismo}
+
+A Figura~\ref{fig:resultados-mecanismo}(a) relaciona, em cada execução, a
+espera na fila à latência média: os pontos seguem a reta CPU por quadro mais
+espera, de modo que o aumento da latência é explicado pela espera. A
+Figura~\ref{fig:resultados-mecanismo}(b) olha janelas de 2~s das execuções sem
+mitigação e com afinidade e estima, pela razão entre espera e CPU por quadro,
+quantos processos $k$ dividiam a CPU com o servidor. As janelas se agrupam em
+$k = 1$, com latência média de \ResRegOitoNenhumaLatKUm{}~ms, e $k = 2$, com
+\ResRegOitoNenhumaLatKDois{}~ms, contra \ResPrevKUm{} e \ResPrevKDois{}~ms
+previstos por divisão justa da CPU. No nível \NivelSaturado{}, todas as janelas
+sem mitigação ficaram em $k = 1$; no nível \NivelSobrecarga{},
+\ResRegOitoNenhumaFracKDois{}\% ficaram em $k = 2$ e o restante em $k = 1$, e
+\ResRegOitoNenhumaRepsTroca{} repetições trocaram de regime durante a janela.
+
 \begin{figure}[htb]
   \centering
-  \includegraphics[width=\textwidth]{espera-runqueue}
-  \caption{Tempo médio de espera na fila de execução do escalonador, por quadro,
-    obtido de \texttt{/proc/<pid>/schedstat}.}
-  \label{fig:espera}
+  \includegraphics[width=\textwidth]{resultados-mecanismo}
+  \caption{(a) Espera na fila e latência média de cada execução; a reta é a
+    CPU média por quadro mais a espera. (b) Janelas de 2~s sem mitigação e com
+    afinidade, nos níveis \NivelSaturado{} e \NivelSobrecarga{}: latência média
+    contra o número estimado $k$ de processos que dividem a CPU do servidor; a
+    reta é $W(k+1)$, com $W$ = \ResCpuQuadroContencao{}~ms de CPU por quadro.}
+  \label{fig:resultados-mecanismo}
 \end{figure}
 
-\input{tabelas/mecanismo}
-
-\begin{figure}[htb]
-  \centering
-  \includegraphics[width=0.9\textwidth]{mecanismo-versus-latencia}
-  \caption{Relação entre a espera na fila de execução e o p99 da latência de quadro.
-    Cada ponto é uma repetição.}
-  \label{fig:mecanismo}
-\end{figure}
-
-\subsection{Pressão de CPU no hospedeiro}
-
-\begin{figure}[htb]
-  \centering
-  \includegraphics[width=\textwidth]{pressao-cpu-psi}
-  \caption{Pressão de CPU medida por PSI, do lado do hospedeiro, confirmando a
-    contenção observada do lado da aplicação.}
-  \label{fig:psi}
-\end{figure}
+Por fim, no perfil \texttt{cpu.max}, os prazos perdidos não se distribuíram ao
+longo do período de 100~ms da cota. Como o período da cota equivale a seis
+períodos de quadro, cada quadro ocupa uma de seis posições fixas dentro dele;
+se as perdas fossem independentes da cota, cada posição teria
+\ResFaseUniforme{}\% delas. No nível \NivelSaturado{}, a posição mais atingida
+concentrou em média \ResFaseQuatroMaior{}\% das perdas de cada repetição, e as
+duas mais atingidas, \ResFaseQuatroDuasMaiores{}\%; no nível
+\NivelSobrecarga{}, \ResFaseOitoMaior{}\% e \ResFaseOitoDuasMaiores{}\%.

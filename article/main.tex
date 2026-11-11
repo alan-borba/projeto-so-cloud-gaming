@@ -14,11 +14,11 @@
 \sloppy
 \raggedbottom
 
-\newif\ifversaocompleta
-\versaocompletafalse
+% Números do artigo: todos gerados a partir dos dados (não editar à mão).
 \input{tabelas/parametros}
 \input{tabelas/validacao-vm-macros}
 \input{tabelas/piloto-macros}
+\input{tabelas/resultados-macros}
 
 \title{Contenção de CPU em servidores de Cloud Gaming:
 impacto na latência de quadro e mitigação por isolamento no Linux}
@@ -43,24 +43,18 @@ Curso de Bacharelado em Engenharia de Software\\
   \input{secoes/00-resumo}
 \end{resumo}
 
-% A Parte I do 2º Entregável (secoes/00-projeto-experimental.tex) continua no
-% projeto e na versão rotulada "2o Entregavel - 05/10/2026" do histórico, mas
-% não entra mais no PDF: esta versão traz a Parte I do 3º Entregável.
-\vspace{0.6cm}
-\input{secoes/00-prototipo-piloto}
-\clearpage
-
-\begin{center}
-  {\Large\bfseries Parte II -- Versão do Artigo}\par
-  \vspace{0.2cm}
-  {\small Introdução, Fundamentação Teórica e Metodologia Experimental,
-  atualizada após o piloto}
-\end{center}
-\vspace{0.4cm}
+% As partes I do 2º e do 3º Entregáveis (secoes/00-projeto-experimental.tex e
+% secoes/00-prototipo-piloto.tex) continuam no projeto e nas versões rotuladas
+% do histórico, mas não entram mais no PDF a partir do 4º Entregável.
 
 \input{secoes/01-introducao}
 \input{secoes/02-fundamentacao}
+\input{secoes/03-trabalhos-relacionados}
 \input{secoes/04-metodologia}
+\input{secoes/05-resultados}
+\input{secoes/06-discussao}
+\input{secoes/07-ameacas}
+\input{secoes/08-conclusoes}
 
 \bibliographystyle{sbc}
 \bibliography{referencias}

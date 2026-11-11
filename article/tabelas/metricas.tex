@@ -1,15 +1,15 @@
 % Gerado por analysis/src/analise/tabelas.py. Nao editar a mao.
-\begin{table}[H]
+\begin{table}[htb]
 \centering
-\caption{Métricas planejadas, origem e unidade de coleta.}
+\caption{Métricas, origem e unidade de coleta.}
 \label{tab:metricas}
-\small
+\footnotesize
 \begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{3.0cm}}
 \toprule
 Métrica & Definição & Origem & Unidade \\
 \midrule
 Latência de quadro & liberação até fim da codificação e envio & cgserver & microseg. \\
-Tempo de quadro & intervalo entre entregas consecutivas & cgserver & microseg. \\
+Entrega no prazo & quadros no prazo sobre os períodos da janela, com os descartados & cgserver & \% \\
 Prazos perdidos & fração com latência maior que o período & cgserver & \% \\
 FPS efetivo & quadros entregues por segundo & cgserver & fps \\
 Espera na fila & tempo pronto aguardando CPU por quadro & schedstat & microseg. por quadro \\

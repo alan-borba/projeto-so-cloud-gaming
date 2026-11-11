@@ -45,11 +45,11 @@ def escrever_tabela(df: pd.DataFrame, destino: Path, legenda: str, rotulo_ref: s
 
     linhas = [
         r"% Gerado por analysis/src/analise/tabelas.py. Nao editar a mao.",
-        r"\begin{table}[H]",
+        r"\begin{table}[htb]",
         r"\centering",
         rf"\caption{{{legenda}}}",
         rf"\label{{{rotulo_ref}}}",
-        r"\small",
+        r"\footnotesize",
         rf"\begin{{tabular}}{{{alinhamento}}}",
         r"\toprule",
         " & ".join(_escapar(c) for c in df.columns) + r" \\",
@@ -252,10 +252,10 @@ def tabela_metricas(destino: Path) -> Path:
             "microseg.",
         ),
         (
-            "Tempo de quadro",
-            "intervalo entre entregas consecutivas",
+            "Entrega no prazo",
+            "quadros no prazo sobre os períodos da janela, com os descartados",
             "cgserver",
-            "microseg.",
+            "%",
         ),
         ("Prazos perdidos", "fração com latência maior que o período", "cgserver", "%"),
         ("FPS efetivo", "quadros entregues por segundo", "cgserver", "fps"),
@@ -272,7 +272,7 @@ def tabela_metricas(destino: Path) -> Path:
     return escrever_tabela(
         pd.DataFrame(itens, columns=["Métrica", "Definição", "Origem", "Unidade"]),
         destino,
-        legenda="Métricas planejadas, origem e unidade de coleta.",
+        legenda="Métricas, origem e unidade de coleta.",
         rotulo_ref="tab:metricas",
         alinhamento=(r">{\raggedright\arraybackslash}p{2.6cm}"
                      r">{\raggedright\arraybackslash}p{4.3cm}"
