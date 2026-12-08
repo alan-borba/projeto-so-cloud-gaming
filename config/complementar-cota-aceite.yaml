@@ -1,0 +1,114 @@
+# ============================================================================
+# complementar-cota-aceite.yaml - aceite curto do teste complementar.
+#
+# Uma repeticao curta por configuracao, so para conferir que o perfil
+# cpu_max_10ms e aplicado e conferido na VM antes da coleta.
+#
+# Mesmo workload, particao e procedimento da coleta definitiva
+# (config/experimento.yaml); so mudam os fatores. Compara, na mesma sessao da
+# VM, a cota do cpu.max com o periodo padrao de 100 ms e com periodo de 10 ms,
+# nos niveis 4 e 8, com o baseline da sessao como referencia. Pergunta,
+# previsoes e criterio foram registrados antes da coleta em
+# docs/complementar-cota.md.
+# ============================================================================
+
+projeto: "Contencao de CPU em servidor de Cloud Gaming (aceite do teste complementar)"
+versao_desenho: 3
+
+# ---------------------------------------------------------------------------
+# Fatores. O produto cartesiano dos niveis, menos as combinacoes excluidas,
+# define as configuracoes comparadas.
+# ---------------------------------------------------------------------------
+fatores:
+
+  # Mesmos niveis da coleta definitiva, menos o 2, em que a cota nao tinha
+  # perda a recuperar.
+  contencao: [0, 4, 8]
+
+  # cpu_max: periodo padrao de 100 ms, igual ao da coleta definitiva.
+  # cpu_max_10ms: a mesma cota de 200%, com periodo de 10 ms.
+  mitigacao: [nenhuma, cpu_max, cpu_max_10ms]
+
+# O nivel 0 so existe como baseline; nos niveis 4 e 8 so entram as duas cotas.
+# A comparacao principal e entre as duas cotas, na mesma sessao.
+excluir:
+  - contencao: 0
+    mitigacao: [cpu_max, cpu_max_10ms]
+  - contencao: [4, 8]
+    mitigacao: nenhuma
+
+# ---------------------------------------------------------------------------
+# Repeticoes e aleatorizacao
+#
+# A ordem de execucao e sorteada com semente fixa. Sem isso, executar todas as
+# repeticoes de uma configuracao em sequencia confundiria o efeito do
+# tratamento com a deriva termica da maquina, que aquece ao longo da rodada.
+# A semente fixa mantem a ordem reproduzivel.
+# ---------------------------------------------------------------------------
+repeticoes: 1
+aleatorizar: true
+semente: 20262
+
+# ---------------------------------------------------------------------------
+# Recursos: a fatia de maquina sob estudo
+#
+# A particao e uma variavel de CONTROLE, nao uma mitigacao. Todas as
+# configuracoes, inclusive a sem mitigacao, ficam confinadas a ela. Sem isso,
+# "8 processos concorrentes" em uma maquina de 16 CPUs seria uma loteria: o
+# escalonador espalharia a carga e o servidor poderia nem sentir a disputa.
+# Com a particao fixa, o nivel de contencao vira um fator controlado.
+#
+# "auto:N" escolhe N nucleos FISICOS de alto desempenho, um irmao logico por
+# nucleo. Isso remove dois confundidores desta maquina de uma vez: a mistura
+# de P-cores e E-cores, cujas capacidades diferem, e a contencao entre irmaos
+# SMT, que mediria compartilhamento de unidades de execucao em vez de disputa
+# de escalonador.
+# ---------------------------------------------------------------------------
+recursos:
+  particao_cpus: "0,1,2,3"
+  cpus_servidor: "0,1"
+  cpus_carga_isolada: "2,3"
+  cpus_instrumentacao: "4,5"
+
+# ---------------------------------------------------------------------------
+# Workload: o servidor de Cloud Gaming
+# ---------------------------------------------------------------------------
+workload:
+  fps: 60                 # taxa de quadros alvo
+  trabalho_ms: 10.0       # custo de CPU por quadro, 60% do periodo de 16,7 ms
+  fracao_render: 0.6      # divisao entre renderizacao e codificacao
+  buffer_kib: 4096        # conjunto de trabalho da renderizacao
+  # Iteracoes fixas desde o 4o Entregavel. A calibracao por rodada produziu
+  # pares diferentes entre rodadas (32/4 e 32/3), e cada iteracao de
+  # codificacao vale cerca de 0,9 ms; com o par fixo, rodadas de dias
+  # diferentes executam exatamente o mesmo trabalho por quadro. 32/4 e o par
+  # calibrado sem carga no piloto valido (20261019-020425), cerca de 9,5 ms.
+  iteracoes_render: 32
+  iteracoes_encode: 4
+  duracao_s: 20           # janela de medicao por repeticao
+  aquecimento_s: 5        # descartado na analise
+  udp: true               # envia um pacote por quadro para o cgclient
+  porta: 9000
+
+# ---------------------------------------------------------------------------
+# Carga concorrente: o vizinho barulhento
+# ---------------------------------------------------------------------------
+carga:
+  tipo: cpu               # cpu | memoria | io | mista
+  motor: auto             # auto | stress-ng | laco
+
+# ---------------------------------------------------------------------------
+# Coleta
+# ---------------------------------------------------------------------------
+coleta:
+  intervalo_s: 0.2        # periodo de amostragem do sistema e do processo
+  perf: false             # contadores de hardware; exige perf_event_paranoid < 2
+
+# ---------------------------------------------------------------------------
+# Procedimento de execucao
+# ---------------------------------------------------------------------------
+execucao:
+  resfriamento_s: 5       # pausa entre repeticoes, para a temperatura cair
+  temperatura_maxima_c: 96  # acima disso a repeticao espera antes de comecar
+  espera_maxima_s: 180    # limite da espera por resfriamento
+  tentativas: 2           # repeticoes de uma execucao que falhou
