@@ -1,0 +1,54 @@
+
+== Rodada 20261208-011521__aceite-e5__gcb9d72b__c62a0010b
+2026-12-08T01:15:21-03:00 [info ] projeto        : Contencao de CPU em servidor de Cloud Gaming (aceite do teste complementar) (desenho v3)
+2026-12-08T01:15:21-03:00 [info ] configuracao   : config/complementar-cota-aceite.yaml
+2026-12-08T01:15:21-03:00 [info ] particao       : CPUs 0,1,2,3
+2026-12-08T01:15:21-03:00 [info ] servidor       : CPUs 0,1
+2026-12-08T01:15:21-03:00 [info ] carga isolada  : CPUs 2,3
+2026-12-08T01:15:21-03:00 [info ] instrumentacao : CPUs 4,5
+2026-12-08T01:15:21-03:00 [info ] workload       : 60 fps, 10.0 ms de trabalho, 20s + 5s de aquecimento
+2026-12-08T01:15:22-03:00 [info ] subindo 8 worker(s) de carga tipo=cpu motor=stress-ng perfil=cpu_max_10ms
+2026-12-08T01:15:23-03:00 [info ] carga concorrente ativa em grupo unico com 8 worker(s)
+2026-12-08T01:15:23-03:00 [info ] conferencia: pid 1582 (carga) afinidade=0-3;cpu.max=20000 10000
+2026-12-08T01:15:23-03:00 [info ] [1] contencao-8__mitigacao-cpu_max_10ms rep1  taskset -c 0,1,2,3
+2026-12-08T01:15:23-03:00 [info ] conferencia: pid 1728 (servidor) afinidade=0-3
+2026-12-08T01:15:23-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261208-011521__aceite-e5__gcb9d72b__c62a0010b/contencao-8__mitigacao-cpu_max_10ms/rep1 pid=1728 cgroup=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1582-i4544.scope
+2026-12-08T01:15:48-03:00 [info ] amostrador encerrado (119 amostras de sistema)
+2026-12-08T01:15:48-03:00 [info ] carga concorrente encerrada
+2026-12-08T01:15:53-03:00 [info ] subindo 4 worker(s) de carga tipo=cpu motor=stress-ng perfil=cpu_max_10ms
+2026-12-08T01:15:54-03:00 [info ] carga concorrente ativa em grupo unico com 4 worker(s)
+2026-12-08T01:15:54-03:00 [info ] conferencia: pid 2580 (carga) afinidade=0-3;cpu.max=20000 10000
+2026-12-08T01:15:54-03:00 [info ] [2] contencao-4__mitigacao-cpu_max_10ms rep1  taskset -c 0,1,2,3
+2026-12-08T01:15:54-03:00 [info ] conferencia: pid 2643 (servidor) afinidade=0-3
+2026-12-08T01:15:54-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261208-011521__aceite-e5__gcb9d72b__c62a0010b/contencao-4__mitigacao-cpu_max_10ms/rep1 pid=2643 cgroup=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p2580-i13121.scope
+2026-12-08T01:16:19-03:00 [info ] amostrador encerrado (120 amostras de sistema)
+2026-12-08T01:16:19-03:00 [info ] carga concorrente encerrada
+2026-12-08T01:16:25-03:00 [info ] [3] contencao-0__mitigacao-nenhuma rep1  taskset -c 0,1,2,3
+2026-12-08T01:16:25-03:00 [info ] conferencia: pid 3513 (servidor) afinidade=0-3
+2026-12-08T01:16:25-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261208-011521__aceite-e5__gcb9d72b__c62a0010b/contencao-0__mitigacao-nenhuma/rep1 pid=3513
+2026-12-08T01:16:50-03:00 [info ] amostrador encerrado (120 amostras de sistema)
+2026-12-08T01:16:55-03:00 [info ] subindo 4 worker(s) de carga tipo=cpu motor=stress-ng perfil=cpu_max
+2026-12-08T01:16:55-03:00 [info ] carga concorrente ativa em grupo unico com 4 worker(s)
+2026-12-08T01:16:56-03:00 [info ] conferencia: pid 4231 (carga) afinidade=0-3;cpu.max=200000 100000
+2026-12-08T01:16:56-03:00 [info ] [4] contencao-4__mitigacao-cpu_max rep1  taskset -c 0,1,2,3
+2026-12-08T01:16:56-03:00 [info ] conferencia: pid 4294 (servidor) afinidade=0-3
+2026-12-08T01:16:56-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261208-011521__aceite-e5__gcb9d72b__c62a0010b/contencao-4__mitigacao-cpu_max/rep1 pid=4294 cgroup=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p4231-i5780.scope
+2026-12-08T01:17:21-03:00 [info ] amostrador encerrado (120 amostras de sistema)
+2026-12-08T01:17:21-03:00 [info ] carga concorrente encerrada
+2026-12-08T01:17:26-03:00 [info ] subindo 8 worker(s) de carga tipo=cpu motor=stress-ng perfil=cpu_max
+2026-12-08T01:17:27-03:00 [info ] carga concorrente ativa em grupo unico com 8 worker(s)
+2026-12-08T01:17:27-03:00 [info ] conferencia: pid 5185 (carga) afinidade=0-3;cpu.max=200000 100000
+2026-12-08T01:17:27-03:00 [info ] [5] contencao-8__mitigacao-cpu_max rep1  taskset -c 0,1,2,3
+2026-12-08T01:17:27-03:00 [info ] conferencia: pid 5256 (servidor) afinidade=0-3
+2026-12-08T01:17:27-03:00 [info ] amostrador ativo: intervalo=0.2s destino=/home/so/projeto-so/data/raw/20261208-011521__aceite-e5__gcb9d72b__c62a0010b/contencao-8__mitigacao-cpu_max/rep1 pid=5256 cgroup=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p5185-i14426.scope
+2026-12-08T01:17:52-03:00 [info ] amostrador encerrado (120 amostras de sistema)
+2026-12-08T01:17:52-03:00 [info ] carga concorrente encerrada
+
+== Rodada concluida
+2026-12-08T01:17:52-03:00 [info ] execucoes no plano : 5
+2026-12-08T01:17:52-03:00 [info ] executadas         : 5
+2026-12-08T01:17:52-03:00 [info ] tempo total        : 2m30s
+2026-12-08T01:17:52-03:00 [info ] dados em /home/so/projeto-so/data/raw/20261208-011521__aceite-e5__gcb9d72b__c62a0010b
+2026-12-08T01:17:52-03:00 [aviso] o ambiente mudou durante a rodada; compare os manifestos:
+2026-12-08T01:17:52-03:00 [aviso]   diff <(jq -S . '/home/so/projeto-so/data/raw/20261208-011521__aceite-e5__gcb9d72b__c62a0010b/manifesto-inicial.json') <(jq -S . '/home/so/projeto-so/data/raw/20261208-011521__aceite-e5__gcb9d72b__c62a0010b/manifesto-final.json')
+2026-12-08T01:17:52-03:00 [info ] analise: make analisar
