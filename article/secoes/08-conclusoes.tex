@@ -4,10 +4,7 @@
 \textbf{RQ1.} A contenção de CPU não degrada a latência de forma gradual:
 enquanto sobra CPU na partição, o servidor não percebe os vizinhos; quando a
 demanda alcança a capacidade, ele passa a dividir a CPU e cada quadro leva
-cerca de $W(k+1)$. Com \NivelSaturado{} processos, o p99 subiu
-\ResHUmQuatroDegPnovnove{}\% e a entrega no prazo caiu de
-\ResZeroNenhumaEntrega{}\% para \ResQuatroNenhumaEntrega{}\%; com
-\NivelSobrecarga{}, o p99 subiu \ResHUmOitoDegPnovnove{}\%. H1 foi sustentada
+cerca de $W(k+1)$. H1 foi sustentada
 pelo critério pré-registrado, mas a desproporção entre p99 e média vem da
 alternância entre regimes de compartilhamento, e não de uma cauda de eventos
 raros.
@@ -19,7 +16,8 @@ ao \textit{baseline}, e o peso devolveu a entrega no prazo e de
 uma espera residual de até uma fatia do escalonador. A cota recuperou de
 \ResRecQuatroCotaEntrega{} a \ResRecOitoCotaEntrega{} da perda na entrega no
 prazo, mas pouco do p99, porque o período de 100~ms deixa a carga disputar a
-CPU no início de cada período; a afinidade sozinha não recuperou nada. H2 foi
+CPU no início de cada período; com 10~ms, as perdas caíram à metade no nível
+\NivelSaturado{}, mas o p99 seguiu acima do prazo. A afinidade sozinha não recuperou nada. H2 foi
 sustentada: o isolamento superou o peso no p99 e na espera, mas por pouco mais
 de 1~ms e sem diferença na entrega no prazo.
 
@@ -33,6 +31,7 @@ controlada à mais realista: (i) substituir o \texttt{stress-ng} por várias
 sessões sintéticas do próprio servidor, medindo cada sessão, a capacidade do
 hospedeiro e a justiça entre sessões; (ii) validar a mitigação mais promissora
 com codificação H.264 real; e (iii) testá-la com um jogo e uma pilha de
-\textit{streaming} reais. Ficam também a cota com período comparável ao prazo,
-pesos menos extremos, a política \texttt{SCHED\_DEADLINE}, voltada a tarefas
-periódicas \cite{kernel-deadline}, e cargas intensivas em memória e E/S.
+\textit{streaming} reais. Ficam também a cota com fatias menores do controle
+de banda, pesos menos extremos, a política \texttt{SCHED\_DEADLINE}, voltada a
+tarefas periódicas \cite{kernel-deadline}, e cargas intensivas em memória e
+E/S.

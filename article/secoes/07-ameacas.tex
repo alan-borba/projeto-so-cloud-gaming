@@ -20,6 +20,13 @@ o relógio VirtualSync ficou no máximo \ResHospVsMaxMs{}~ms atrás em
 grandes o bastante para atrasar o despertar ou alterar a CPU por quadro;
 efeitos menores se confundiriam com a variação entre repetições.
 
+\textbf{Sessão do teste complementar.} O teste da cota com período curto rodou
+quase um mês depois da coleta definitiva, com o hospedeiro no kernel
+\CompKernelHospedeiro{}; por isso as duas cotas se intercalaram na mesma
+sessão, cujo \textit{baseline} e cota de 100~ms diferiram da coleta definitiva
+em até \CompSessaoPnovnoveMaxDif{}~ms no p99, sem significância. Só a CPU por
+quadro do \textit{baseline} mudou, \CompSessaoZeroBaseCpuquadroDif{}~ms a mais.
+
 \textbf{SMT e uso do hospedeiro.} O processo da VM foi restrito a um irmão SMT
 de cada núcleo de desempenho, com o SMT ligado; na validação, carga nos irmãos
 aumentou a CPU consumida por quadro. Durante a coleta, a ocupação média dos
@@ -50,9 +57,10 @@ outras sessões de jogo, que dormem entre quadros, disputariam a CPU de outra
 forma e poderiam produzir outro padrão de degradação.
 
 \textbf{Parâmetros dos perfis.} Cada mecanismo foi avaliado em um único ponto:
-cota de 200\% com período de 100~ms, pesos 10\,000 contra 1 e
-\texttt{SCHED\_FIFO} com prioridade 20. Pesos moderados ou outra combinação de
-cota e período podem levar a outro resultado.
+cota de 200\% (com período de 100~ms e, no teste complementar, também de
+10~ms), pesos 10\,000 contra 1 e \texttt{SCHED\_FIFO} com prioridade 20. Pesos
+moderados, outra cota ou outra fatia do controle de banda podem levar a outro
+resultado.
 
 \subsection{Validade externa}
 

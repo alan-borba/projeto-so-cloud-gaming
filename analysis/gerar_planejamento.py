@@ -115,26 +115,31 @@ def gerar_arquitetura(vm: dict[str, Any], destino: Path) -> Path:
 
     convidado = Rectangle((0.95, 1.0), 8.1, 4.3, facecolor="#fafafa", edgecolor="#4d4d4d")
     ax.add_patch(convidado)
-    ax.text(1.15, 5.02, vm["vm"]["sistema_convidado"], fontsize=9, weight="bold")
+    ax.text(1.15, 5.02, vm["vm"]["sistema_convidado"], fontsize=8, weight="bold")
 
     particao = Rectangle((1.25, 1.45), 5.15, 2.9, facecolor="#fff3d6", edgecolor="#eda100")
     ax.add_patch(particao)
     ax.text(1.45, 4.08, "Partição experimental — vCPUs 0,1,2,3", fontsize=8, weight="bold")
 
-    _caixa(ax, 1.65, 2.55, 1.8, 0.9, "Servidor\nCloud Gaming\nvCPUs 0–3", "#e8f5ee")
-    _caixa(ax, 4.15, 2.55, 1.8, 0.9, "Carga concorrente\nstress-ng\nvCPUs 0–3", "#fde8e8")
-    _caixa(ax, 1.65, 1.65, 4.3, 0.55, "Isolamento: servidor nas vCPUs 0,1; carga nas 2,3",
+    # Larguras e fontes dimensionadas para nenhum texto encostar na borda da caixa.
+    _caixa(ax, 1.45, 2.55, 2.05, 0.9, "Servidor\nCloud Gaming\nvCPUs 0–3", "#e8f5ee",
+           tamanho=7)
+    _caixa(ax, 4.15, 2.55, 2.05, 0.9, "Carga\nconcorrente\n(stress-ng)\nvCPUs 0–3",
+           "#fde8e8", tamanho=7)
+    _caixa(ax, 1.45, 1.65, 4.75, 0.55, "Isolamento: servidor nas vCPUs 0,1; carga nas 2,3",
            "#ffffff", tamanho=7)
 
-    _caixa(ax, 6.9, 3.0, 1.65, 0.85, "Cliente UDP\nrecebe quadros\nfora da partição", "#eee9f8")
-    _caixa(ax, 6.9, 1.65, 1.65, 0.85, "Driver e coletores\nmedem servidor/VM\nvCPUs 4,5", "#eee9f8")
+    _caixa(ax, 6.7, 3.0, 2.1, 0.85, "Cliente UDP\nrecebe os quadros\nvCPUs 4,5", "#eee9f8",
+           tamanho=7)
+    _caixa(ax, 6.7, 1.65, 2.1, 0.85, "Driver e coletores\nmedem servidor e VM\nvCPUs 4,5",
+           "#eee9f8", tamanho=7)
 
     disputa = FancyArrowPatch(
-        (3.45, 3.0), (4.15, 3.0), arrowstyle="<->", mutation_scale=10,
+        (3.5, 3.0), (4.15, 3.0), arrowstyle="<->", mutation_scale=10,
         color="#52514e", linewidth=1.0,
     )
     ax.add_patch(disputa)
-    ax.text(3.8, 3.18, "disputa", fontsize=7, ha="center", color="#52514e")
+    ax.text(3.825, 3.12, "disputa", fontsize=5.5, ha="center", color="#52514e")
 
     ax.text(
         0.5,
@@ -145,7 +150,7 @@ def gerar_arquitetura(vm: dict[str, Any], destino: Path) -> Path:
         color="#52514e",
     )
     destino.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(destino, format="pdf", bbox_inches="tight")
+    fig.savefig(destino, format="pdf", bbox_inches="tight", metadata={"CreationDate": None})
     fig.savefig(destino.with_suffix(".png"), format="png", dpi=180, bbox_inches="tight")
     plt.close(fig)
     return destino

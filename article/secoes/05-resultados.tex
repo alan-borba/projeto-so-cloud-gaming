@@ -141,3 +141,37 @@ No nível \NivelSaturado{}, a posição mais atingida concentrou em média
 \ResFaseQuatroMaior{}\% das perdas de cada repetição, e as duas mais atingidas,
 \ResFaseQuatroDuasMaiores{}\%; no nível \NivelSobrecarga{},
 \ResFaseOitoMaior{}\% e \ResFaseOitoDuasMaiores{}\%.
+
+\subsection{Cota com período curto}
+\label{sec:resultados-complementar}
+
+O teste complementar (Seção~\ref{sec:complementar-metodo}) teve
+\CompExecucoesOk{} de \CompExecucoes{} execuções válidas, nenhuma sinalizada,
+e reproduziu a coleta definitiva no \textit{baseline} e na cota de 100~ms
+(Seção~\ref{sec:ameacas}).
+
+\input{tabelas/complementar-cota}
+
+No nível \NivelSaturado{} (Tabela~\ref{tab:complementar-cota}), o período de
+10~ms reduziu o p99 de
+\CompQuatroCemPnovnove{} para \CompQuatroDezPnovnove{}~ms
+($\delta$~=~\CompQuatroPnovnoveDelta{}; $p_H$~\CompQuatroPnovnovePholm{}) e os
+prazos perdidos de \CompQuatroCemPerdidos{}\% para \CompQuatroDezPerdidos{}\%;
+a entrega no prazo subiu de \CompQuatroCemEntrega{}\% para
+\CompQuatroDezEntrega{}\% ($\delta$~=~\CompQuatroEntregaDelta{};
+$p_H$~\CompQuatroEntregaPholm{}). O p99, porém, seguiu acima do prazo, e a
+entrega, abaixo de 99\%: a previsão (a) não se sustentou. A (b) também não,
+pois o p99 caiu e a espera na fila por quadro, de \CompQuatroDezEspera{}~ms,
+ficou longe de $W$~=~\CompW{}~ms; o resultado é parcial. No nível \NivelSobrecarga{}, os dois períodos não diferiram no p99
+($\delta$~=~\CompOitoPnovnoveDelta{}) nem na entrega
+($\delta$~=~\CompOitoEntregaDelta{}).
+
+A latência média com 10~ms, de \CompQuatroDezMedia{} e \CompOitoDezMedia{}~ms,
+ficou perto da prevista pelo modelo de divisão justa (\CompPrevQuatro{}~ms no
+nível \NivelSaturado{}; de \CompPrevOitoMin{} a \CompPrevOitoMax{}~ms no
+\NivelSobrecarga{}) e um pouco acima da média com 100~ms: o período curto não
+reduziu a disputa, e sim a distribuiu entre os quadros. No nível
+\NivelSaturado{}, com 100~ms, \CompQuatroCemRapidos{}\% dos quadros saíram tão
+rápido quanto o p99 do \textit{baseline}; com 10~ms, só
+\CompQuatroDezRapidos{}\%, mas menos passaram do prazo.
+

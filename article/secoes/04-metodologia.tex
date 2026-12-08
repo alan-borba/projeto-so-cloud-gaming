@@ -104,20 +104,18 @@ com \ResAceiteExecucoes{} execuções curtas aprovou \ResAceiteAprovados{} de
 \ResAceiteCriterios{} critérios, entre eles trabalho fixo, mitigações
 conferidas, cota estrangulando a carga e latência limitada sob sobrecarga.
 
-Cada configuração teve \NRepeticoes{} repetições de 60~s, após 10~s de
-aquecimento descartados e com 20~s de intervalo, num total de \NExecucoes{}
-execuções em ordem sorteada com semente fixa, para distribuir entre os
-tratamentos a deriva do hospedeiro. O hospedeiro teve o governador fixado em
+As \NExecucoes{} execuções (Tabela~\ref{tab:desenho}) rodaram em ordem
+sorteada com semente fixa, para distribuir entre os tratamentos a deriva do
+hospedeiro. O hospedeiro teve o governador fixado em
 \textit{performance}, o turbo desligado e os serviços periódicos parados, e
 permaneceu na tomada. A VM passou por um porteiro de temporização: o atraso de
 despertar nas quatro CPUs da partição precisava ter p99 abaixo de
 \ResLimiteDespertar{}~ms, e a VM seria religada até isso ocorrer; a sessão da
 coleta foi aprovada na primeira tentativa, com p99 de
-\ResHospPorteiroPNoveNove{}~ms. Em cada execução, o driver iniciou a carga, o
-cliente, o servidor e o amostrador, conferiu a mitigação, mediu, encerrou os
-processos e gravou os metadados. Scripts, desenho e dados brutos estão
-versionados no repositório do grupo, e todos os números deste texto são
-gerados a partir dos dados.
+\ResHospPorteiroPNoveNove{}~ms. Scripts, desenho e dados brutos, inclusive os
+registros de cada quadro, estão versionados em
+\url{https://github.com/alan-borba/projeto-so-cloud-gaming}, e todos os números
+deste texto são gerados a partir deles.
 
 \subsection{Plano de análise}
 
@@ -146,3 +144,18 @@ execuções válidas entram na análise principal, e os testes são repetidos se
 sinalizadas. A aleatorização, os manifestos e o registro da configuração
 reduzem o risco de atribuir ao tratamento uma mudança do ambiente
 \cite{mytkowicz2009producing}.
+
+\subsection{Teste complementar da cota}
+\label{sec:complementar-metodo}
+
+Para testar a explicação dada ao comportamento da cota (Seção~\ref{sec:discussao}),
+um teste complementar repetiu a cota de 200\% com período de 100 e de 10~ms,
+menos que o prazo, nos níveis \NivelSaturado{} e \NivelSobrecarga{}, mais o
+\textit{baseline}: \CompExecucoes{} execuções sorteadas, \CompRepeticoes{} por
+configuração, com o procedimento da coleta definitiva. Duas previsões foram
+registradas antes da coleta: (a) pelo modelo de divisão justa, com 10~ms o p99
+ficaria abaixo do prazo no nível \NivelSaturado{}, com entrega de pelo menos
+99\%; (b) como a cota chega a cada CPU em fatias de \CompFatiaMs{}~ms
+\cite{kernel-bwc}, a carga seguiria dividindo a CPU do servidor. As quatro
+comparações entre as cotas (p99 e entrega, nos dois níveis) formam uma família
+de Holm.

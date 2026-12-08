@@ -10,4 +10,5 @@ recebem um quadro no prazo; o aumento segue um modelo simples de divisão justa
 da CPU. Isolamento de CPU e prioridade de tempo real restauram o
 \textit{baseline}; o peso proporcional restaura a entrega no prazo, com espera
 residual de até uma fatia do escalonador; a cota do \texttt{cpu.max} recupera
-só parte da perda, e a afinidade sozinha não recupera nada.
+só parte da perda, mesmo com período menor que o prazo, e a afinidade sozinha
+não recupera nada.

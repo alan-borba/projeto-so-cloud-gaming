@@ -14,12 +14,8 @@ o descarte do período seguinte reduz pela metade os quadros produzidos. No
 nível \NivelControle{}, sobra CPU, e o balanceador espalha os processos pelas
 CPUs livres.
 
-Os dados sustentam cada elo dessa cadeia. A espera na fila sobe de
-\ResZeroNenhumaEspera{} para \ResQuatroNenhumaEspera{}~ms por quadro, com
-\ResQuatroNenhumaPreempcoes{} preempções involuntárias por quadro; a latência
-média chega a \ResQuatroNenhumaMedia{}~ms; e a entrega no prazo cai de
-\ResZeroNenhumaEntrega{}\% para \ResQuatroNenhumaEntrega{}\%. Em todas as
-execuções, a latência média é a CPU por quadro mais a espera
+Os dados da Seção~\ref{sec:resultados} sustentam cada elo dessa cadeia. Em
+todas as execuções, a latência média é a CPU por quadro mais a espera
 (Figura~\ref{fig:resultados-mecanismo}a): a contenção não torna o quadro mais
 caro, só o faz esperar. Como a espera atinge todo quadro, a distribuição
 inteira se desloca, e média e p99 sobem quase na mesma proporção.
@@ -45,7 +41,8 @@ desproporção vem da alternância entre dois regimes de compartilhamento.
 As mitigações eficazes tiram os competidores da fila do servidor ou dão a ele
 precedência sobre eles; as ineficazes não alteram a composição da fila. Nenhuma
 cria capacidade: acima dela, proteger o servidor transfere a perda para a
-carga.
+carga, e, com várias sessões de jogo no hospedeiro, proteger uma penalizaria
+as outras; a saída passa a ser admitir menos sessões ou reduzir a qualidade.
 
 \textbf{Isolamento.} Com conjuntos disjuntos, a carga nunca entra na fila das
 CPUs do servidor, a espera cai a praticamente zero e a latência volta ao
@@ -87,19 +84,18 @@ comparação com o isolamento separa os dois efeitos: o problema não era o
 servidor migrar, e sim dividir a CPU.
 
 \textbf{Cota.} O \texttt{cpu.max} limita o consumo médio da carga a duas CPUs
-por período de 100~ms, mas não o consumo instantâneo
-\cite{turner2010cpu,ugedal2022mitigating}. Com quatro CPUs disponíveis, o grupo
-gasta a cota usando a partição inteira no começo de cada período e só então é
-estrangulado; nesse trecho, o servidor divide a CPU e perde prazos, e depois
-executa sozinho. A concentração das perdas em poucas posições do período
-confirma essa explicação, e os quadros desse trecho bastam para manter o p99
-acima do prazo. A cota serve para limitar o consumo de um vizinho, não para
-proteger a latência de quadro, a menos que o período seja comparável ao
-prazo.
-
-Com várias sessões de jogo no mesmo hospedeiro, proteger uma por prioridade ou
-peso penalizaria as outras; acima da capacidade, a solução passa a ser admitir
-menos sessões ou reduzir a qualidade (Seção~\ref{sec:conclusoes}).
+por período, mas não o consumo instantâneo
+\cite{turner2010cpu,ugedal2022mitigating}. Com o período padrão de 100~ms, o
+grupo gasta a cota usando a partição inteira no começo de cada período e só
+então é estrangulado; nesse trecho, o servidor divide a CPU e perde prazos,
+como mostra a concentração das perdas no período. Com
+10~ms, a disputa se distribuiu entre os quadros, mas não sumiu. Uma explicação
+compatível é a entrega da cota em fatias de \CompFatiaMs{}~ms por CPU
+\cite{kernel-bwc}: na CPU do servidor, a carga roda à metade da velocidade, e
+uma fatia pode durar o período inteiro; alguns quadros ainda dividem a CPU
+quase do começo ao fim (espera p99 de \CompQuatroDezEsperapnovnove{}~ms, perto
+de $W$), mecanismo que o teste não isolou. A cota limita o consumo de um
+vizinho, mas não protege a latência de quadro.
 
 \subsection{Um efeito da virtualização}
 

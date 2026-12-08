@@ -8,5 +8,5 @@ load, the p99 frame latency nearly doubles, and almost no period receives an
 on-time frame; the increase follows a simple fair-share model. CPU isolation
 and real-time priority restore the baseline; proportional weights restore
 on-time delivery, with a residual wait of up to one scheduler slice; the
-\texttt{cpu.max} quota recovers only part of the loss, and CPU affinity alone
-recovers nothing.
+\texttt{cpu.max} quota recovers only part of the loss, even with a period
+shorter than the deadline, and CPU affinity alone recovers nothing.
