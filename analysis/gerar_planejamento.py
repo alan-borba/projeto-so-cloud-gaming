@@ -16,6 +16,7 @@ sys.path.insert(0, str(RAIZ / "analysis" / "src"))
 sys.path.insert(0, str(RAIZ))
 
 from analise import estilo, tabelas  # noqa: E402
+
 from scripts.lib.expandir_plano import estimar_duracao, montar_plano  # noqa: E402
 
 

@@ -45,7 +45,10 @@ MARCADORES = ["o", "s", "^", "D", "v", "P", "X", "*"]
 
 # Ordem fixa das mitigações. A cor segue a entidade, nunca a posição no gráfico:
 # filtrar configurações não pode repintar as que sobraram.
-ORDEM_MITIGACAO = ["nenhuma", "afinidade", "isolamento", "cpu_max", "cpu_weight", "prioridade"]
+# cpu_max_10ms (teste complementar do 5o Entregavel) fica no fim, para nao
+# mudar a ordem nem as cores das mitigacoes da coleta definitiva.
+ORDEM_MITIGACAO = ["nenhuma", "afinidade", "isolamento", "cpu_max", "cpu_weight", "prioridade",
+                   "cpu_max_10ms"]
 
 ROTULO_MITIGACAO = {
     "nenhuma": "sem mitigação",
@@ -54,6 +57,7 @@ ROTULO_MITIGACAO = {
     "cpu_max": "cota (cpu.max)",
     "cpu_weight": "peso (cpu.weight)",
     "prioridade": "prioridade (nice/RT)",
+    "cpu_max_10ms": "cota de 10 ms (cpu.max)",
 }
 
 

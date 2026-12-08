@@ -40,11 +40,15 @@ from analise import estilo  # noqa: E402
 from analise import inferencia as inf  # noqa: E402
 from analise.resumo_execucao import (  # noqa: E402
     LIMITE_DESPERTAR_P99_MS,
-    ORDEM_MITIGACAO,
     TOLERANCIA_CPU_QUADRO,
     carregar_execucoes,
     marcar_sentinela,
 )
+from analise.resumo_execucao import ORDEM_MITIGACAO as ORDEM_TODAS  # noqa: E402
+
+# Só as seis mitigações do desenho da coleta definitiva; a cota de 10 ms do
+# teste complementar tem gerador próprio (analysis/gerar_complementar.py).
+ORDEM_MITIGACAO = [m for m in ORDEM_TODAS if m != "cpu_max_10ms"]
 
 NIVEIS = (0, 2, 4, 8)
 NOME_NIVEL = {0: "Zero", 2: "Dois", 4: "Quatro", 8: "Oito"}
@@ -324,7 +328,9 @@ def tabela_testes(testes: pd.DataFrame, rec: pd.DataFrame, destino: Path) -> Non
 def _salvar(fig, nome: str, artigo: Path) -> None:
     (artigo / "figuras").mkdir(parents=True, exist_ok=True)
     (RAIZ / "analysis" / "figuras").mkdir(parents=True, exist_ok=True)
-    fig.savefig(artigo / "figuras" / f"{nome}.pdf", format="pdf")
+    # Sem data de criação no PDF: a mesma análise gera o mesmo arquivo, byte a byte.
+    fig.savefig(artigo / "figuras" / f"{nome}.pdf", format="pdf",
+                metadata={"CreationDate": None})
     fig.savefig(RAIZ / "analysis" / "figuras" / f"{nome}.png", format="png")
     plt.close(fig)
 

@@ -95,7 +95,7 @@ fi
 detectar_capacidades
 mitig_ok=(); mitig_nao=()
 [[ "$CAP_TASKSET"    == sim ]] && mitig_ok+=(afinidade isolamento) || mitig_nao+=(afinidade isolamento)
-[[ "$CAP_CPU_QUOTA"  == sim ]] && mitig_ok+=(cpu_max)    || mitig_nao+=(cpu_max)
+[[ "$CAP_CPU_QUOTA"  == sim ]] && mitig_ok+=(cpu_max cpu_max_10ms) || mitig_nao+=(cpu_max cpu_max_10ms)
 [[ "$CAP_CPU_WEIGHT" == sim ]] && mitig_ok+=(cpu_weight) || mitig_nao+=(cpu_weight)
 if (( ${#mitig_nao[@]} )); then
   erro "mecanismos de mitigacao" "indisponiveis: ${mitig_nao[*]}"

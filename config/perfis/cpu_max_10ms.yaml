@@ -1,0 +1,11 @@
+# Mesma cota do perfil cpu_max (200% para a carga inteira), com periodo de
+# 10 ms em vez dos 100 ms padrao do cgroup v2. Perfil do teste complementar do
+# 5o Entregavel (docs/complementar-cota.md): verifica se, com um periodo
+# menor que o prazo do quadro, a cota passa a proteger a latencia do servidor.
+descricao: "Carga concorrente limitada por cota de CPU com periodo de 10 ms"
+mecanismo: "cgroup v2 cpu.max (periodo de 10 ms)"
+# Percentual de uma CPU, como no perfil cpu_max.
+COTA_CARGA_PCT: 200
+# Periodo da cota em milissegundos (systemd CPUQuotaPeriodSec). Sem esta
+# chave, vale o padrao do kernel, 100 ms.
+PERIODO_COTA_MS: 10

@@ -33,7 +33,10 @@ import pandas as pd
 
 from .carregar import ler_csv_com_cabecalho
 
-ORDEM_MITIGACAO = ["nenhuma", "afinidade", "isolamento", "cpu_max", "cpu_weight", "prioridade"]
+# cpu_max_10ms (teste complementar do 5o Entregavel) fica no fim, para nao
+# mudar a ordem nem as cores das mitigacoes da coleta definitiva.
+ORDEM_MITIGACAO = ["nenhuma", "afinidade", "isolamento", "cpu_max", "cpu_weight", "prioridade",
+                   "cpu_max_10ms"]
 
 # Sentinela de interferência do hospedeiro, fixado antes da coleta definitiva.
 LIMITE_DESPERTAR_P99_MS = 2.0

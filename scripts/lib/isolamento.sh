@@ -9,6 +9,7 @@
 #   afinidade    -> sched_setaffinity via taskset
 #   isolamento   -> conjuntos de CPU disjuntos para servidor e carga
 #   cpu_max      -> cgroup v2 cpu.max (cota absoluta de banda de CPU)
+#   cpu_max_10ms -> a mesma cota, com periodo de 10 ms
 #   cpu_weight   -> cgroup v2 cpu.weight (peso relativo no CFS/EEVDF)
 #   prioridade   -> nice, e chrt SCHED_FIFO quando ha permissao
 #
@@ -74,7 +75,8 @@ relatar_capacidades() {
 # montar_lancador PAPEL PERFIL
 #
 # PAPEL  : servidor | carga
-# PERFIL : nenhuma | afinidade | isolamento | cpu_max | cpu_weight | prioridade
+# PERFIL : nenhuma | afinidade | isolamento | cpu_max | cpu_max_10ms | cpu_weight
+#          | prioridade
 #
 # Le do ambiente:
 #   CPUS_PARTICAO    conjunto de CPUs dedicado ao experimento inteiro
@@ -140,15 +142,21 @@ montar_lancador() {
       fi
       ;;
 
-    cpu_max)
+    cpu_max|cpu_max_10ms)
       # Cota absoluta de banda de CPU para a carga. O escalonador estrangula a
       # carga ao fim de cada periodo, o que aparece em cpu.stat como
       # nr_throttled e throttled_usec. O servidor segue sem restricao.
+      # PERIODO_COTA_MS, quando o perfil define, troca o periodo padrao de
+      # 100 ms (perfil cpu_max_10ms, teste complementar do 5o Entregavel).
       if [[ "$papel" == "carga" ]]; then
-        [[ "$CAP_CPU_QUOTA" == "sim" ]] || morrer "perfil cpu_max exige o controlador cpu delegado"
+        [[ "$CAP_CPU_QUOTA" == "sim" ]] || morrer "perfil $perfil exige o controlador cpu delegado"
         _exigir_var COTA_CARGA_PCT "$perfil"
         cgroup_parte=(systemd-run --user --scope --quiet --collect "${sem_expansao[@]}"
-                      -p "CPUQuota=${COTA_CARGA_PCT}%" --)
+                      -p "CPUQuota=${COTA_CARGA_PCT}%")
+        if [[ -n "${PERIODO_COTA_MS:-}" ]]; then
+          cgroup_parte+=(-p "CPUQuotaPeriodSec=${PERIODO_COTA_MS}ms")
+        fi
+        cgroup_parte+=(--)
       fi
       ;;
 
@@ -279,7 +287,7 @@ conferir_mitigacao() {
   case "$perfil" in
     nenhuma|afinidade|isolamento)
       ;;
-    cpu_max)
+    cpu_max|cpu_max_10ms)
       if [[ "$papel" == "carga" ]]; then
         cg="$(cgroup_de_pid "$pid")" || { log_erro "conferencia: cgroup da carga indisponivel"; return 1; }
         read -r quota periodo < "$cg/cpu.max" || return 1
@@ -288,6 +296,9 @@ conferir_mitigacao() {
         pct=$(( quota * 100 / periodo ))
         [[ "$pct" -eq "$COTA_CARGA_PCT" ]] || {
           log_erro "conferencia: cpu.max=${pct}%, esperado=${COTA_CARGA_PCT}%"; return 1; }
+        # O periodo tambem e conferido: sem PERIODO_COTA_MS, o padrao de 100 ms.
+        [[ "$periodo" -eq $(( ${PERIODO_COTA_MS:-100} * 1000 )) ]] || {
+          log_erro "conferencia: periodo do cpu.max=${periodo} us, esperado=$(( ${PERIODO_COTA_MS:-100} * 1000 )) us"; return 1; }
         CONFERENCIA_VALOR+=";cpu.max=$quota $periodo"
       fi
       ;;

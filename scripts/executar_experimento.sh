@@ -288,7 +288,7 @@ carregar_perfil() {
   # estaria sem valor aqui.
   local arq="$DIR_CONFIG/perfis/$perfil.yaml"
   local linha chave valor
-  unset COTA_CARGA_PCT PESO_SERVIDOR PESO_CARGA NICE_CARGA NICE_SERVIDOR PRIO_RT_SERVIDOR
+  unset COTA_CARGA_PCT PERIODO_COTA_MS PESO_SERVIDOR PESO_CARGA NICE_CARGA NICE_SERVIDOR PRIO_RT_SERVIDOR
   [[ -f "$arq" ]] || morrer "perfil sem arquivo de parametros: $arq"
   while IFS= read -r linha; do
     [[ "$linha" =~ ^[[:space:]]*# ]] && continue
@@ -383,7 +383,7 @@ executar_uma() {
       echo "$ordem,$config_id,$repeticao,$contencao,$mitigacao,$estado,0,0,0,$temp_ini,$temp_ini,$observacao" >> "$RESUMO"
       return 1
     }
-    if [[ "$mitigacao" == "cpu_max" || "$mitigacao" == "cpu_weight" ]]; then
+    if [[ "$mitigacao" == "cpu_max" || "$mitigacao" == "cpu_max_10ms" || "$mitigacao" == "cpu_weight" ]]; then
       aguardar_escopo_proprio "$pid_carga" || true
       cg_carga="$(cgroup_de_pid "$pid_carga" 2>/dev/null || true)"
     fi
@@ -518,7 +518,8 @@ executar_uma() {
     --arg duracao "$(duracao_humana "$t_ini" "$t_fim")" \
     --argjson temp_inicial "$temp_ini" --argjson temp_final "$temp_fim" \
     --argjson quadros "$quadros" --arg prazos_perdidos_pct "$perdidos_pct" \
-    --arg perfil_cota "${COTA_CARGA_PCT:-}" --arg perfil_peso_srv "${PESO_SERVIDOR:-}" \
+    --arg perfil_cota "${COTA_CARGA_PCT:-}" --arg perfil_periodo "${PERIODO_COTA_MS:-}" \
+    --arg perfil_peso_srv "${PESO_SERVIDOR:-}" \
     --arg perfil_peso_carga "${PESO_CARGA:-}" --arg observacao "$observacao" \
     --arg conf_servidor "$conferencia_servidor" --arg conf_carga "$conferencia_carga" \
     --argjson iter_render "$ITER_RENDER" --argjson iter_encode "$ITER_ENCODE" \
@@ -528,7 +529,7 @@ executar_uma() {
       lancador:$lancador,
       calibracao:{iteracoes_render:$iter_render, iteracoes_encode:$iter_encode},
       mitigacao_conferida:{servidor:$conf_servidor, carga:$conf_carga},
-      perfil:{cota_carga_pct:$perfil_cota, peso_servidor:$perfil_peso_srv, peso_carga:$perfil_peso_carga},
+      perfil:{cota_carga_pct:$perfil_cota, periodo_cota_ms:$perfil_periodo, peso_servidor:$perfil_peso_srv, peso_carga:$perfil_peso_carga},
       resultado:{estado:$estado, duracao:$duracao, quadros:$quadros,
                  prazos_perdidos_pct:$prazos_perdidos_pct,
                  temperatura_inicial_c:$temp_inicial, temperatura_final_c:$temp_final,
