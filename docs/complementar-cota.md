@@ -89,3 +89,25 @@ convidado é registrado antes da coleta.
 
 O sentinela de interferência do hospedeiro e o porteiro de temporização são os
 mesmos da coleta definitiva.
+
+## Resultado (acrescentado depois da coleta, em 08/12/2026)
+
+Esta seção foi escrita depois da coleta. O texto acima ficou como foi
+registrado no commit anterior a ela.
+
+A rodada `20261208-011949__complementar-cota__gcb9d72b__c71d64132` teve 50 de 50
+execuções válidas, nenhuma sinalizada pelo sentinela; o porteiro aprovou a
+sessão na primeira tentativa. Pelo critério acima, o veredito é **parcial**
+(`data/processed/<RUN>/veredito.txt`):
+
+- no nível 4, o período de 10 ms reduziu o p99 e os prazos perdidos em relação
+  ao de 100 ms, com efeito grande e p de Holm abaixo de 0,05, mas o p99 ficou
+  acima do prazo e a entrega no prazo abaixo de 99%, então (a) não se sustenta;
+- o p99 caiu e a espera na fila por quadro ficou longe de W, então (b) também
+  não se sustenta;
+- no nível 8, os dois períodos não diferiram;
+- a latência média com 10 ms ficou perto da prevista por (a), mas a disputa se
+  distribuiu entre os quadros em vez de sumir.
+
+Os números estão em `article/tabelas/complementar-macros.tex` e nos CSVs de
+`data/processed/<RUN>/`; a interpretação, na Seção 6.2 do artigo.

@@ -1,0 +1,134 @@
+{
+  "meta": {
+    "gerado_em": "2026-12-08T01:17:52-03:00",
+    "host": "projeto-so-fedora43",
+    "usuario": "so",
+    "rotulo": "final",
+    "run_id": "20261208-011521__aceite-e5__gcb9d72b__c62a0010b",
+    "git": {
+      "commit": "cb9d72b",
+      "arvore_suja": true
+    }
+  },
+  "sistema": {
+    "distro": "Fedora Linux 43 (Cloud Edition)",
+    "kernel": "7.2.11-100.fc43.x86_64",
+    "glibc": "2.42",
+    "virtualizacao": "oracle",
+    "cmdline": "BOOT_IMAGE=(hd0,gpt3)/vmlinuz-7.2.11-100.fc43.x86_64 root=UUID=55773572-92c8-4d7e-bafd-3f4943a2f380 ro rootflags=subvol=root no_timer_check console=tty1 console=ttyS0,115200n8 systemd.firstboot=off rootflags=subvol=root",
+    "isolcpus": "",
+    "cgroup": {
+      "tipo": "cgroup2fs",
+      "controladores_delegados": "cpuset cpu io memory pids"
+    },
+    "perf_event_paranoid": "2",
+    "sched_rt_runtime_us": "1000000",
+    "sched_schedstats": "0",
+    "nmi_watchdog": "0"
+  },
+  "cpu": {
+    "modelo": "13th Gen Intel(R) Core(TM) i5-13450HX",
+    "logicos": 6,
+    "online": 2,
+    "governor": "\nindisponivel",
+    "driver_frequencia": "",
+    "intel_pstate_no_turbo": "na",
+    "cpufreq_boost": "na",
+    "frequencia_media_mhz": 2611,
+    "cpus_desempenho": "0,1,2,3,4,5",
+    "cpus_desempenho_sem_smt": "0,1,2,3,4,5",
+    "topologia": [
+      {
+        "cpu": 0,
+        "nucleo": 0,
+        "socket": 0,
+        "mhz_max": null,
+        "mhz_min": null
+      },
+      {
+        "cpu": 1,
+        "nucleo": 1,
+        "socket": 0,
+        "mhz_max": null,
+        "mhz_min": null
+      },
+      {
+        "cpu": 2,
+        "nucleo": 2,
+        "socket": 0,
+        "mhz_max": null,
+        "mhz_min": null
+      },
+      {
+        "cpu": 3,
+        "nucleo": 3,
+        "socket": 0,
+        "mhz_max": null,
+        "mhz_min": null
+      },
+      {
+        "cpu": 4,
+        "nucleo": 4,
+        "socket": 0,
+        "mhz_max": null,
+        "mhz_min": null
+      },
+      {
+        "cpu": 5,
+        "nucleo": 5,
+        "socket": 0,
+        "mhz_max": null,
+        "mhz_min": null
+      }
+    ]
+  },
+  "memoria": {
+    "total_kb": 3993440,
+    "disponivel_kb": 3546000,
+    "swap_total_kb": 3992572,
+    "swap_livre_kb": 3992572,
+    "swappiness": "60",
+    "transparent_hugepage": "madvise",
+    "thp_defrag": "madvise",
+    "zram": [
+      {
+        "dispositivo": "/dev/zram0",
+        "tamanho": "3.8G",
+        "dados": "4K",
+        "comprimido": "80B",
+        "algoritmo": "lzo-rle"
+      }
+    ]
+  },
+  "armazenamento": {
+    "raiz_fs": "btrfs",
+    "raiz_opcoes": "rw,relatime,seclabel,compress=zstd:1,ssd,discard=async,space_cache=v2,subvolid=256,subvol=/root",
+    "projeto_livre_mib": 16567,
+    "projeto_uso_pct": 8
+  },
+  "experimento": {
+    "particao_cpus": "0,1,2,3",
+    "servidor_cpus": "0,1",
+    "carga_isolada_cpus": "2,3",
+    "instrumentacao_cpus": "4,5"
+  },
+  "estado": {
+    "load_average": "4.79 1.80 0.67",
+    "psi_cpu_some": "avg10=81.55 avg60=48.34 avg300=19.26",
+    "psi_io_some": "avg10=0.00 avg60=0.17 avg300=0.21",
+    "psi_memoria_some": "avg10=0.00 avg60=0.00 avg300=0.00",
+    "temperatura_max_c": "na",
+    "uptime_s": 207,
+    "processos": 195
+  },
+  "software": {
+    "gcc": "gcc (GCC) 15.3.1 20260722 (Red Hat 15.3.1-1)",
+    "python": "Python 3.14.8",
+    "stress_ng": "stress-ng, version 0.21.04 (gcc 15.2.1, x86_64 Linux 7.2.11-100.fc43.x86_64)",
+    "ffmpeg": "ausente",
+    "perf": "perf version 7.2.11-100.fc43.x86_64",
+    "sysstat": "sysstat version 12.7.8",
+    "systemd": "systemd 258 (258.11-1.fc43)",
+    "docker": "ausente"
+  }
+}

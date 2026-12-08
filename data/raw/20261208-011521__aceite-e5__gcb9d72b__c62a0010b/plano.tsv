@@ -1,0 +1,6 @@
+ordem	config_id	repeticao	contencao	mitigacao
+1	contencao-8__mitigacao-cpu_max_10ms	1	8	cpu_max_10ms
+2	contencao-4__mitigacao-cpu_max_10ms	1	4	cpu_max_10ms
+3	contencao-0__mitigacao-nenhuma	1	0	nenhuma
+4	contencao-4__mitigacao-cpu_max	1	4	cpu_max
+5	contencao-8__mitigacao-cpu_max	1	8	cpu_max

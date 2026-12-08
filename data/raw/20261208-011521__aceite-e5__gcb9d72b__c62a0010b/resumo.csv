@@ -1,0 +1,6 @@
+ordem,config_id,repeticao,contencao,mitigacao,estado,duracao_s,quadros,prazos_perdidos_pct,temp_inicial_c,temp_final_c,observacao
+1,contencao-8__mitigacao-cpu_max_10ms,1,8,cpu_max_10ms,ok,26,1422,6.57,0,0,
+2,contencao-4__mitigacao-cpu_max_10ms,1,4,cpu_max_10ms,ok,26,1454,3.45,0,0,
+3,contencao-0__mitigacao-nenhuma,1,0,nenhuma,ok,25,1500,0.00,0,0,
+4,contencao-4__mitigacao-cpu_max,1,4,cpu_max,ok,26,1388,8.69,0,0,
+5,contencao-8__mitigacao-cpu_max,1,8,cpu_max,ok,26,1435,4.43,0,0,

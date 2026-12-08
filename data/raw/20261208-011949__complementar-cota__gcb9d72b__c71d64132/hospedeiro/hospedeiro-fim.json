@@ -1,0 +1,17 @@
+{
+  "fase": "fim",
+  "quando": "2026-12-08T02:35:26-03:00",
+  "kernel": "7.3.6-100.fc43.x86_64",
+  "governadores": "performance x16",
+  "no_turbo": "1",
+  "smt": "on",
+  "na_tomada": "1",
+  "virtualbox": "7.2.14r174565",
+  "vm": {
+    "pid": "29479",
+    "afinidade": "0,2,4,6,8,10"
+  },
+  "temperatura_pacote_c": "68.0",
+  "carga_1_5_15": "2.82 2.27 2.02",
+  "servicos": "dnf-makecache.timer=inactive;fstrim.timer=inactive;plocate-updatedb.timer=active;logrotate.timer=active;unbound-anchor.timer=active;raid-check.timer=active;packagekit.service=inactive"
+}

@@ -1,0 +1,1 @@
+5000 us  # /proc/sys/kernel/sched_cfs_bandwidth_slice_us, lido no convidado em 2026-12-08T01:18:58-03:00, kernel 7.2.11-100.fc43.x86_64

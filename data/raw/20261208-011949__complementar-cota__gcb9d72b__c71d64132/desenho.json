@@ -1,0 +1,22 @@
+{
+  "projeto": "Contencao de CPU em servidor de Cloud Gaming (teste complementar da cota)",
+  "versao_desenho": 3,
+  "fatores": {
+    "contencao": [
+      0,
+      4,
+      8
+    ],
+    "mitigacao": [
+      "nenhuma",
+      "cpu_max",
+      "cpu_max_10ms"
+    ]
+  },
+  "configuracoes": 5,
+  "repeticoes": 10,
+  "execucoes": 50,
+  "aleatorizado": true,
+  "semente": 20262,
+  "duracao_estimada_min": 77.5
+}

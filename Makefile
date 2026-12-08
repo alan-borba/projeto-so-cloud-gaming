@@ -6,6 +6,7 @@
 #   make piloto      rodada curta, para validar a cadeia inteira
 #   make experimento rodada definitiva do desenho em config/experimento.yaml
 #   make analisar    figuras, tabelas e relatorio da rodada mais recente
+#   make resultados  todos os numeros, tabelas e figuras de resultados do artigo
 #   make tudo        setup, verificar, piloto e analisar em sequencia
 #
 # Alvos auxiliares: deps, fixar-host, restaurar-host, capacidades, plano,
@@ -23,8 +24,16 @@ PY         := uv run python
 CONFIG     ?= config/experimento.yaml
 RUN        ?=
 
+# Rodadas usadas no artigo (4o e 5o Entregaveis), todas versionadas.
+DEFINITIVA   := data/raw/20261110-212011__definitiva__g5661a1b__c2b626895
+ACEITE_E4    := data/raw/20261110-210856__aceite-e4__ge28b397__cca3190a3
+VALIDACAO_E4 := data/validacao-vm/20261110-210730__vm-e4
+ESCALONADOR  := data/validacao-vm/20261111-escalonador-pos-coleta/escalonador.txt
+COMPLEMENTAR := data/raw/20261208-011949__complementar-cota__gcb9d72b__c71d64132
+FATIA_BANDA  := data/validacao-vm/20261208-fatia-banda/fatia.txt
+
 .PHONY: ajuda setup deps verificar verificar-estrito piloto experimento simular plano \
-        planejamento analisar overleaf entregavel2 fixar-host restaurar-host capacidades limpar \
+        planejamento analisar resultados overleaf entregavel2 fixar-host restaurar-host capacidades limpar \
         limpar-dados lint tudo
 
 ajuda:
@@ -36,6 +45,7 @@ ajuda:
 	@echo "  make piloto          rodada curta de validacao (config/piloto.yaml)"
 	@echo "  make experimento     rodada definitiva (CONFIG=$(CONFIG))"
 	@echo "  make analisar        figuras, tabelas e relatorio (RUN=<run_id> opcional)"
+	@echo "  make resultados      regenera os resultados do artigo a partir dos dados"
 	@echo "  make planejamento    tabelas e figura do desenho, sem executar coleta"
 	@echo "  make overleaf        gera article-overleaf.zip para envio"
 	@echo "  make entregavel2     gera as fontes do documento separado"
@@ -89,6 +99,14 @@ experimento:
 # ---------------------------------------------------------------------------
 analisar:
 	@$(PY) analysis/gerar_relatorio.py $(RUN)
+
+# Resultados do artigo: coleta definitiva (4o Entregavel) e teste complementar
+# da cota (5o). Saem identicos, byte a byte, aos versionados em article/.
+resultados: $(VENV)/.sincronizado
+	@$(PY) analysis/gerar_resultados.py $(DEFINITIVA) --aceite $(ACEITE_E4) \
+		--validacao $(VALIDACAO_E4) --escalonador $(ESCALONADOR)
+	@$(PY) analysis/gerar_complementar.py $(COMPLEMENTAR) --referencia $(DEFINITIVA) \
+		--fatia $(FATIA_BANDA)
 
 overleaf:
 	@$(PY) scripts/empacotar_overleaf.py
