@@ -222,6 +222,11 @@ def resumo_hospedeiro(rodadas: list[Path]) -> dict:
     return out
 
 
+# Registros do hospedeiro que ficam fora do git (processos.txt lista os
+# processos da máquina; os logs repetem o que os CSVs e o execucao.log já têm).
+FORA_DO_GIT = {"processos.txt", "driver.log", "orquestrador.log"}
+
+
 def duracao_rodada(rodada: Path) -> tuple[str, str, float]:
     linhas = [li for li in (rodada / "execucao.log").read_text(encoding="utf-8").splitlines()
               if li[:4].isdigit()]
@@ -553,8 +558,9 @@ def main() -> int:
     m["ResInicio"], m["ResFim"] = ini, fim
     m["ResDuracaoMin"] = br(dur, 0)
     m["ResDuracaoH"] = br(dur / 60, 1)
+    # Só o que está no git: um clone novo precisa chegar ao mesmo número.
     m["ResTamanhoMiB"] = br(sum(p.stat().st_size for r in rodadas for p in r.rglob("*")
-                                if p.is_file()) / 2**20, 1)
+                                if p.is_file() and p.name not in FORA_DO_GIT) / 2**20, 1)
     m["ResIterRender"] = str(int(ok["iter_render"].iloc[0]))
     m["ResIterEncode"] = str(int(ok["iter_encode"].iloc[0]))
     m["ResTrabalhoBase"] = br(float(ok.loc[ok["contencao"] == 0, "trabalho_ms"].mean()), 2)
