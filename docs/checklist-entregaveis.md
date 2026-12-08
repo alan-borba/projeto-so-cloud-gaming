@@ -1,54 +1,46 @@
 # Checklist dos entregáveis
 
+Estado final, em 08/12/2026. Cada entregável tem sua pasta em `entregaveis/`,
+e o Overleaf do professor tem uma versão rotulada para cada um a partir do 2º.
+
 ## 1º — Definição do Projeto
 
 Entregue em 09/09/2026 e aprovado integralmente. O PDF entregue está em
 `entregaveis/01-definicao/entregue/entregavel1.pdf`.
 
-| Item | Estado |
-|---|---|
-| título, integrantes, problema e motivação | aprovado |
-| questão de pesquisa e hipótese | aprovadas |
-| sistema avaliado e mecanismo de SO | aprovados |
-
 ## 2º — Projeto Experimental
 
-| Item | Estado | Onde |
-|---|---|---|
-| arquitetura do ambiente | planejada para VirtualBox | `config/vm.yaml`, figura gerada |
-| hardware e software | hospedeiro confirmado; VM planejada | `make planejamento` |
-| fatores e configurações | 19 configurações | `config/experimento.yaml` |
-| workloads | servidor sintético e `stress-ng` | `scripts/workload/` |
-| métricas | latência de quadro como principal | `docs/metodologia.md` e artigo |
-| ferramentas de medição | definidas | `scripts/collect/amostrador.sh` |
-| repetições | 10 por configuração | `config/experimento.yaml` |
-| procedimento experimental | definido | artigo e driver |
-| Introdução | em elaboração | `article/secoes/01-introducao.tex` |
-| Fundamentação Teórica | em elaboração | `article/secoes/02-fundamentacao.tex` |
-| Metodologia Experimental | em elaboração | `article/secoes/04-metodologia.tex` |
-| documento em PDF | em elaboração | `entregaveis/02-projeto-experimental/` |
-| versão introdutória no Overleaf | publicação manual pendente | projeto do professor |
+Entregue em 05/10/2026: documento com os oito itens do enunciado e primeira
+versão do artigo no Overleaf (Introdução, Fundamentação e Metodologia).
+Rótulo no Overleaf: `2o Entregavel - 05/10/2026`.
 
 ## 3º — Protótipo e Experimento Piloto
 
-O piloto de 08/09/2026 valida somente a cadeia de scripts; seus números não são
-confiáveis. O novo piloto será feito na VM depois das correções do código.
+Piloto com as 19 configurações × 3 repetições de 20 s, na VM
+(`data/raw/20261019-020425__piloto__g8885ce9__c9f9db5a7`), validação do
+convidado e primeiro gráfico. Relato em
+`entregaveis/03-prototipo-piloto/execucao-na-vm-alan.md`. Rótulo no Overleaf:
+`3o Entregavel - 31/10/2026`. Os números do piloto de 08/09/2026, anterior à
+VM, não são confiáveis e não entram em nada.
 
 ## 4º — Resultados e Artigo Preliminar
 
-Depende da coleta definitiva. A infraestrutura de análise existe, mas será
-atualizada para usar a latência de quadro como métrica principal.
+Coleta definitiva com 190 de 190 execuções válidas, tratamento estatístico,
+gráficos, tabelas e artigo completo. Detalhes em
+`entregaveis/04-resultados-artigo/README.md`. Rótulo no Overleaf:
+`4o Entregavel - 11/11/2026`.
 
-## 5º — Artigo Final e Apresentação
+## 5º — Artigo Final
 
-Dependem dos resultados, da conclusão do artigo e da criação de um repositório
-público.
+| Item do enunciado | Onde |
+|---|---|
+| artigo científico em PDF | `entregaveis/05-artigo-final/` |
+| projeto completo no Overleaf | projeto do professor, rótulo `5o Entregavel - 08/12/2026` |
+| repositório com scripts e dados | <https://github.com/alan-borba/projeto-so-cloud-gaming>, com os CSVs das rodadas do artigo |
+| gráficos utilizados | `article/figuras/` |
+| documentação para reprodução | `README.md` da raiz, `article/README.md` e `docs/` |
+| apresentação oral | dispensada pelo professor |
 
-## Decisões e pendências do grupo
-
-- Confirmado: VM VirtualBox no notebook do Alan.
-- Confirmado: recomendações metodológicas da seção 5.2 do plano.
-- Confirmado: entrega de um PDF e versão introdutória no Overleaf.
-- Não há regra explícita do professor sobre uso de assistentes de IA.
-- Pendente: criar e informar o endereço do repositório público.
-- Pendente: confirmar a plataforma de submissão e eventuais ajustes posteriores.
+Novidade em relação ao 4º: o teste complementar da cota com período de 10 ms
+(`docs/complementar-cota.md`), que verifica a explicação do artigo para o
+comportamento do `cpu.max`.
