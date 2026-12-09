@@ -78,7 +78,7 @@ de pouco mais de 1~ms no p99 e não aparece na entrega no prazo. Para um prazo
 de \PeriodoQuadroMs{}~ms, peso extremo e isolamento protegem o jogador; o
 isolamento só vence na cauda.
 
-\textbf{Afinidade.} Fixar o servidor em duas CPUs impede migrações, mas a carga
+\textbf{Afinidade.} O servidor só pode migrar entre as duas CPUs, mas a carga
 continua usando as mesmas CPUs, e a fila mantém os mesmos competidores. A
 comparação com o isolamento separa os dois efeitos: o problema não era o
 servidor migrar, e sim dividir a CPU.
